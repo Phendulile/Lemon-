@@ -142,6 +142,23 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ initialService }
                   to you within 24 hours.
                 </p>
                 <div className="pt-4 flex flex-wrap items-center justify-center gap-3">
+                  <a
+                    href={`mailto:${MARCEL_PROFILE.email}?subject=Project%20Inquiry%20-%20${encodeURIComponent(formData.name)}&body=${encodeURIComponent(`Hi Marcel,\n\nI just submitted an inquiry on the website regarding ${formData.service}.\n\nMy Message:\n${formData.message}\n\nWebsite: ${formData.website || 'N/A'}\n\nBest regards,\n${formData.name} (${formData.email})`)}`}
+                    className="px-5 py-2.5 rounded-full bg-[#D4F631] text-black text-xs font-bold hover:bg-[#c4e622] transition-colors inline-flex items-center gap-1.5"
+                  >
+                    <Mail size={13} />
+                    <span>Open in Email App</span>
+                  </a>
+
+                  <a
+                    href={`https://wa.me/491701234567?text=${encodeURIComponent(`Hi Marcel, I just sent an inquiry on lemon-marketing.de regarding ${formData.service}. Looking forward to connecting!`)}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="px-5 py-2.5 rounded-full bg-neutral-900 border border-neutral-700 text-xs font-semibold text-neutral-200 hover:text-white hover:bg-neutral-800 transition-colors inline-flex items-center gap-1.5"
+                  >
+                    <span>Direct WhatsApp</span>
+                  </a>
+
                   <button
                     onClick={() => {
                       setSubmitted(false);
@@ -149,20 +166,14 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ initialService }
                         name: '',
                         email: '',
                         website: '',
-                        service: 'Websites & SEO',
+                        service: 'Bespoke Website',
                         message: '',
                       });
                     }}
-                    className="px-5 py-2.5 rounded-full bg-neutral-900 border border-neutral-700 text-xs font-semibold text-neutral-300 hover:text-white hover:bg-neutral-800 transition-colors cursor-pointer"
+                    className="px-4 py-2.5 rounded-full text-neutral-400 hover:text-white text-xs transition-colors cursor-pointer"
                   >
-                    Submit Another Inquiry
+                    Reset Form
                   </button>
-                  <a
-                    href={`mailto:${MARCEL_PROFILE.email}?subject=Follow-up:%20${encodeURIComponent(formData.service)}`}
-                    className="px-5 py-2.5 rounded-full bg-[#D4F631] text-black text-xs font-bold hover:bg-[#c4e622] transition-colors"
-                  >
-                    Email Directly
-                  </a>
                 </div>
               </div>
             ) : (

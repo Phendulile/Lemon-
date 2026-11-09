@@ -51,8 +51,8 @@ export const WorkSection: React.FC<WorkSectionProps> = ({ onInquireProject }) =>
   ];
 
   return (
-    <section id="work" className="py-24 sm:py-32 px-6 sm:px-12 lg:px-16 border-t border-white/5 bg-[#090909]">
-      <div className="max-w-7xl mx-auto">
+    <section id="work" className="py-24 sm:py-32 px-6 sm:px-12 lg:px-20 border-t border-white/5 bg-[#090909]">
+      <div className="max-w-7xl mx-auto w-full">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-16">
           <div>
             <div className="text-xs font-semibold uppercase tracking-[0.25em] text-[#D4F631] mb-4">

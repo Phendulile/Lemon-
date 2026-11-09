@@ -4,10 +4,13 @@
  */
 
 import React from 'react';
-import { ShieldCheck, UserCheck, Zap, Target } from 'lucide-react';
-import { MARCEL_PROFILE } from '../utils/vcard.ts';
+import { ShieldCheck, UserCheck, Zap, Target, ArrowRight } from 'lucide-react';
 
-export const PhilosophySection: React.FC = () => {
+interface PhilosophySectionProps {
+  onContactClick?: () => void;
+}
+
+export const PhilosophySection: React.FC<PhilosophySectionProps> = ({ onContactClick }) => {
   const principles = [
     {
       icon: UserCheck,
@@ -31,15 +34,24 @@ export const PhilosophySection: React.FC = () => {
     },
   ];
 
+  const handleCardScroll = () => {
+    if (onContactClick) {
+      onContactClick();
+    } else {
+      const el = document.getElementById('contact');
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
   return (
-    <section id="about" className="py-24 sm:py-32 px-6 sm:px-12 lg:px-16 border-t border-white/5 bg-[#080808]">
-      <div className="max-w-7xl mx-auto">
+    <section id="about" className="py-24 sm:py-32 px-6 sm:px-12 lg:px-20 border-t border-white/5 bg-[#080808]">
+      <div className="max-w-7xl mx-auto w-full">
         {/* Brand Motto from Merch: "Good ideas grow business." */}
-        <div className="mb-20 pb-16 border-b border-white/5">
+        <div className="mb-16 pb-14 border-b border-white/5">
           <div className="text-xs font-semibold uppercase tracking-[0.25em] text-[#D4F631] mb-4">
             Agency Philosophy
           </div>
-          <h2 className="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-white leading-[1.08] max-w-4xl">
+          <h2 className="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-white leading-[1.05] max-w-4xl">
             Good ideas <br />
             <span className="text-[#D4F631]">grow</span> business.
           </h2>
@@ -49,52 +61,44 @@ export const PhilosophySection: React.FC = () => {
           </p>
         </div>
 
-        {/* 4 Pillars & Director Quote */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-          {/* Managing Director Card */}
-          <div className="lg:col-span-5 p-8 rounded-2xl border border-white/10 bg-[#0E0E0E] relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-32 h-32 bg-[#D4F631]/5 rounded-full blur-2xl pointer-events-none" />
-            
-            <p className="text-base text-neutral-300 italic font-light leading-relaxed">
-              &ldquo;We deliberately keep our client roster small. That allows us to deliver high-performance
-              websites, technical SEO, and GEO with obsessive precision. No fluff, no endless decks—just
-              tangible commercial results.&rdquo;
-            </p>
-
-            <div className="mt-8 pt-6 border-t border-white/5 flex items-center gap-4">
-              <div className="w-12 h-12 rounded-full bg-[#D4F631] text-[#0A0A0A] font-extrabold flex items-center justify-center text-sm shadow-md">
-                MS
-              </div>
-              <div>
-                <div className="text-sm font-bold text-white">{MARCEL_PROFILE.name}</div>
-                <div className="text-xs text-neutral-400 font-mono">{MARCEL_PROFILE.role}</div>
-                <div className="text-[11px] text-[#D4F631] mt-0.5">Lemon Marketing · Germany</div>
-              </div>
-            </div>
-          </div>
-
-          {/* 4 Principles Grid */}
-          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-6">
-            {principles.map((item, idx) => {
-              const Icon = item.icon;
-              return (
-                <div
-                  key={idx}
-                  className="p-6 rounded-2xl border border-white/10 bg-[#0E0E0E] flex flex-col justify-between"
-                >
-                  <div>
-                    <div className="w-10 h-10 rounded-xl bg-neutral-900 border border-neutral-800 flex items-center justify-center text-[#D4F631] mb-4">
-                      <Icon size={18} />
-                    </div>
-                    <h3 className="text-base font-bold text-white mb-2">{item.title}</h3>
-                    <p className="text-xs sm:text-sm text-neutral-400 leading-relaxed">
-                      {item.text}
-                    </p>
+        {/* 4 Principles Grid across full width */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {principles.map((item, idx) => {
+            const Icon = item.icon;
+            return (
+              <div
+                key={idx}
+                className="p-7 rounded-2xl border border-white/10 bg-[#0E0E0E] flex flex-col justify-between hover:border-[#D4F631]/40 transition-colors"
+              >
+                <div>
+                  <div className="w-10 h-10 rounded-xl bg-neutral-900 border border-neutral-800 flex items-center justify-center text-[#D4F631] mb-5">
+                    <Icon size={18} />
                   </div>
+                  <h3 className="text-base font-bold text-white mb-2.5">{item.title}</h3>
+                  <p className="text-xs sm:text-sm text-neutral-400 leading-relaxed">
+                    {item.text}
+                  </p>
                 </div>
-              );
-            })}
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Page CTA Box */}
+        <div className="mt-14 p-6 sm:p-8 rounded-2xl border border-white/10 bg-[#0E0E0E] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+          <div>
+            <h3 className="text-lg font-bold text-white">Experience boutique collaboration</h3>
+            <p className="text-xs text-neutral-400 mt-1">
+              Direct point of contact with zero agency bureaucracy.
+            </p>
           </div>
+          <button
+            onClick={handleCardScroll}
+            className="px-6 py-3 rounded-full bg-[#D4F631] text-black font-bold text-xs tracking-wide hover:bg-[#c4e622] transition-colors inline-flex items-center gap-2 cursor-pointer whitespace-nowrap shrink-0"
+          >
+            <span>View Online Business Card</span>
+            <ArrowRight size={14} />
+          </button>
         </div>
       </div>
     </section>

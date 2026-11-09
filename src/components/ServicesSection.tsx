@@ -39,24 +39,16 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onSelectServic
   ];
 
   return (
-    <section id="services" className="py-24 sm:py-32 px-6 sm:px-12 lg:px-16 border-t border-white/5 bg-[#0A0A0A]">
-      <div className="max-w-7xl mx-auto">
-        {/* Section Header: Minimal & confident */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-20">
-          <div>
-            <div className="text-xs font-semibold uppercase tracking-[0.25em] text-[#D4F631] mb-4">
-              Core Disciplines
-            </div>
-            <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight">
-              Three pillars. <br />
-              <span className="text-neutral-400">Zero unnecessary complexity.</span>
-            </h2>
+    <section id="services" className="py-24 sm:py-32 px-6 sm:px-12 lg:px-20 border-t border-white/5 bg-[#0A0A0A]">
+      <div className="max-w-7xl mx-auto w-full">
+        {/* Section Header: Clean & minimal as requested */}
+        <div className="mb-16">
+          <div className="text-xs font-semibold uppercase tracking-[0.25em] text-[#D4F631] mb-3">
+            Core Disciplines
           </div>
-
-          <p className="text-neutral-400 text-sm sm:text-base max-w-md leading-relaxed">
-            We focus exclusively on where digital presence drives revenue: lightning-fast web foundations,
-            dominant organic search, and Generative Engine Optimization.
-          </p>
+          <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight">
+            Three disciplines.
+          </h2>
         </div>
 
         {/* 3 Pillars Grid */}
@@ -81,7 +73,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onSelectServic
                 <h3 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight group-hover:text-[#D4F631] transition-colors">
                   {service.title}
                 </h3>
-                <p className="text-xs text-neutral-400 font-medium tracking-wide mt-1.5">
+                <p className="text-xs text-neutral-400 font-semibold tracking-wide mt-1.5">
                   {service.subtitle}
                 </p>
 
@@ -90,7 +82,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onSelectServic
                 </p>
               </div>
 
-              {/* Deliverable pills / clean text */}
+              {/* Key Deliverables */}
               <div className="mt-8 pt-6 border-t border-white/5 space-y-2">
                 {service.deliverables.map((item, idx) => (
                   <div key={idx} className="flex items-center gap-2 text-xs text-neutral-400">

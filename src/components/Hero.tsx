@@ -12,9 +12,9 @@ interface HeroProps {
   onExploreClick: () => void;
 }
 
-export const Hero: React.FC<HeroProps> = ({ onCtaClick }) => {
+export const Hero: React.FC<HeroProps> = ({ onCtaClick, onExploreClick }) => {
   return (
-    <section className="relative min-h-[92vh] flex items-center justify-center overflow-hidden px-6 sm:px-12 lg:px-20 bg-[#0A0A0A]">
+    <section id="home" className="relative min-h-[92vh] flex items-center justify-center overflow-hidden px-6 sm:px-12 lg:px-20 bg-[#0A0A0A]">
       {/* 
         Ultra High-Resolution Cinematic Photographic Background (8K Quality)
         Spans 100% of the viewport width and height with zero vertical division.
@@ -46,7 +46,7 @@ export const Hero: React.FC<HeroProps> = ({ onCtaClick }) => {
       </div>
 
       {/* Hero Foreground Content: Exact text from the image draft */}
-      <div className="relative max-w-7xl mx-auto w-full z-10 py-12 lg:py-20">
+      <div className="relative max-w-7xl mx-auto w-full z-10 py-16 lg:py-24">
         <div className="max-w-2xl lg:max-w-3xl flex flex-col items-start text-left">
           
           {/* Desktop Headline (Exact line cadence from laptop mockup in image draft) */}
@@ -71,13 +71,20 @@ export const Hero: React.FC<HeroProps> = ({ onCtaClick }) => {
             </div>
 
             {/* Primary CTA Button: Exact pill shape from laptop screen */}
-            <div className="mt-9">
+            <div className="mt-9 flex items-center gap-4">
               <button
                 onClick={onCtaClick}
                 className="px-8 py-4 rounded-full bg-[#D4F631] text-[#0A0A0A] font-extrabold text-base tracking-tight hover:bg-[#c4e622] active:scale-[0.98] transition-all duration-150 inline-flex items-center gap-2.5 shadow-xl shadow-[#D4F631]/25 cursor-pointer whitespace-nowrap"
               >
                 <span>Let&apos;s grow</span>
                 <ArrowRight size={18} className="stroke-[3]" />
+              </button>
+
+              <button
+                onClick={onExploreClick}
+                className="px-6 py-4 rounded-full bg-neutral-900/80 hover:bg-neutral-800 text-neutral-200 border border-white/10 text-sm font-semibold transition-all cursor-pointer whitespace-nowrap"
+              >
+                Explore Services
               </button>
             </div>
           </div>
