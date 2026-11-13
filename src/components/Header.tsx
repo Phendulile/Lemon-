@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { LemonLogo } from './LemonLogo.tsx';
 import { Menu, X, ArrowRight } from 'lucide-react';
 
@@ -27,6 +27,8 @@ export const Header: React.FC<HeaderProps> = ({
   activeSection = 'home',
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [tilt, setTilt] = useState({ rx: 0, ry: 0, sheenX: 50, hovered: false });
+  const headerRef = useRef<HTMLElement>(null);
 
   const handleScroll = (id: string) => {
     setMobileMenuOpen(false);
@@ -44,16 +46,62 @@ export const Header: React.FC<HeaderProps> = ({
     }
   };
 
+  const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
+    const rect = headerRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1; // -1..1
+    const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1; // -1..1
+    setTilt({
+      rx: -ny * 8,
+      ry: nx * 12,
+      sheenX: ((e.clientX - rect.left) / rect.width) * 100,
+      hovered: true,
+    });
+  };
+
+  const handleMouseLeave = () => {
+    setTilt({ rx: 0, ry: 0, sheenX: 50, hovered: false });
+  };
+
   return (
-    <header className="sticky top-0 z-40 w-full backdrop-blur-md bg-[#0A0A0A]/90 border-b border-white/5 transition-all">
-      <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between gap-8">
-        {/* ZONE 1: Brand Wordmark */}
+    <header
+      ref={headerRef}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      className="sticky top-0 z-40 w-full bg-[#0A0A0A]/95 border-b border-white/10 transition-colors overflow-hidden"
+    >
+      {/* Dynamic 3D Specular Rim Sheen across Header Surface */}
+      <div
+        className="pointer-events-none absolute inset-0 transition-opacity duration-300"
+        style={{
+          opacity: tilt.hovered ? 1 : 0.25,
+          background: `radial-gradient(420px circle at ${tilt.sheenX}% 50%, rgba(212, 246, 49, 0.11), transparent 70%)`,
+        }}
+        aria-hidden="true"
+      />
+
+      <div className="relative max-w-7xl mx-auto px-6 h-20 flex items-center justify-between gap-8">
+        {/* ZONE 1: 3D Depth Interactive Brand Wordmark */}
         <button
           onClick={() => handleScroll('home')}
           className="flex items-center select-none group shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4F631] rounded-lg text-left cursor-pointer whitespace-nowrap"
+          style={{
+            perspective: '600px',
+          }}
           aria-label="Lemon Marketing Home"
         >
-          <LemonLogo size="md" />
+          <div
+            className="transition-transform duration-200 ease-out"
+            style={{
+              transformStyle: 'preserve-3d',
+              transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg) translateZ(${tilt.hovered ? 6 : 0}px)`,
+              filter: tilt.hovered
+                ? 'drop-shadow(0 8px 16px rgba(212, 246, 49, 0.22))'
+                : 'drop-shadow(0 2px 6px rgba(0, 0, 0, 0.5))',
+            }}
+          >
+            <LemonLogo size="md" />
+          </div>
         </button>
 
         {/* ZONE 2: Five Main Navigation Sections with #D4F631 Scroll-Spy Highlight */}
@@ -67,7 +115,7 @@ export const Header: React.FC<HeaderProps> = ({
               <button
                 key={item.id}
                 onClick={() => handleScroll(item.id)}
-                className={`relative py-1.5 whitespace-nowrap shrink-0 transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:text-[#D4F631] ${
+                className={`relative py-1.5 whitespace-nowrap shrink-0 transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:text-[#D4F631] hover:-translate-y-0.5 ${
                   isActive
                     ? 'text-[#D4F631] font-bold'
                     : 'text-neutral-400 hover:text-white'
@@ -82,7 +130,7 @@ export const Header: React.FC<HeaderProps> = ({
           })}
         </nav>
 
-        {/* ZONE 3: Primary Action CTA */}
+        {/* ZONE 3: Primary Action CTA (Hidden on Mobile, Inside Menu Drawer) */}
         <div className="flex items-center gap-4 shrink-0">
           <button
             onClick={onContactClick}

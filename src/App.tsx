@@ -13,6 +13,7 @@ import { PhilosophySection } from './components/PhilosophySection.tsx';
 import { ContactSection } from './components/ContactSection.tsx';
 import { Footer } from './components/Footer.tsx';
 import { LegalModal } from './components/LegalModal.tsx';
+import { ScrollPeelingLemon3D } from './components/ScrollPeelingLemon3D.tsx';
 
 export default function App() {
   const [selectedContactService, setSelectedContactService] = useState<string>('Website Development');
@@ -88,6 +89,9 @@ export default function App() {
         onContactClick={scrollToContact}
         onNavigateSection={scrollToSection}
       />
+
+      {/* Floating 3D Lemon that sits in the Hero & progressively peels as you scroll */}
+      <ScrollPeelingLemon3D />
 
       <main className="flex-1 flex flex-col">
         {/* Hero */}

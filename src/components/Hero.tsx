@@ -42,16 +42,13 @@ export const Hero: React.FC<HeroProps> = ({ onCtaClick, onExploreClick }) => {
       {/* Hero Foreground Content */}
       <div className="relative max-w-7xl mx-auto w-full z-10 py-20 lg:py-28">
         <div className="max-w-2xl lg:max-w-3xl flex flex-col items-start text-left">
-          <div className="text-xs font-semibold uppercase tracking-[0.22em] text-[#D4F631] mb-5">
-            Boutique Digital Growth &amp; Technology Agency
-          </div>
-
           <h1
-            className="text-5xl sm:text-7xl lg:text-[84px] font-extrabold tracking-[-0.035em] text-white leading-[1.0]"
+            className="text-5xl sm:text-7xl lg:text-[84px] font-extrabold tracking-[-0.035em] text-white leading-[0.98]"
             style={{ textWrap: 'balance' }}
           >
-            Digital growth. <br />
-            <span className="text-[#D4F631]">Made simple.</span>
+            Digital <br />
+            growth. <br />
+            Made <span className="text-[#D4F631]">simple.</span>
           </h1>
 
           <p className="mt-7 text-base sm:text-xl text-neutral-200 leading-relaxed max-w-xl font-normal">
