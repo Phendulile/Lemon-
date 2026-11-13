@@ -86,7 +86,7 @@ export const Header: React.FC<HeaderProps> = ({
         <div className="flex items-center gap-4 shrink-0">
           <button
             onClick={onContactClick}
-            className="inline-flex items-center justify-center gap-1.5 px-6 py-2.5 rounded-full bg-[#D4F631] text-[#0A0A0A] font-bold text-xs tracking-wide hover:bg-[#c4e622] active:scale-[0.98] transition-all cursor-pointer shadow-md whitespace-nowrap shrink-0"
+            className="hidden md:inline-flex items-center justify-center gap-1.5 px-6 py-2.5 rounded-full bg-[#D4F631] text-[#0A0A0A] font-bold text-xs tracking-wide hover:bg-[#c4e622] active:scale-[0.98] transition-all cursor-pointer shadow-md whitespace-nowrap shrink-0"
           >
             <span>Let&apos;s Talk</span>
             <ArrowRight size={14} className="stroke-[2.5]" />
