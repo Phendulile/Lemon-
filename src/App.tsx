@@ -6,6 +6,7 @@
 import React, { useState, useEffect } from 'react';
 import { Header } from './components/Header.tsx';
 import { Hero } from './components/Hero.tsx';
+import { IntroSection, type ServiceId } from './components/IntroSection.tsx';
 import { ServicesSection } from './components/ServicesSection.tsx';
 import { WorkSection } from './components/WorkSection.tsx';
 import { PhilosophySection } from './components/PhilosophySection.tsx';
@@ -14,18 +15,18 @@ import { Footer } from './components/Footer.tsx';
 import { LegalModal } from './components/LegalModal.tsx';
 
 export default function App() {
-  const [selectedService, setSelectedService] = useState<string>('Bespoke Website');
+  const [selectedContactService, setSelectedContactService] = useState<string>('Website Development');
+  const [activeServiceCategory, setActiveServiceCategory] = useState<ServiceId>('build');
   const [activeSection, setActiveSection] = useState<string>('home');
   const [legalModalType, setLegalModalType] = useState<'impressum' | 'privacy' | null>(null);
 
-  // High-performance scroll spy: detects which section is currently in view
+  // High-performance scroll spy: highlights the active nav item in #D4F631
   useEffect(() => {
     const sectionIds = ['contact', 'about', 'work', 'services', 'home'];
 
     const handleScroll = () => {
-      const scrollPosition = window.scrollY + 150; // Offset for 80px sticky header
+      const scrollPosition = window.scrollY + 150;
 
-      // Near bottom of page -> contact section
       if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 70) {
         setActiveSection('contact');
         return;
@@ -41,12 +42,16 @@ export default function App() {
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll(); // Initial check
+    handleScroll();
 
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
   const scrollToSection = (sectionId: string) => {
+    if (sectionId === 'home') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
     const el = document.getElementById(sectionId);
     if (el) {
       el.scrollIntoView({ behavior: 'smooth' });
@@ -61,53 +66,62 @@ export default function App() {
     scrollToSection('services');
   };
 
-  const handleSelectService = (serviceName: string) => {
-    setSelectedService(serviceName);
+  const handleLearnMoreService = (serviceId: ServiceId) => {
+    setActiveServiceCategory(serviceId);
+    scrollToSection('services');
+  };
+
+  const handleSelectContactService = (serviceOption: string) => {
+    setSelectedContactService(serviceOption);
     scrollToContact();
   };
 
   const handleInquireProject = (projectName: string) => {
-    setSelectedService(`Project: ${projectName}`);
+    setSelectedContactService('Website Development');
     scrollToContact();
   };
 
   return (
     <div className="min-h-screen bg-[#0A0A0A] text-[#F3F4F6] selection:bg-[#D4F631] selection:text-[#0A0A0A] relative flex flex-col font-sans">
-      {/* Sticky Top Header with dynamic active section highlight in #D4F631 */}
       <Header
         activeSection={activeSection}
         onContactClick={scrollToContact}
         onNavigateSection={scrollToSection}
       />
 
-      {/* Main Content Area: Continuous One-Page Layout */}
       <main className="flex-1 flex flex-col">
-        {/* Section 1: Hero */}
+        {/* Hero */}
         <Hero
           onCtaClick={scrollToContact}
           onExploreClick={scrollToServices}
         />
 
-        {/* Section 2: Core Capabilities (Websites, SEO & GEO, AI Automations) */}
-        <ServicesSection onSelectService={handleSelectService} />
+        {/* Introduction & Our Services Overview (BUILD / GROW / AUTOMATE / CONNECT) */}
+        <IntroSection onLearnMoreService={handleLearnMoreService} />
 
-        {/* Section 3: Selected Work */}
+        {/* Detailed Services Breakdown */}
+        <ServicesSection
+          activeServiceId={activeServiceCategory}
+          onChangeActiveService={setActiveServiceCategory}
+          onSelectService={handleSelectContactService}
+        />
+
+        {/* Selected Work Portfolio */}
         <WorkSection onInquireProject={handleInquireProject} />
 
-        {/* Section 4: Philosophy & 4 Core Principles */}
+        {/* About Us, Our Approach, Why Lemon Marketing & Final CTA */}
         <PhilosophySection onContactClick={scrollToContact} />
 
-        {/* Section 5: Online Business Card & Point of Contact */}
-        <ContactSection initialService={selectedService} />
+        {/* Contact Page Section & Digital Business Card */}
+        <ContactSection initialService={selectedContactService} />
       </main>
 
-      {/* Minimalist Agency Footer */}
       <Footer
         onOpenLegal={(type) => setLegalModalType(type)}
-        onContactClick={scrollToContact}
+        onNavigateSection={scrollToSection}
+        onSelectServiceCategory={handleLearnMoreService}
       />
 
-      {/* Impressum & Datenschutz Legal Modal */}
       <LegalModal
         type={legalModalType}
         onClose={() => setLegalModalType(null)}

@@ -10,6 +10,7 @@ export interface ContactProfile {
   email: string;
   phone: string;
   website: string;
+  linkedin: string;
   location: string;
   tagline: string;
 }
@@ -21,8 +22,9 @@ export const MARCEL_PROFILE: ContactProfile = {
   email: 'marcel@lemon-marketing.de',
   phone: '+49 170 123 4567',
   website: 'https://www.lemon-marketing.de',
+  linkedin: 'https://www.linkedin.com/company/lemon-marketing',
   location: 'Cologne / Frankfurt · Germany',
-  tagline: 'High-Performance Websites, SEO & Generative Engine Optimization (GEO)',
+  tagline: 'Boutique Digital Growth & Technology Agency — Digital growth. Made simple.',
 };
 
 export function generateVCard(profile: ContactProfile = MARCEL_PROFILE): void {
@@ -37,7 +39,7 @@ export function generateVCard(profile: ContactProfile = MARCEL_PROFILE): void {
     `TEL;type=WORK;type=VOICE;type=pref:${profile.phone.replace(/\s+/g, '')}`,
     `URL:${profile.website}`,
     `ADR;type=WORK:;;Boutique Studio;Frankfurt / Cologne;;;Germany`,
-    `NOTE:Boutique Digital Agency — Websites, SEO, GEO`,
+    `NOTE:Boutique Digital Growth & Technology Agency — Websites, SEO & GEO, AI Integration, Digital Systems`,
     'END:VCARD',
   ].join('\r\n');
 
