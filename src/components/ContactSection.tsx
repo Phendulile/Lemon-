@@ -5,68 +5,117 @@
 
 import React, { useState, useEffect } from 'react';
 import { BusinessCard } from './BusinessCard.tsx';
-import { Mail, Phone, MapPin, ArrowRight, CheckCircle2, Linkedin } from 'lucide-react';
+import {
+  Mail,
+  Phone,
+  MapPin,
+  ArrowRight,
+  CheckCircle2,
+  Linkedin,
+  Copy,
+  Check,
+} from 'lucide-react';
 import { MARCEL_PROFILE } from '../utils/vcard.ts';
 
 interface ContactSectionProps {
   initialService?: string;
+  initialWebsite?: string;
+  initialCompany?: string;
+  initialMessage?: string;
 }
 
 const SERVICE_OPTIONS = [
-  'Website Development',
-  'Website Maintenance',
-  'SEO & GEO',
-  'AI Integration & Automation',
-  'Digital Systems & Integrations',
-  'Other',
+  'Website Development & Management',
+  'Website Redesign & Maintenance',
+  'SEO, GEO & Google Business Profile',
+  'Local SEO & Google Business Profile',
+  'Website + Visibility Package',
+  "Not sure yet — let's discuss",
 ] as const;
 
-export const ContactSection: React.FC<ContactSectionProps> = ({ initialService }) => {
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export const ContactSection: React.FC<ContactSectionProps> = ({
+  initialService,
+  initialWebsite,
+  initialCompany,
+  initialMessage,
+}) => {
   const [formData, setFormData] = useState({
     name: '',
-    company: '',
+    company: initialCompany || '',
+    website: initialWebsite || '',
     email: '',
-    service: initialService || 'Website Development',
-    message: '',
+    phone: '',
+    service: initialService || 'Website Development & Management',
+    message: initialMessage || '',
   });
 
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+  const [copiedSummary, setCopiedSummary] = useState(false);
 
   useEffect(() => {
-    if (initialService) {
-      setFormData((prev) => ({
-        ...prev,
-        service: initialService,
-      }));
+    setFormData((prev) => ({
+      ...prev,
+      ...(initialService ? { service: initialService } : {}),
+      ...(initialWebsite !== undefined ? { website: initialWebsite } : {}),
+      ...(initialCompany !== undefined ? { company: initialCompany } : {}),
+      ...(initialMessage !== undefined ? { message: initialMessage } : {}),
+    }));
+    if (initialService || initialWebsite || initialMessage) {
+      setSubmitted(false);
     }
-  }, [initialService]);
+  }, [initialService, initialWebsite, initialCompany, initialMessage]);
+
+  const buildSummaryText = () => {
+    return [
+      `Hi Marcel,`,
+      ``,
+      `I'd like to discuss: ${formData.service}`,
+      `Name: ${formData.name}`,
+      `Company: ${formData.company || 'Not specified'}`,
+      `Current Website / Profile: ${formData.website || 'Not specified'}`,
+      `Email: ${formData.email}`,
+      `Phone: ${formData.phone || 'Not provided'}`,
+      ``,
+      `Details:`,
+      `${formData.message || 'Looking for advice on the right next step.'}`,
+    ].join('\n');
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage('');
 
     if (!formData.name.trim()) {
-      setErrorMessage('Please enter your name.');
+      setErrorMessage('Please enter your name so we know who to address.');
       return;
     }
 
-    if (!formData.email.trim() || !formData.email.includes('@')) {
-      setErrorMessage('Please enter a valid email address.');
+    if (!EMAIL_PATTERN.test(formData.email.trim())) {
+      setErrorMessage('Please enter a valid email address (for example, name@company.com).');
       return;
     }
 
-    setIsSubmitting(true);
-
-    setTimeout(() => {
-      setIsSubmitting(false);
-      setSubmitted(true);
-    }, 500);
+    setSubmitted(true);
   };
 
+  const handleCopySummary = () => {
+    navigator.clipboard.writeText(buildSummaryText());
+    setCopiedSummary(true);
+    window.setTimeout(() => setCopiedSummary(false), 2500);
+  };
+
+  const mailtoHref = `mailto:${MARCEL_PROFILE.email}?subject=${encodeURIComponent(
+    `Project Enquiry (${formData.service}) — ${formData.name}`
+  )}&body=${encodeURIComponent(buildSummaryText())}`;
+
   return (
-    <section id="contact" className="py-24 sm:py-32 px-6 sm:px-12 lg:px-20 border-t border-white/5 relative bg-[#0A0A0A]">
+    <section
+      id="contact"
+      className="scroll-mt-20 py-24 sm:py-32 px-6 sm:px-12 lg:px-20 border-t border-white/5 relative bg-[#0A0A0A]"
+    >
       <div className="max-w-7xl mx-auto">
         {/* Section Header */}
         <div className="text-center max-w-2xl mx-auto mb-16">
@@ -77,11 +126,11 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ initialService }
             className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight"
             style={{ textWrap: 'balance' }}
           >
-            Have a project in mind? <br />
+            Start a conversation. <br />
             <span className="text-[#D4F631]">Let&apos;s talk.</span>
           </h2>
           <p className="text-neutral-300 text-sm sm:text-base mt-4 leading-relaxed">
-            Whether you need a new website, better search visibility or a smarter way to manage your business, we&apos;d love to hear from you.
+            Tell us what you need—a new site, ongoing care, or better search visibility.
           </p>
         </div>
 
@@ -98,7 +147,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ initialService }
 
             <BusinessCard />
 
-            {/* Additional Contact Information */}
+            {/* Direct Contact Methods */}
             <div className="w-full max-w-xl mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
               <a
                 href={`mailto:${MARCEL_PROFILE.email}`}
@@ -109,7 +158,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ initialService }
                 </div>
                 <div className="min-w-0">
                   <div className="text-[11px] uppercase tracking-wider text-neutral-500 font-semibold">
-                    Company Email
+                    Email Directly
                   </div>
                   <div className="text-xs font-medium text-white truncate mt-0.5">
                     {MARCEL_PROFILE.email}
@@ -126,7 +175,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ initialService }
                 </div>
                 <div className="min-w-0">
                   <div className="text-[11px] uppercase tracking-wider text-neutral-500 font-semibold">
-                    Telephone
+                    Call Directly
                   </div>
                   <div className="text-xs font-medium text-white font-mono mt-0.5">
                     {MARCEL_PROFILE.phone}
@@ -169,55 +218,85 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ initialService }
             </div>
           </div>
 
-          {/* Right Column: Contact Form */}
+          {/* Right Column: Ready-to-Use Project Brief Form */}
           <div className="lg:col-span-6 bg-[#0E0E0E] border border-white/10 rounded-2xl p-8 sm:p-10 shadow-xl">
             {submitted ? (
-              <div className="py-12 flex flex-col items-center text-center space-y-4">
-                <div className="w-14 h-14 rounded-full bg-[#D4F631]/15 text-[#D4F631] flex items-center justify-center mb-2">
-                  <CheckCircle2 size={32} />
+              <div className="py-6 flex flex-col items-start text-left space-y-5">
+                <div className="flex items-center gap-3">
+                  <div className="w-11 h-11 rounded-full bg-[#D4F631]/15 text-[#D4F631] flex items-center justify-center shrink-0">
+                    <CheckCircle2 size={24} />
+                  </div>
+                  <div>
+                    <h3 className="text-xl font-bold text-white">Your Project Summary Is Ready</h3>
+                    <p className="text-xs text-neutral-400 mt-0.5">
+                      Send it straight from your email app or copy it to paste anywhere.
+                    </p>
+                  </div>
                 </div>
-                <h3 className="text-2xl font-bold text-white">Enquiry Received</h3>
-                <p className="text-sm text-neutral-300 max-w-md leading-relaxed">
-                  Thank you, <span className="text-white font-medium">{formData.name}</span>. Your enquiry regarding{' '}
-                  <span className="text-[#D4F631] font-medium">{formData.service}</span> has been received and we will respond promptly.
-                </p>
-                <div className="pt-4 flex flex-wrap items-center justify-center gap-3">
+
+                <div className="w-full p-4 rounded-xl bg-[#0A0A0A] border border-white/10 text-xs text-neutral-300 space-y-1.5">
+                  <div>
+                    <span className="text-neutral-500">Service:</span>{' '}
+                    <span className="text-[#D4F631] font-semibold">{formData.service}</span>
+                  </div>
+                  <div>
+                    <span className="text-neutral-500">From:</span>{' '}
+                    <span className="text-white font-medium">{formData.name}</span>
+                    {formData.company ? ` (${formData.company})` : ''} · {formData.email}
+                  </div>
+                  {formData.website && (
+                    <div>
+                      <span className="text-neutral-500">Current site:</span> {formData.website}
+                    </div>
+                  )}
+                  {formData.message && (
+                    <div className="pt-1 text-neutral-400 border-t border-white/5 mt-2">
+                      &ldquo;{formData.message}&rdquo;
+                    </div>
+                  )}
+                </div>
+
+                <div className="w-full flex flex-wrap items-center gap-3 pt-1">
                   <a
-                    href={`mailto:${MARCEL_PROFILE.email}?subject=Project%20Enquiry%20-%20${encodeURIComponent(formData.name)}&body=${encodeURIComponent(`Hi Marcel,\n\nI just submitted an enquiry regarding ${formData.service}.\n\nName: ${formData.name}\nCompany: ${formData.company || 'N/A'}\nEmail: ${formData.email}\n\nMessage:\n${formData.message}`)}`}
-                    className="px-5 py-2.5 rounded-full bg-[#D4F631] text-[#0A0A0A] text-xs font-bold hover:bg-[#c4e622] transition-colors inline-flex items-center gap-1.5"
+                    href={mailtoHref}
+                    className="px-6 py-3 rounded-full bg-[#D4F631] text-[#0A0A0A] text-xs font-extrabold hover:bg-[#c4e622] transition-colors inline-flex items-center gap-2"
                   >
-                    <Mail size={13} />
-                    <span>Open in Email App</span>
+                    <Mail size={14} />
+                    <span>Send via Email App</span>
                   </a>
 
                   <button
-                    onClick={() => {
-                      setSubmitted(false);
-                      setFormData({
-                        name: '',
-                        company: '',
-                        email: '',
-                        service: 'Website Development',
-                        message: '',
-                      });
-                    }}
-                    className="px-4 py-2.5 rounded-full text-neutral-400 hover:text-white text-xs transition-colors cursor-pointer"
+                    type="button"
+                    onClick={handleCopySummary}
+                    className="px-5 py-3 rounded-full bg-neutral-900 hover:bg-neutral-800 border border-white/10 text-neutral-200 text-xs font-semibold transition-colors inline-flex items-center gap-2 cursor-pointer"
                   >
-                    Send Another Enquiry
+                    {copiedSummary ? <Check size={14} className="text-[#D4F631]" /> : <Copy size={14} />}
+                    <span>{copiedSummary ? 'Copied to clipboard' : 'Copy summary'}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setSubmitted(false)}
+                    className="px-3 py-2 text-neutral-400 hover:text-white text-xs transition-colors cursor-pointer"
+                  >
+                    Edit details
                   </button>
                 </div>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="space-y-6">
+              <form onSubmit={handleSubmit} noValidate className="space-y-5">
                 <div>
-                  <h3 className="text-xl font-bold text-white">Send an Enquiry</h3>
+                  <h3 className="text-xl font-bold text-white">Project brief</h3>
                   <p className="text-xs text-neutral-400 mt-1">
-                    Share a few details about your goals and we will get back to you directly.
+                    Share your goals and we will follow up.
                   </p>
                 </div>
 
                 {errorMessage && (
-                  <div className="p-3 rounded-lg bg-red-950/60 border border-red-800/80 text-red-300 text-xs">
+                  <div
+                    role="alert"
+                    className="p-3 rounded-lg bg-red-950/60 border border-red-800/80 text-red-300 text-xs"
+                  >
                     {errorMessage}
                   </div>
                 )}
@@ -235,7 +314,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ initialService }
                       id="contact-name"
                       type="text"
                       required
-                      placeholder="Your full name"
+                      placeholder="Full name"
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                       className="w-full px-4 py-3 rounded-xl bg-neutral-900 border border-neutral-800 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-[#D4F631] transition-colors"
@@ -247,7 +326,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ initialService }
                       htmlFor="contact-company"
                       className="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5"
                     >
-                      Company
+                      Business
                     </label>
                     <input
                       id="contact-company"
@@ -260,21 +339,58 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ initialService }
                   </div>
                 </div>
 
-                {/* Email address */}
+                {/* Email & Phone */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label
+                      htmlFor="contact-email"
+                      className="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5"
+                    >
+                      Email *
+                    </label>
+                    <input
+                      id="contact-email"
+                      type="email"
+                      required
+                      placeholder="name@company.com"
+                      value={formData.email}
+                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                      className="w-full px-4 py-3 rounded-xl bg-neutral-900 border border-neutral-800 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-[#D4F631] transition-colors"
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="contact-phone"
+                      className="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5"
+                    >
+                      Phone
+                    </label>
+                    <input
+                      id="contact-phone"
+                      type="tel"
+                      placeholder="+49 ..."
+                      value={formData.phone}
+                      onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                      className="w-full px-4 py-3 rounded-xl bg-neutral-900 border border-neutral-800 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-[#D4F631] transition-colors"
+                    />
+                  </div>
+                </div>
+
+                {/* Optional Current Website */}
                 <div>
                   <label
-                    htmlFor="contact-email"
+                    htmlFor="contact-website"
                     className="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5"
                   >
-                    Email address *
+                    Website (Optional)
                   </label>
                   <input
-                    id="contact-email"
-                    type="email"
-                    required
-                    placeholder="name@company.com"
-                    value={formData.email}
-                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                    id="contact-website"
+                    type="text"
+                    placeholder="www.yourbusiness.com"
+                    value={formData.website}
+                    onChange={(e) => setFormData({ ...formData, website: e.target.value })}
                     className="w-full px-4 py-3 rounded-xl bg-neutral-900 border border-neutral-800 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-[#D4F631] transition-colors"
                   />
                 </div>
@@ -282,7 +398,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ initialService }
                 {/* Service of interest */}
                 <div>
                   <label className="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-2">
-                    Service of interest
+                    Service
                   </label>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {SERVICE_OPTIONS.map((service) => (
@@ -308,12 +424,12 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ initialService }
                     htmlFor="contact-message"
                     className="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5"
                   >
-                    Message
+                    Notes
                   </label>
                   <textarea
                     id="contact-message"
-                    rows={4}
-                    placeholder="Tell us about your project, website goals or technical requirements..."
+                    rows={3}
+                    placeholder="Goals, timeline, or questions..."
                     value={formData.message}
                     onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                     className="w-full px-4 py-3 rounded-xl bg-neutral-900 border border-neutral-800 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-[#D4F631] transition-colors resize-none"
@@ -323,20 +439,10 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ initialService }
                 {/* Submit Button */}
                 <button
                   type="submit"
-                  disabled={isSubmitting}
-                  className="w-full py-4 rounded-full bg-[#D4F631] text-[#0A0A0A] font-extrabold text-sm tracking-wide hover:bg-[#c4e622] active:scale-[0.99] transition-all duration-150 inline-flex items-center justify-center gap-2 shadow-lg shadow-[#D4F631]/15 cursor-pointer disabled:opacity-50"
+                  className="w-full py-4 rounded-full bg-[#D4F631] text-[#0A0A0A] font-extrabold text-sm tracking-wide hover:bg-[#c4e622] active:scale-[0.99] transition-all duration-150 inline-flex items-center justify-center gap-2 shadow-lg shadow-[#D4F631]/15 cursor-pointer"
                 >
-                  {isSubmitting ? (
-                    <span className="inline-flex items-center gap-2">
-                      <span className="w-4 h-4 border-2 border-[#0A0A0A] border-t-transparent rounded-full animate-spin" />
-                      Sending enquiry...
-                    </span>
-                  ) : (
-                    <>
-                      <span>Send enquiry</span>
-                      <ArrowRight size={16} className="stroke-[2.5]" />
-                    </>
-                  )}
+                  <span>Continue</span>
+                  <ArrowRight size={16} className="stroke-[2.5]" />
                 </button>
               </form>
             )}

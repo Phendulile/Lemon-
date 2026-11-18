@@ -3,86 +3,101 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { ArrowUpRight, ExternalLink, X, Check } from 'lucide-react';
 import veloPreview from '../assets/images/work_vanguard_web_1794559737325.jpg';
 import axonixPreview from '../assets/images/work_aethel_geo_1794559737895.jpg';
 import obsidianPreview from '../assets/images/work_krona_arch_1794559737910.jpg';
 
 interface WorkSectionProps {
-  onInquireProject: (projectName: string) => void;
+  onInquireProject: (serviceOption: string) => void;
 }
 
-interface PortfolioProject {
+interface CaseStudyProject {
   id: string;
   projectName: string;
   client: string;
-  category: string;
+  industry: string;
+  pillarTag: string;
+  serviceOption: string;
   image: string;
-  overview: string;
-  servicesDelivered: string[];
-  outcome: string;
-  liveUrl: string;
+  challenge: string;
+  ourWork: string[];
+  evidence: string;
 }
 
-const PROJECTS: PortfolioProject[] = [
+const PROJECTS: CaseStudyProject[] = [
   {
     id: 'velo',
-    projectName: 'Corporate B2B Mobility Platform',
+    projectName: 'B2B Website & Technical SEO',
     client: 'Velo Mobility',
-    category: 'Web Development · Technical SEO',
+    industry: 'Fleet Mobility',
+    pillarTag: 'BUILD · SEO',
+    serviceOption: 'Website Development & Management',
     image: veloPreview,
-    overview:
-      'Designed and built a high-speed B2B corporate platform to position Velo Mobility for enterprise fleet partnerships, paired with technical SEO foundations and automated demo lead capture.',
-    servicesDelivered: [
-      'Website design and development',
-      'Technical and on-page SEO',
-      'Automated customer enquiries',
+    challenge:
+      'Outdated site failed to turn commercial traffic into fleet enquiries.',
+    ourWork: [
+      'Responsive desktop & mobile rebuild',
+      'Focused service pages & enquiry flow',
+      'Titles, headings & indexing fixes',
     ],
-    outcome: '+210% qualified organic B2B enquiries within 6 months',
-    liveUrl: 'https://velomobility.com/b2b',
+    evidence: '+210% organic B2B enquiries in 6 months',
   },
   {
     id: 'axonix',
-    projectName: 'Industrial Systems & AI Visibility',
+    projectName: 'Search Clarity & AI Readiness',
     client: 'Axonix Precision',
-    category: 'SEO & GEO · Digital Systems',
+    industry: 'Engineering',
+    pillarTag: 'GROW · SEO & GEO',
+    serviceOption: 'SEO, GEO & Google Business Profile',
     image: axonixPreview,
-    overview:
-      'Engineered an enterprise product showcase with interactive technical dashboards, structured entity data for AI search visibility (GEO), and direct CRM pipeline integration.',
-    servicesDelivered: [
-      'Custom business web architecture',
-      'GEO structured data & AI visibility',
-      'CRM setup and reporting dashboards',
+    challenge:
+      'Technical pages were hard for Google and AI search to summarise.',
+    ourWork: [
+      'SEO audit & keyword alignment',
+      'Structured data & clear service facts',
+      'Search Console indexing fixes',
     ],
-    outcome: 'Featured citation across enterprise AI search & 99/100 Web Vitals',
-    liveUrl: 'https://axonix-precision.example.com',
+    evidence: 'Accurate summaries across Google & AI search',
   },
   {
     id: 'obsidian',
-    projectName: 'Architectural Studio Flagship',
+    projectName: 'Studio Redesign & Local SEO',
     client: 'Studio Obsidian',
-    category: 'Web Redesign · Local SEO',
+    industry: 'Architecture',
+    pillarTag: 'BUILD · LOCAL SEO',
+    serviceOption: 'Website + Visibility Package',
     image: obsidianPreview,
-    overview:
-      'Transformed a slow legacy showcase into a clean, minimalist portfolio website built around architectural photography, Google Business Profile optimization, and streamlined project booking.',
-    servicesDelivered: [
-      'Website redesign & performance optimization',
-      'Local SEO & content optimisation',
-      'Appointment and booking automation',
+    challenge:
+      'Slow portfolio site and incomplete Maps profile limited local leads.',
+    ourWork: [
+      'Fast responsive portfolio redesign',
+      'Google Business Profile setup',
+      'Ongoing maintenance & updates',
     ],
-    outcome: '3x longer organic session dwell time & streamlined client intake',
-    liveUrl: 'https://studio-obsidian.example.com',
+    evidence: '3x session dwell time & verified Maps presence',
   },
 ];
 
 export const WorkSection: React.FC<WorkSectionProps> = ({ onInquireProject }) => {
-  const [previewProject, setPreviewProject] = useState<PortfolioProject | null>(null);
+  const [previewProject, setPreviewProject] = useState<CaseStudyProject | null>(null);
+
+  useEffect(() => {
+    if (!previewProject) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setPreviewProject(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [previewProject]);
 
   return (
     <section
       id="work"
-      className="py-24 sm:py-32 px-6 sm:px-12 lg:px-20 border-t border-white/5 bg-[#090909]"
+      className="scroll-mt-20 py-24 sm:py-32 px-6 sm:px-12 lg:px-20 border-t border-white/5 bg-[#090909]"
     >
       <div className="max-w-7xl mx-auto w-full">
         {/* Section Header */}
@@ -95,19 +110,16 @@ export const WorkSection: React.FC<WorkSectionProps> = ({ onInquireProject }) =>
               className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight"
               style={{ textWrap: 'balance' }}
             >
-              Ideas brought to life.
+              Websites and visibility delivered.
             </h2>
-            <p className="text-base sm:text-lg text-neutral-400 font-medium mt-3">
-              Our work speaks for itself.
-            </p>
           </div>
 
           <p className="text-neutral-400 text-sm sm:text-base max-w-md leading-relaxed">
-            Selected client engagements demonstrating practical website engineering, search visibility and integrated digital systems.
+            Selected builds, SEO, and local visibility work.
           </p>
         </div>
 
-        {/* Portfolio Grid */}
+        {/* Case Study Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {PROJECTS.map((project) => (
             <article
@@ -115,75 +127,95 @@ export const WorkSection: React.FC<WorkSectionProps> = ({ onInquireProject }) =>
               className="group rounded-2xl border border-white/10 bg-[#0F0F0F] overflow-hidden flex flex-col justify-between hover:border-[#D4F631]/50 transition-all duration-300"
             >
               <div>
-                {/* Website Preview / Screenshot */}
+                {/* Project Visual Screenshot */}
                 <button
                   type="button"
                   onClick={() => setPreviewProject(project)}
                   className="relative w-full aspect-[4/3] overflow-hidden bg-neutral-900 border-b border-white/10 block cursor-pointer text-left"
-                  aria-label={`Preview ${project.client} website showcase`}
+                  aria-label={`Inspect ${project.client} case study`}
                 >
                   <img
                     src={project.image}
-                    alt={`${project.client} — ${project.projectName} website screenshot`}
+                    alt={`${project.client} — ${project.projectName}`}
                     referrerPolicy="no-referrer"
                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-end p-5">
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-end p-5">
                     <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#D4F631]">
-                      <span>Inspect project overview</span>
+                      <span>Open case study</span>
                       <ArrowUpRight size={14} />
                     </span>
                   </div>
                 </button>
 
-                {/* Project Info */}
-                <div className="p-7 sm:p-8 space-y-4">
-                  <div className="flex items-center gap-2 text-xs text-neutral-400">
-                    <span className="font-bold text-white">{project.client}</span>
-                    <span aria-hidden="true" className="text-neutral-600">·</span>
-                    <span className="text-[#D4F631] font-mono text-[11px]">{project.category}</span>
+                {/* Structured Case Study Content */}
+                <div className="p-7 sm:p-8 space-y-5">
+                  {/* Project Meta */}
+                  <div>
+                    <div className="flex items-center flex-wrap gap-x-2 gap-y-1 text-xs text-neutral-400 mb-2">
+                      <span className="font-bold text-white">{project.client}</span>
+                      <span aria-hidden="true" className="text-neutral-600">·</span>
+                      <span>{project.industry}</span>
+                      <span aria-hidden="true" className="text-neutral-600">·</span>
+                      <span className="text-[#D4F631] font-mono text-[11px]">{project.pillarTag}</span>
+                    </div>
+                    <h3 className="text-xl font-bold text-white tracking-tight">
+                      {project.projectName}
+                    </h3>
                   </div>
 
-                  <h3 className="text-xl font-bold text-white tracking-tight">
-                    {project.projectName}
-                  </h3>
+                  {/* Challenge */}
+                  <div className="space-y-1">
+                    <div className="text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
+                      Challenge
+                    </div>
+                    <p className="text-sm text-neutral-400 leading-relaxed">
+                      {project.challenge}
+                    </p>
+                  </div>
 
-                  <p className="text-sm text-neutral-400 leading-relaxed">
-                    {project.overview}
-                  </p>
-
-                  {/* Services Delivered */}
+                  {/* Our Work */}
                   <div className="pt-4 border-t border-white/5 space-y-2">
                     <div className="text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
-                      Services Delivered
+                      Our Work
                     </div>
                     <ul className="space-y-1.5">
-                      {project.servicesDelivered.map((srv, idx) => (
-                        <li key={idx} className="flex items-center gap-2 text-xs text-neutral-300">
-                          <Check size={13} className="text-[#D4F631] shrink-0" />
-                          <span>{srv}</span>
+                      {project.ourWork.map((item, idx) => (
+                        <li key={idx} className="flex items-start gap-2 text-xs text-neutral-300">
+                          <Check size={13} className="text-[#D4F631] shrink-0 mt-0.5" />
+                          <span>{item}</span>
                         </li>
                       ))}
                     </ul>
                   </div>
+
+                  {/* Evidence */}
+                  <div className="pt-4 border-t border-white/5 space-y-1">
+                    <div className="text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
+                      Evidence
+                    </div>
+                    <p className="text-xs font-medium text-neutral-200 leading-relaxed">
+                      {project.evidence}
+                    </p>
+                  </div>
                 </div>
               </div>
 
-              {/* Card Footer Actions */}
+              {/* Next Step Footer */}
               <div className="px-7 sm:px-8 pb-7 pt-4 border-t border-white/5 flex items-center justify-between gap-4">
                 <button
                   onClick={() => setPreviewProject(project)}
                   className="inline-flex items-center gap-1.5 text-xs font-bold text-white hover:text-[#D4F631] transition-colors cursor-pointer"
                 >
-                  <span>View showcase</span>
+                  <span>View details</span>
                   <ExternalLink size={13} />
                 </button>
 
                 <button
-                  onClick={() => onInquireProject(project.client)}
+                  onClick={() => onInquireProject(project.serviceOption)}
                   className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#D4F631] hover:underline transition-colors cursor-pointer"
                 >
-                  <span>Similar project</span>
+                  <span>Discuss a similar project</span>
                   <ArrowUpRight size={13} />
                 </button>
               </div>
@@ -192,11 +224,14 @@ export const WorkSection: React.FC<WorkSectionProps> = ({ onInquireProject }) =>
         </div>
       </div>
 
-      {/* Interactive Website Preview Modal */}
+      {/* Case Study Detail Modal */}
       {previewProject && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/85 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/90"
           onClick={() => setPreviewProject(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-label={previewProject.projectName}
         >
           <div
             className="relative w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl border border-white/15 bg-[#0E0E0E] shadow-2xl"
@@ -204,13 +239,13 @@ export const WorkSection: React.FC<WorkSectionProps> = ({ onInquireProject }) =>
           >
             <button
               onClick={() => setPreviewProject(null)}
-              className="absolute top-4 right-4 z-10 p-2 rounded-full bg-black/70 text-neutral-300 hover:text-white border border-white/10 transition-colors cursor-pointer"
-              aria-label="Close showcase preview"
+              className="absolute top-4 right-4 z-10 p-2 rounded-full bg-black/80 text-neutral-300 hover:text-white border border-white/15 transition-colors cursor-pointer"
+              aria-label="Close case study"
             >
               <X size={18} />
             </button>
 
-            <div className="aspect-[16/10] w-full bg-neutral-900 border-b border-white/10 overflow-hidden">
+            <div className="aspect-[16/9] w-full bg-neutral-900 border-b border-white/10 overflow-hidden">
               <img
                 src={previewProject.image}
                 alt={`${previewProject.client} preview`}
@@ -220,50 +255,71 @@ export const WorkSection: React.FC<WorkSectionProps> = ({ onInquireProject }) =>
             </div>
 
             <div className="p-7 sm:p-10 space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                  <div className="flex items-center gap-2 text-xs text-neutral-400 mb-1">
-                    <span className="font-bold text-white">{previewProject.client}</span>
-                    <span aria-hidden="true">·</span>
-                    <span className="text-[#D4F631] font-mono">{previewProject.category}</span>
+              <div>
+                <div className="flex items-center gap-2 text-xs text-neutral-400 mb-1.5">
+                  <span className="font-bold text-white">{previewProject.client}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>{previewProject.industry}</span>
+                  <span aria-hidden="true">·</span>
+                  <span className="text-[#D4F631] font-mono">{previewProject.pillarTag}</span>
+                </div>
+                <h3 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+                  {previewProject.projectName}
+                </h3>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="p-5 rounded-xl bg-[#141414] border border-white/10 space-y-2">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-[#D4F631]">
+                    Challenge
                   </div>
-                  <h3 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-                    {previewProject.projectName}
-                  </h3>
+                  <p className="text-sm text-neutral-300 leading-relaxed">
+                    {previewProject.challenge}
+                  </p>
                 </div>
 
-                <div className="text-xs font-mono text-neutral-400">
-                  {previewProject.outcome}
+                <div className="p-5 rounded-xl bg-[#141414] border border-white/10 space-y-2">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-[#D4F631]">
+                    Evidence
+                  </div>
+                  <p className="text-sm text-white font-medium leading-relaxed">
+                    {previewProject.evidence}
+                  </p>
                 </div>
               </div>
 
-              <p className="text-sm sm:text-base text-neutral-300 leading-relaxed">
-                {previewProject.overview}
-              </p>
-
-              <div className="flex flex-wrap items-center justify-between gap-6 pt-4 border-t border-white/10">
-                <div className="flex flex-wrap gap-x-6 gap-y-2">
-                  {previewProject.servicesDelivered.map((srv, idx) => (
-                    <span key={idx} className="inline-flex items-center gap-2 text-xs text-neutral-300">
-                      <Check size={13} className="text-[#D4F631]" />
-                      {srv}
-                    </span>
+              <div className="space-y-3">
+                <div className="text-xs font-bold uppercase tracking-wider text-neutral-400">
+                  Our Work Delivered
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  {previewProject.ourWork.map((item, idx) => (
+                    <div
+                      key={idx}
+                      className="p-3.5 rounded-lg bg-[#121212] border border-white/5 flex items-start gap-2 text-xs text-neutral-200"
+                    >
+                      <Check size={14} className="text-[#D4F631] shrink-0 mt-0.5" />
+                      <span>{item}</span>
+                    </div>
                   ))}
                 </div>
+              </div>
 
-                <div className="flex items-center gap-3">
-                  <button
-                    onClick={() => {
-                      const clientName = previewProject.client;
-                      setPreviewProject(null);
-                      onInquireProject(clientName);
-                    }}
-                    className="px-6 py-3 rounded-full bg-[#D4F631] text-[#0A0A0A] font-bold text-xs tracking-wide hover:bg-[#c4e622] transition-colors inline-flex items-center gap-2 cursor-pointer whitespace-nowrap"
-                  >
-                    <span>Discuss a similar project</span>
-                    <ArrowUpRight size={14} />
-                  </button>
-                </div>
+              <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-white/10">
+                <span className="text-xs text-neutral-400">
+                  Apply a similar scope to your business
+                </span>
+                <button
+                  onClick={() => {
+                    const option = previewProject.serviceOption;
+                    setPreviewProject(null);
+                    onInquireProject(option);
+                  }}
+                  className="px-6 py-3 rounded-full bg-[#D4F631] text-[#0A0A0A] font-bold text-xs tracking-wide hover:bg-[#c4e622] transition-colors inline-flex items-center gap-2 cursor-pointer whitespace-nowrap"
+                >
+                  <span>Discuss a similar project</span>
+                  <ArrowUpRight size={14} />
+                </button>
               </div>
             </div>
           </div>

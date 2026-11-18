@@ -6,8 +6,10 @@
 import React, { useState, useEffect } from 'react';
 import { Header } from './components/Header.tsx';
 import { Hero } from './components/Hero.tsx';
-import { IntroSection, type ServiceId } from './components/IntroSection.tsx';
-import { ServicesSection } from './components/ServicesSection.tsx';
+import { BlankToBuiltSection } from './components/BlankToBuiltSection.tsx';
+import { type CustomSiteDraft } from './components/BuildReelPlayer.tsx';
+import { ServicesSection, type ServiceId } from './components/ServicesSection.tsx';
+import { SeoCheckerSection } from './components/SeoCheckerSection.tsx';
 import { WorkSection } from './components/WorkSection.tsx';
 import { PhilosophySection } from './components/PhilosophySection.tsx';
 import { ContactSection } from './components/ContactSection.tsx';
@@ -16,10 +18,17 @@ import { LegalModal } from './components/LegalModal.tsx';
 import { ScrollPeelingLemon3D } from './components/ScrollPeelingLemon3D.tsx';
 
 export default function App() {
-  const [selectedContactService, setSelectedContactService] = useState<string>('Website Development');
+  const [selectedContactService, setSelectedContactService] = useState<string>(
+    'Website Development & Management'
+  );
+  const [prefilledWebsite, setPrefilledWebsite] = useState<string | undefined>(undefined);
+  const [prefilledCompany, setPrefilledCompany] = useState<string | undefined>(undefined);
+  const [prefilledMessage, setPrefilledMessage] = useState<string | undefined>(undefined);
   const [activeServiceCategory, setActiveServiceCategory] = useState<ServiceId>('build');
   const [activeSection, setActiveSection] = useState<string>('home');
   const [legalModalType, setLegalModalType] = useState<'impressum' | 'privacy' | null>(null);
+  const [isBuilderOpen, setIsBuilderOpen] = useState<boolean>(false);
+  const [demoLaunchTrigger, setDemoLaunchTrigger] = useState<number>(0);
 
   // High-performance scroll spy: highlights the active nav item in #D4F631
   useEffect(() => {
@@ -63,8 +72,47 @@ export default function App() {
     scrollToSection('contact');
   };
 
-  const scrollToServices = () => {
-    scrollToSection('services');
+  const scrollToWork = () => {
+    scrollToSection('work');
+  };
+
+  useEffect(() => {
+    if (!isBuilderOpen || demoLaunchTrigger === 0) return;
+    let raf1 = 0;
+    let raf2 = 0;
+    raf1 = requestAnimationFrame(() => {
+      raf2 = requestAnimationFrame(() => {
+        const el = document.getElementById('demonstration');
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+    return () => {
+      cancelAnimationFrame(raf1);
+      cancelAnimationFrame(raf2);
+    };
+  }, [isBuilderOpen, demoLaunchTrigger]);
+
+  const handleLaunchInteractiveStudio = () => {
+    setIsBuilderOpen(true);
+    setDemoLaunchTrigger((prev) => prev + 1);
+  };
+
+  const handleStartFromDraft = (draft: CustomSiteDraft) => {
+    setSelectedContactService('Website Development & Management');
+    setPrefilledCompany(draft.businessName);
+    setPrefilledMessage(
+      `I tried the interactive studio (${draft.templateName} style) with the headline "${draft.headline}" and would like to build a website for my business.`
+    );
+    scrollToContact();
+  };
+
+  const handleFixWithLemon = (domain: string, findingsSummary: string) => {
+    setSelectedContactService('SEO, GEO & Google Business Profile');
+    setPrefilledWebsite(domain);
+    setPrefilledMessage(findingsSummary);
+    scrollToContact();
   };
 
   const handleLearnMoreService = (serviceId: ServiceId) => {
@@ -77,8 +125,8 @@ export default function App() {
     scrollToContact();
   };
 
-  const handleInquireProject = (projectName: string) => {
-    setSelectedContactService('Website Development');
+  const handleInquireProject = (serviceOption: string) => {
+    setSelectedContactService(serviceOption);
     scrollToContact();
   };
 
@@ -90,34 +138,48 @@ export default function App() {
         onNavigateSection={scrollToSection}
       />
 
-      {/* Floating 3D Lemon that sits in the Hero & progressively peels as you scroll */}
-      <ScrollPeelingLemon3D />
+      {/* Interactive 3D Lemon: clicking it scrolls to the live builder */}
+      <ScrollPeelingLemon3D onLemonClick={handleLaunchInteractiveStudio} />
 
       <main className="flex-1 flex flex-col">
-        {/* Hero */}
+        {/* 01 Hero */}
         <Hero
           onCtaClick={scrollToContact}
-          onExploreClick={scrollToServices}
+          onWorkClick={scrollToWork}
         />
 
-        {/* Introduction & Our Services Overview (BUILD / GROW / AUTOMATE / CONNECT) */}
-        <IntroSection onLearnMoreService={handleLearnMoreService} />
+        {/* From Blank to Built — Hidden until user clicks the 3D Lemon */}
+        {isBuilderOpen && (
+          <BlankToBuiltSection
+            launchTrigger={demoLaunchTrigger}
+            onStartProject={handleStartFromDraft}
+            onClose={() => setIsBuilderOpen(false)}
+          />
+        )}
 
-        {/* Detailed Services Breakdown */}
+        {/* Detailed Services Breakdown (BUILD & GROW) */}
         <ServicesSection
           activeServiceId={activeServiceCategory}
           onChangeActiveService={setActiveServiceCategory}
           onSelectService={handleSelectContactService}
         />
 
-        {/* Selected Work Portfolio */}
+        {/* Live SEO & AI Visibility Checker (Domain-Rating style) */}
+        <SeoCheckerSection onFixWithLemon={handleFixWithLemon} />
+
+        {/* 05 Selected Work Portfolio */}
         <WorkSection onInquireProject={handleInquireProject} />
 
-        {/* About Us, Our Approach, Why Lemon Marketing & Final CTA */}
+        {/* 06 About & Why Lemon + 07 Final Contact Prompt */}
         <PhilosophySection onContactClick={scrollToContact} />
 
-        {/* Contact Page Section & Digital Business Card */}
-        <ContactSection initialService={selectedContactService} />
+        {/* Contact Section & Online Business Card */}
+        <ContactSection
+          initialService={selectedContactService}
+          initialWebsite={prefilledWebsite}
+          initialCompany={prefilledCompany}
+          initialMessage={prefilledMessage}
+        />
       </main>
 
       <Footer

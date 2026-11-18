@@ -24,7 +24,7 @@ export const MARCEL_PROFILE: ContactProfile = {
   website: 'https://www.lemon-marketing.de',
   linkedin: 'https://www.linkedin.com/company/lemon-marketing',
   location: 'Cologne / Frankfurt · Germany',
-  tagline: 'Boutique Digital Growth & Technology Agency — Digital growth. Made simple.',
+  tagline: 'Boutique Digital Growth Agency — Digital growth made simple.',
 };
 
 export function generateVCard(profile: ContactProfile = MARCEL_PROFILE): void {
@@ -39,7 +39,7 @@ export function generateVCard(profile: ContactProfile = MARCEL_PROFILE): void {
     `TEL;type=WORK;type=VOICE;type=pref:${profile.phone.replace(/\s+/g, '')}`,
     `URL:${profile.website}`,
     `ADR;type=WORK:;;Boutique Studio;Frankfurt / Cologne;;;Germany`,
-    `NOTE:Boutique Digital Growth & Technology Agency — Websites, SEO & GEO, AI Integration, Digital Systems`,
+    `NOTE:Boutique Digital Growth Agency — Website Development & Management, SEO, GEO & Google Business Profile`,
     'END:VCARD',
   ].join('\r\n');
 

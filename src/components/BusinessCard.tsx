@@ -65,7 +65,7 @@ export const BusinessCard: React.FC<BusinessCardProps> = ({ onOpenContact }) => 
                 Online Point of Contact
               </span>
               <span className="text-xs text-neutral-400 flex items-center gap-1.5 opacity-60 group-hover:opacity-100 transition-opacity">
-                <RotateCw size={12} className="animate-spin-slow" />
+                <RotateCw size={12} />
                 Flip Card
               </span>
             </div>
@@ -74,13 +74,13 @@ export const BusinessCard: React.FC<BusinessCardProps> = ({ onOpenContact }) => 
             <div className="my-auto z-10">
               <LemonLogo size="lg" />
               <p className="text-xs text-neutral-400 mt-2 font-light tracking-wide max-w-xs">
-                Websites · SEO &amp; GEO · AI Integration · Digital Systems
+                Websites · SEO &amp; GEO · Google Business Profile
               </p>
             </div>
 
             <div className="flex items-center justify-between text-xs text-neutral-500 z-10 pt-2 border-t border-white/5">
-              <span>Boutique Digital Growth &amp; Technology Agency</span>
-              <span className="text-[#D4F631] font-mono text-[11px]">Digital growth. Made simple.</span>
+              <span>Boutique Digital Growth Agency</span>
+              <span className="text-[#D4F631] font-mono text-[11px]">Digital growth made simple.</span>
             </div>
           </div>
 

@@ -441,9 +441,20 @@ function createBotanicalLeafGeometry(scaleLength = 1, scaleWidth = 1): THREE.Buf
   return geo;
 }
 
-export const ScrollPeelingLemon3D: React.FC = () => {
+interface ScrollPeelingLemon3DProps {
+  onLemonClick?: () => void;
+}
+
+export const ScrollPeelingLemon3D: React.FC<ScrollPeelingLemon3DProps> = ({
+  onLemonClick,
+}) => {
   const containerRef = useRef<HTMLDivElement>(null);
+  const hitButtonRef = useRef<HTMLButtonElement>(null);
+  const haloRef = useRef<HTMLDivElement>(null);
+  const hoveredRef = useRef(false);
+  const clickImpulseRef = useRef(0);
   const [webglReady, setWebglReady] = useState(true);
+  const [isHovered, setIsHovered] = useState(false);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -574,7 +585,7 @@ export const ScrollPeelingLemon3D: React.FC = () => {
     const outerShellMesh = new THREE.Mesh(outerShellGeo, outerShellMat);
     lemonGroup.add(outerShellMesh);
 
-    // 4. Multi-Part Botanical Crown: 5-Sepal Star Calyx, Cut Woody-Green Stem, Primary & Bud Leaves + Dew Drop
+    // 4. Multi-Part Botanical Crown: 5-Sepal Star Calyx, Cut Woody-Green Stem, Single Leaf + Dew Drop
     const crownAnchor = new THREE.Vector3();
     citrusSurfacePoint(0.0, 0, 0, 1.0, crownAnchor);
     const crownGroup = new THREE.Group();
@@ -591,7 +602,6 @@ export const ScrollPeelingLemon3D: React.FC = () => {
     calyxDiscMesh.position.y = -0.005;
     crownGroup.add(calyxDiscMesh);
 
-    // 5 star calyx sepals hugging top rind dimple
     const sepalShape = new THREE.Shape();
     sepalShape.moveTo(0, 0);
     sepalShape.quadraticCurveTo(0.045, 0.03, 0.015, 0.12);
@@ -616,7 +626,6 @@ export const ScrollPeelingLemon3D: React.FC = () => {
       crownGroup.add(sepalHolder);
     }
 
-    // Fresh cut green stem with inner cut-wood tip disk
     const stemCurve = new THREE.CatmullRomCurve3([
       new THREE.Vector3(0, -0.01, 0),
       new THREE.Vector3(0.012, 0.09, 0.004),
@@ -642,14 +651,12 @@ export const ScrollPeelingLemon3D: React.FC = () => {
     stemCutMesh.rotation.set(-Math.PI * 0.44, 0, -0.26);
     crownGroup.add(stemCutMesh);
 
-    // Slim petiole stalk attaching the single leaf cleanly to the stem
     const petioleGeo = new THREE.CylinderGeometry(0.013, 0.018, 0.1, 8);
     const petioleMesh = new THREE.Mesh(petioleGeo, calyxMat);
     petioleMesh.position.set(0.048, 0.105, 0.006);
     petioleMesh.rotation.z = -1.15;
     crownGroup.add(petioleMesh);
 
-    // Single crisp botanical leaf perched cleanly above the upper-right shoulder
     const leafGeo = createBotanicalLeafGeometry(1.0, 1.0);
     const leafMat = new THREE.MeshPhysicalMaterial({
       map: leafMaps.map,
@@ -668,7 +675,6 @@ export const ScrollPeelingLemon3D: React.FC = () => {
     leafMesh.rotation.set(0.18, -0.14, 0.05);
     crownGroup.add(leafMesh);
 
-    // Subtle glistening water dewdrop resting on the upper leaf arch
     const dewGeo = new THREE.SphereGeometry(0.028, 16, 12);
     dewGeo.scale(1.1, 0.65, 0.9);
     const dewMat = new THREE.MeshPhysicalMaterial({
@@ -691,6 +697,8 @@ export const ScrollPeelingLemon3D: React.FC = () => {
     let pointerY = 0;
     let smoothPointerX = 0;
     let smoothPointerY = 0;
+    let hoverMultiplier = 1;
+    let extraSpin = 0;
     let isTabHidden = document.hidden;
     let headlineNdcY = 0.08;
 
@@ -772,6 +780,23 @@ export const ScrollPeelingLemon3D: React.FC = () => {
       );
       smoothPointerX = THREE.MathUtils.damp(smoothPointerX, pointerX, 5, delta);
       smoothPointerY = THREE.MathUtils.damp(smoothPointerY, pointerY, 5, delta);
+      hoverMultiplier = THREE.MathUtils.damp(
+        hoverMultiplier,
+        hoveredRef.current ? 1.07 : 1.0,
+        10,
+        delta
+      );
+
+      // Tactile squeeze & joyful spin impulse on hover / click
+      if (clickImpulseRef.current > 0.001) {
+        clickImpulseRef.current = THREE.MathUtils.damp(clickImpulseRef.current, 0, 7, delta);
+      } else {
+        clickImpulseRef.current = 0;
+      }
+      if (hoveredRef.current && !prefersReducedMotion) {
+        extraSpin += delta * 0.55;
+      }
+      extraSpin += clickImpulseRef.current * delta * 8.5;
 
       const w = container.clientWidth;
       const h = Math.max(1, container.clientHeight);
@@ -782,7 +807,6 @@ export const ScrollPeelingLemon3D: React.FC = () => {
       const isPhone = w < 640;
       const isTablet = w >= 640 && w < 1024;
 
-      // Big, high-impact desktop centerpiece at scroll=0; shrinks smoothly on scroll into bottom-right safe margin
       const desktopHeroScale = THREE.MathUtils.clamp((w / 1440) * 0.86, 0.72, 0.92);
       const heroScale = isPhone ? 0.21 : isTablet ? 0.48 : desktopHeroScale;
       const floatScale = isPhone ? 0.14 : isTablet ? 0.16 : 0.17;
@@ -800,20 +824,54 @@ export const ScrollPeelingLemon3D: React.FC = () => {
       const transitionT = THREE.MathUtils.smoothstep(currentScrollProgress, 0.01, 0.16);
 
       const bobY = prefersReducedMotion ? 0 : Math.sin(elapsed * 1.45) * 0.038;
-      lemonGroup.position.x = THREE.MathUtils.lerp(heroPosX, floatPosX, transitionT);
-      lemonGroup.position.y = THREE.MathUtils.lerp(heroPosY, floatPosY, transitionT) + bobY;
-      lemonGroup.scale.setScalar(THREE.MathUtils.lerp(heroScale, floatScale, transitionT));
+      const posX = THREE.MathUtils.lerp(heroPosX, floatPosX, transitionT);
+      const posY = THREE.MathUtils.lerp(heroPosY, floatPosY, transitionT) + bobY;
+      const currentScale = THREE.MathUtils.lerp(heroScale, floatScale, transitionT) * hoverMultiplier;
 
-      // Diagonal lemon orientation matching real fruit reference + smooth scroll rotation (remains unpeeled)
+      const squash = prefersReducedMotion ? 0 : Math.sin(clickImpulseRef.current * Math.PI * 2) * 0.09;
+      lemonGroup.position.x = posX;
+      lemonGroup.position.y = posY;
+      lemonGroup.scale.set(
+        currentScale * (1 + squash),
+        currentScale * (1 - squash * 0.85),
+        currentScale * (1 + squash * 0.6)
+      );
+
       const baseSpin = prefersReducedMotion ? 0 : elapsed * 0.18;
       lemonGroup.rotation.y =
-        baseSpin + currentScrollProgress * Math.PI * 2.4 + smoothPointerX * 0.34;
+        baseSpin + extraSpin + currentScrollProgress * Math.PI * 2.4 + smoothPointerX * 0.34;
       lemonGroup.rotation.x = 0.2 + smoothPointerY * 0.16 + Math.sin(elapsed * 0.9) * 0.035;
       lemonGroup.rotation.z = -0.44 + Math.sin(currentScrollProgress * Math.PI) * 0.14;
 
       crownGroup.rotation.z = -currentScrollProgress * 0.15;
 
       renderer.render(scene, camera);
+
+      // Project lemon center & dimensions to screen px for hit target, orbiting halo & callout
+      const ndcX = posX / Math.max(0.001, halfW);
+      const ndcY = posY / Math.max(0.001, halfH);
+      const screenX = (ndcX * 0.5 + 0.5) * w;
+      const screenY = (-ndcY * 0.5 + 0.5) * h;
+
+      const lemonPxW = Math.max(58, (1.85 * currentScale / Math.max(0.001, halfW)) * (w * 0.5));
+      const lemonPxH = Math.max(70, (2.3 * currentScale / Math.max(0.001, halfH)) * (h * 0.5));
+
+      if (hitButtonRef.current) {
+        hitButtonRef.current.style.width = `${Math.round(lemonPxW)}px`;
+        hitButtonRef.current.style.height = `${Math.round(lemonPxH)}px`;
+        hitButtonRef.current.style.transform = `translate3d(${Math.round(screenX - lemonPxW / 2)}px, ${Math.round(screenY - lemonPxH / 2)}px, 0)`;
+        hitButtonRef.current.style.opacity = '1';
+      }
+
+      if (haloRef.current) {
+        const haloSize = Math.round(Math.max(lemonPxW, lemonPxH) * (isPhone ? 1.48 : 1.3));
+        const haloSpin = prefersReducedMotion ? 0 : elapsed * 14 + extraSpin * 35;
+        haloRef.current.style.width = `${haloSize}px`;
+        haloRef.current.style.height = `${haloSize}px`;
+        haloRef.current.style.transform = `translate3d(${Math.round(screenX - haloSize / 2)}px, ${Math.round(screenY - haloSize / 2)}px, 0) rotate(${haloSpin.toFixed(1)}deg)`;
+        const haloAlpha = transitionT < 0.25 ? (hoveredRef.current ? 1 : 0.72) : hoveredRef.current ? 0.95 : 0;
+        haloRef.current.style.opacity = String(haloAlpha);
+      }
     };
 
     function afterDraw(cb: () => void) {
@@ -898,12 +956,84 @@ export const ScrollPeelingLemon3D: React.FC = () => {
 
   if (!webglReady) return null;
 
+  const triggerLemonAction = () => {
+    clickImpulseRef.current = 1;
+    onLemonClick?.();
+  };
+
   return (
-    <div
-      className="fixed inset-0 z-20 pointer-events-none select-none overflow-hidden"
-      aria-hidden="true"
-    >
-      <div ref={containerRef} className="w-full h-full" />
-    </div>
+    <>
+      <div
+        className="fixed inset-0 z-20 pointer-events-none select-none overflow-hidden"
+        aria-hidden="true"
+      >
+        <div ref={containerRef} className="w-full h-full" />
+      </div>
+
+      {/* Interactive Creative Halo & Tactile Lemon Target */}
+      {onLemonClick && (
+        <div className="fixed inset-0 z-30 pointer-events-none overflow-hidden">
+          {/* Orbiting Circular Editorial Typography Ring hugging the 3D Lemon */}
+          <div
+            ref={haloRef}
+            style={{ opacity: 0 }}
+            className="fixed top-0 left-0 pointer-events-none transition-opacity duration-300"
+            aria-hidden="true"
+          >
+            <svg viewBox="0 0 240 240" className="w-full h-full overflow-visible">
+              <defs>
+                <path
+                  id="lemon-orbit-path"
+                  d="M 120, 120 m -102, 0 a 102,102 0 1,1 204,0 a 102,102 0 1,1 -204,0"
+                />
+              </defs>
+
+              <circle
+                cx="120"
+                cy="120"
+                r="92"
+                fill="none"
+                stroke="#D4F631"
+                strokeOpacity={isHovered ? 0.55 : 0.22}
+                strokeWidth="1"
+                strokeDasharray="4 8"
+              />
+
+              <text
+                fill="#D4F631"
+                fontSize="10"
+                fontWeight="800"
+                letterSpacing="3.2"
+                textLength="608"
+                className="font-mono uppercase"
+              >
+                <textPath href="#lemon-orbit-path" startOffset="0%">
+                  ✦ CLICK ME ✦ LET&apos;S BUILD TOGETHER ✦ TRY IT LIVE
+                </textPath>
+              </text>
+            </svg>
+          </div>
+
+          {/* Clickable 3D Lemon Hit Area */}
+          <button
+            ref={hitButtonRef}
+            type="button"
+            onClick={triggerLemonAction}
+            onMouseEnter={() => {
+              hoveredRef.current = true;
+              setIsHovered(true);
+            }}
+            onMouseLeave={() => {
+              hoveredRef.current = false;
+              setIsHovered(false);
+            }}
+            aria-label="Click the lemon to build your website together"
+            title="Click me & let's build together"
+            style={{ opacity: 0 }}
+            className="fixed top-0 left-0 pointer-events-auto cursor-pointer rounded-full bg-transparent focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D4F631]"
+          />
+        </div>
+      )}
+    </>
   );
 };

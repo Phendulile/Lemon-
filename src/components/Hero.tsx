@@ -9,10 +9,10 @@ import heroBgImage from '../assets/images/hero_coastal_twilight_1794211507956.jp
 
 interface HeroProps {
   onCtaClick: () => void;
-  onExploreClick: () => void;
+  onWorkClick: () => void;
 }
 
-export const Hero: React.FC<HeroProps> = ({ onCtaClick, onExploreClick }) => {
+export const Hero: React.FC<HeroProps> = ({ onCtaClick, onWorkClick }) => {
   return (
     <section
       id="home"
@@ -47,12 +47,12 @@ export const Hero: React.FC<HeroProps> = ({ onCtaClick, onExploreClick }) => {
             style={{ textWrap: 'balance' }}
           >
             Digital <br />
-            growth. <br />
-            Made <span className="text-[#D4F631]">simple.</span>
+            growth <br />
+            made <span className="text-[#D4F631]">simple.</span>
           </h1>
 
           <p className="mt-7 text-base sm:text-xl text-neutral-200 leading-relaxed max-w-xl font-normal">
-            We build professional websites, improve online visibility and help businesses work smarter through technology.
+            Websites and search visibility built to win customers.
           </p>
 
           <div className="mt-9 flex flex-wrap items-center gap-4">
@@ -60,15 +60,16 @@ export const Hero: React.FC<HeroProps> = ({ onCtaClick, onExploreClick }) => {
               onClick={onCtaClick}
               className="px-8 py-4 rounded-full bg-[#D4F631] text-[#0A0A0A] font-extrabold text-sm sm:text-base tracking-tight hover:bg-[#c4e622] active:scale-[0.98] transition-all duration-150 inline-flex items-center gap-2.5 shadow-xl shadow-[#D4F631]/20 cursor-pointer whitespace-nowrap"
             >
-              <span>Let&apos;s talk</span>
+              <span>Let&apos;s grow</span>
               <ArrowRight size={18} className="stroke-[2.75]" />
             </button>
 
             <button
-              onClick={onExploreClick}
-              className="px-6 py-4 rounded-full bg-neutral-900/80 hover:bg-neutral-800 text-neutral-200 border border-white/10 text-sm font-semibold transition-all cursor-pointer whitespace-nowrap"
+              onClick={onWorkClick}
+              className="px-6 py-4 rounded-full bg-neutral-900/80 hover:bg-neutral-800 text-neutral-200 border border-white/10 text-sm font-semibold transition-all inline-flex items-center gap-2 cursor-pointer whitespace-nowrap"
             >
-              Explore our services
+              <span>Our work</span>
+              <ArrowRight size={15} />
             </button>
           </div>
         </div>

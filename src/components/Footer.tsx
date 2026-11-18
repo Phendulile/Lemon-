@@ -6,7 +6,7 @@
 import React from 'react';
 import { LemonLogo } from './LemonLogo.tsx';
 import { MARCEL_PROFILE } from '../utils/vcard.ts';
-import type { ServiceId } from './IntroSection.tsx';
+import type { ServiceId } from './ServicesSection.tsx';
 import { Linkedin, Mail, Phone, MapPin } from 'lucide-react';
 
 interface FooterProps {
@@ -38,7 +38,7 @@ export const Footer: React.FC<FooterProps> = ({
               <LemonLogo size="sm" />
             </button>
             <p className="text-xs sm:text-sm text-neutral-400 max-w-xs leading-relaxed">
-              Boutique Digital Growth &amp; Technology Agency helping businesses build, manage and improve their digital presence. Digital growth. Made simple.
+              Websites &amp; search visibility. Digital growth made simple.
             </p>
             <div className="pt-2">
               <a
@@ -113,7 +113,7 @@ export const Footer: React.FC<FooterProps> = ({
                   onClick={() => onSelectServiceCategory('build')}
                   className="hover:text-[#D4F631] transition-colors cursor-pointer text-left"
                 >
-                  Website Development &amp; Management
+                  01 / BUILD — Website Development &amp; Management
                 </button>
               </li>
               <li>
@@ -121,23 +121,7 @@ export const Footer: React.FC<FooterProps> = ({
                   onClick={() => onSelectServiceCategory('grow')}
                   className="hover:text-[#D4F631] transition-colors cursor-pointer text-left"
                 >
-                  SEO, GEO &amp; Online Visibility
-                </button>
-              </li>
-              <li>
-                <button
-                  onClick={() => onSelectServiceCategory('automate')}
-                  className="hover:text-[#D4F631] transition-colors cursor-pointer text-left"
-                >
-                  AI Integration &amp; Business Automation
-                </button>
-              </li>
-              <li>
-                <button
-                  onClick={() => onSelectServiceCategory('connect')}
-                  className="hover:text-[#D4F631] transition-colors cursor-pointer text-left"
-                >
-                  Digital Systems &amp; Integrations
+                  02 / GROW — SEO, GEO &amp; Google Business Profile
                 </button>
               </li>
             </ul>
