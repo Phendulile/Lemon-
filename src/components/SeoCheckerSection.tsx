@@ -20,12 +20,10 @@ import {
 } from 'lucide-react';
 import {
   buildEmptyStrategyReport,
-  mapLhrToStrategyReport,
   type DualLighthouseReport,
   type LighthouseDiagnosticItem,
   type LighthouseMetricItem,
   type LighthouseStrategyReport,
-  type RawLhrLike,
 } from '../lib/lighthouseMapper.ts';
 
 interface SeoAuditResult {
@@ -45,7 +43,6 @@ interface SeoAuditResult {
     desktop: number | null;
   };
   lighthouse?: DualLighthouseReport;
-  psiNotice?: string | null;
   gradeLabel: string;
   summary: string;
   telemetry: {
@@ -81,7 +78,7 @@ interface SeoCheckerSectionProps {
   onFixWithLemon?: (domain: string, findingsSummary: string) => void;
 }
 
-function normalizeUrlForPsi(raw: string): { url: string; hostname: string } | null {
+function normalizeInputTarget(raw: string): { url: string; hostname: string } | null {
   const trimmed = raw.trim();
   if (!trimmed || trimmed.length > 200) return null;
   const withProto = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
@@ -90,31 +87,6 @@ function normalizeUrlForPsi(raw: string): { url: string; hostname: string } | nu
     if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null;
     if (!parsed.hostname.includes('.') || parsed.hostname.endsWith('.local')) return null;
     return { url: parsed.toString(), hostname: parsed.hostname };
-  } catch {
-    return null;
-  }
-}
-
-async function fetchClientPsiStrategy(
-  targetUrl: string,
-  strategy: 'mobile' | 'desktop'
-): Promise<LighthouseStrategyReport | null> {
-  try {
-    const endpoint = new URL('https://www.googleapis.com/pagespeedonline/v5/runPagespeed');
-    endpoint.searchParams.set('url', targetUrl);
-    endpoint.searchParams.set('strategy', strategy);
-    endpoint.searchParams.append('category', 'performance');
-    endpoint.searchParams.append('category', 'accessibility');
-    endpoint.searchParams.append('category', 'best-practices');
-    endpoint.searchParams.append('category', 'seo');
-
-    const resp = await fetch(endpoint.toString(), {
-      signal: AbortSignal.timeout(45000),
-    });
-    if (!resp.ok) return null;
-    const json = (await resp.json()) as { lighthouseResult?: RawLhrLike };
-    if (!json?.lighthouseResult) return null;
-    return mapLhrToStrategyReport(strategy, targetUrl, json.lighthouseResult);
   } catch {
     return null;
   }
@@ -203,7 +175,7 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
 
   const runCheck = async (targetDomain: string) => {
     const cleaned = targetDomain.trim();
-    const parsedTarget = normalizeUrlForPsi(cleaned);
+    const parsedTarget = normalizeInputTarget(cleaned);
     if (!parsedTarget) {
       setErrorMsg('Enter a live domain or URL first (for example, example.com).');
       return;
@@ -215,15 +187,14 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
     setExpandedDiagId(null);
 
     try {
-      // Run fast server metadata check (<1.5s) AND direct browser Google PageSpeed API (Mobile + Desktop) in parallel.
-      // Calling Google PageSpeed directly from the browser eliminates serverless 10s timeouts on Vercel.
-      const [metaRes, clientMobile, clientDesktop] = await Promise.all([
-        safeFetchJsonApi(
-          `/api/seo-check?domain=${encodeURIComponent(cleaned)}&mode=meta`,
-          12000
-        ),
-        fetchClientPsiStrategy(parsedTarget.url, 'mobile'),
-        fetchClientPsiStrategy(parsedTarget.url, 'desktop'),
+      const encoded = encodeURIComponent(cleaned);
+
+      // Run fast metadata check + Mobile Chromium Lighthouse + Desktop Chromium Lighthouse in parallel.
+      // Splitting Mobile & Desktop allows Vercel serverless invocations to run concurrently inside maxDuration.
+      const [metaRes, mobileRes, desktopRes] = await Promise.all([
+        safeFetchJsonApi(`/api/seo-check?domain=${encoded}&mode=meta`, 18000),
+        safeFetchJsonApi(`/api/seo-check?domain=${encoded}&strategy=mobile`, 58000),
+        safeFetchJsonApi(`/api/seo-check?domain=${encoded}&strategy=desktop`, 58000),
       ]);
 
       if (!metaRes.ok && metaRes.data && typeof metaRes.data.error === 'string') {
@@ -232,15 +203,21 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
       }
 
       const metaAudit = metaRes.ok ? (metaRes.data as unknown as SeoAuditResult) : null;
+      const mobileReport = mobileRes.ok
+        ? ((mobileRes.data?.report as LighthouseStrategyReport | undefined) ?? null)
+        : null;
+      const desktopReport = desktopRes.ok
+        ? ((desktopRes.data?.report as LighthouseStrategyReport | undefined) ?? null)
+        : null;
 
-      if (clientMobile || clientDesktop) {
+      if (mobileReport || desktopReport) {
         const mergedLighthouse: DualLighthouseReport = {
           mobile:
-            clientMobile ||
-            buildEmptyStrategyReport('mobile', parsedTarget.url, 'Mobile PageSpeed data unavailable.'),
+            mobileReport ||
+            buildEmptyStrategyReport('mobile', parsedTarget.url, 'Mobile Lighthouse audit timed out.'),
           desktop:
-            clientDesktop ||
-            buildEmptyStrategyReport('desktop', parsedTarget.url, 'Desktop PageSpeed data unavailable.'),
+            desktopReport ||
+            buildEmptyStrategyReport('desktop', parsedTarget.url, 'Desktop Lighthouse audit timed out.'),
         };
 
         const mobPerf = mergedLighthouse.mobile.categories.performance;
@@ -270,7 +247,7 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
           },
           lighthouse: mergedLighthouse,
           gradeLabel: 'Live PageSpeed Audit Complete',
-          summary: `Google PageSpeed measured ${metaAudit?.domain || parsedTarget.hostname}: Mobile ${mobPerf ?? '—'}/100 · Desktop ${deskPerf ?? '—'}/100 · SEO ${seoScore ?? '—'}/100.`,
+          summary: `Google Lighthouse measured ${metaAudit?.domain || parsedTarget.hostname}: Mobile ${mobPerf ?? '—'}/100 · Desktop ${deskPerf ?? '—'}/100 · SEO ${seoScore ?? '—'}/100.`,
           telemetry: metaAudit?.telemetry ?? {
             desktopMs: Math.round(mergedLighthouse.desktop.metrics.ttfb.numericValue ?? 0),
             mobileMs: Math.round(mergedLighthouse.mobile.metrics.ttfb.numericValue ?? 0),
@@ -298,31 +275,7 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
         return;
       }
 
-      // Browser PSI unavailable/rate-limited -> fall back to backend full Lighthouse/PSI endpoint
-      const fullRes = await safeFetchJsonApi(
-        `/api/seo-check?domain=${encodeURIComponent(cleaned)}`,
-        55000
-      );
-
-      if (fullRes.ok && fullRes.data) {
-        const serverData = fullRes.data as unknown as SeoAuditResult;
-        if (!serverData.lighthouse) {
-          serverData.psiNotice =
-            'Google PageSpeed Insights public API quota is temporarily busy for your network—showing live HTML, SEO, SSL & DNS telemetry below.';
-        }
-        setResult(serverData);
-        setActiveStrategy('mobile');
-        return;
-      }
-
-      if (!fullRes.ok && fullRes.data && typeof fullRes.data.error === 'string') {
-        setErrorMsg(fullRes.data.error);
-        return;
-      }
-
       if (metaAudit) {
-        metaAudit.psiNotice =
-          'Google PageSpeed Insights timed out or rate-limited this request—showing live HTML, SEO, SSL & DNS telemetry below.';
         setResult(metaAudit);
         setActiveStrategy('mobile');
         return;
@@ -506,10 +459,10 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
               <div className="flex items-center gap-3 text-sm text-neutral-200">
                 <Loader2 size={18} className="animate-spin text-[#D4F631] shrink-0" />
                 <span>
-                  Running live Google Lighthouse audit (Mobile &amp; Desktop) and server inspection...
+                  Running live headless Chrome Google Lighthouse audit (Mobile &amp; Desktop)...
                 </span>
               </div>
-              <span className="text-xs font-mono text-neutral-500 shrink-0">Usually ~8–20s</span>
+              <span className="text-xs font-mono text-neutral-500 shrink-0">Usually ~10–25s</span>
             </div>
           )}
 
@@ -600,16 +553,12 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
                 </div>
               </div>
 
-              {(activeReport?.runtimeError || result.psiNotice) && (
+              {activeReport?.runtimeError && (
                 <div className="p-4 rounded-xl bg-amber-950/40 border border-amber-700/60 text-amber-200 text-xs sm:text-sm flex items-start gap-2.5">
                   <AlertTriangle size={16} className="shrink-0 mt-0.5 text-amber-400" />
                   <div>
-                    <span className="font-bold">
-                      {activeReport?.runtimeError
-                        ? `Lighthouse browser notice (${activeStrategy}): `
-                        : 'PageSpeed Notice: '}
-                    </span>
-                    {activeReport?.runtimeError || result.psiNotice}
+                    <span className="font-bold">Lighthouse browser notice ({activeStrategy}): </span>
+                    {activeReport.runtimeError}
                   </div>
                 </div>
               )}

@@ -12,7 +12,10 @@ import net from 'net';
 import tls from 'tls';
 import zlib from 'zlib';
 import { fileURLToPath } from 'url';
-import { runPageSpeedLighthouseAudit } from './lighthouseAudit.ts';
+import {
+  runPageSpeedLighthouseAudit,
+  runSingleStrategyAudit,
+} from './lighthouseAudit.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -671,6 +674,21 @@ async function startServer() {
     if (!isPublic) {
       res.status(404).json({
         error: `We could not resolve "${hostname}" to a public website address. Double-check the domain spelling.`,
+      });
+      return;
+    }
+
+    const strategyParam = req.query.strategy;
+    if (strategyParam === 'mobile' || strategyParam === 'desktop') {
+      const report = await runSingleStrategyAudit(
+        parsedUrl.toString(),
+        strategyParam,
+        assertPublicHostname
+      );
+      res.status(200).json({
+        domain: hostname,
+        strategy: strategyParam,
+        report,
       });
       return;
     }

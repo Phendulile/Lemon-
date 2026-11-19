@@ -443,18 +443,29 @@ function createBotanicalLeafGeometry(scaleLength = 1, scaleWidth = 1): THREE.Buf
 
 interface ScrollPeelingLemon3DProps {
   onLemonClick?: () => void;
+  hidden?: boolean;
 }
 
 export const ScrollPeelingLemon3D: React.FC<ScrollPeelingLemon3DProps> = ({
   onLemonClick,
+  hidden = false,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const hitButtonRef = useRef<HTMLButtonElement>(null);
   const haloRef = useRef<HTMLDivElement>(null);
   const hoveredRef = useRef(false);
+  const hiddenRef = useRef(hidden);
   const clickImpulseRef = useRef(0);
   const [webglReady, setWebglReady] = useState(true);
   const [isHovered, setIsHovered] = useState(false);
+
+  useEffect(() => {
+    hiddenRef.current = hidden;
+    if (hidden) {
+      hoveredRef.current = false;
+      setIsHovered(false);
+    }
+  }, [hidden]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -770,7 +781,7 @@ export const ScrollPeelingLemon3D: React.FC<ScrollPeelingLemon3DProps> = ({
     let disposed = false;
 
     const updateFrame = (delta: number, elapsed: number) => {
-      if (isTabHidden) return;
+      if (isTabHidden || hiddenRef.current) return;
 
       currentScrollProgress = THREE.MathUtils.damp(
         currentScrollProgress,
@@ -964,14 +975,16 @@ export const ScrollPeelingLemon3D: React.FC<ScrollPeelingLemon3DProps> = ({
   return (
     <>
       <div
-        className="fixed inset-0 z-20 pointer-events-none select-none overflow-hidden"
+        className={`fixed inset-0 z-20 pointer-events-none select-none overflow-hidden transition-opacity duration-200 ${
+          hidden ? 'opacity-0 invisible' : 'opacity-100 visible'
+        }`}
         aria-hidden="true"
       >
         <div ref={containerRef} className="w-full h-full" />
       </div>
 
       {/* Interactive Creative Halo & Tactile Lemon Target */}
-      {onLemonClick && (
+      {onLemonClick && !hidden && (
         <div className="fixed inset-0 z-30 pointer-events-none overflow-hidden">
           {/* Orbiting Circular Editorial Typography Ring hugging the 3D Lemon */}
           <div

@@ -3,9 +3,11 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React from 'react';
-import { X } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { ArrowLeft, ArrowRight, X } from 'lucide-react';
 import { BuildReelPlayer, type CustomSiteDraft } from './BuildReelPlayer.tsx';
+import { CreatorWorkspaceVisual } from './CreatorWorkspaceVisual.tsx';
+import { LemonLogo } from './LemonLogo.tsx';
 
 interface BlankToBuiltSectionProps {
   onStartProject: (draft: CustomSiteDraft) => void;
@@ -18,52 +20,175 @@ export const BlankToBuiltSection: React.FC<BlankToBuiltSectionProps> = ({
   launchTrigger = 0,
   onClose,
 }) => {
+  const [studioStep, setStudioStep] = useState<'intro' | 'playground'>('intro');
+  const [playgroundLaunchKey, setPlaygroundLaunchKey] = useState<number>(0);
+  const overlayRef = useRef<HTMLDivElement>(null);
+
+  // Reset to Step 1 (Creator at Computer Intro) each time the studio popup page opens
+  useEffect(() => {
+    setStudioStep('intro');
+    if (overlayRef.current) {
+      overlayRef.current.scrollTop = 0;
+    }
+  }, [launchTrigger]);
+
+  // Escape closes the studio popup page unless the full color picker dialog is open
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      const openColorDialog = document.querySelector('[role="dialog"][aria-label="Full color picker"]');
+      if (openColorDialog) return;
+      onClose?.();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [onClose]);
+
+  const handleEnterPlayground = () => {
+    setStudioStep('playground');
+    setPlaygroundLaunchKey((prev) => prev + 1);
+    if (overlayRef.current) {
+      overlayRef.current.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
   return (
-    <section
+    <div
+      ref={overlayRef}
       id="demonstration"
-      className="scroll-mt-20 py-24 sm:py-32 px-6 sm:px-12 lg:px-20 border-t border-white/5 bg-[#080808]"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Lemon Interactive Website Studio"
+      className="fixed inset-0 z-50 bg-[#080808] overflow-y-auto"
     >
-      <div className="max-w-7xl mx-auto w-full">
-        {/* Section Header */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-10">
-          <div className="max-w-2xl">
-            <div className="text-xs font-semibold uppercase tracking-[0.22em] text-[#D4F631] mb-3">
-              From Blank to Built
-            </div>
-            <h2
-              className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-[1.08]"
-              style={{ textWrap: 'balance' }}
+      {/* Dedicated Top Studio Navigation Bar */}
+      <header className="sticky top-0 z-40 border-b border-white/10 bg-[#0A0A0A]/95 backdrop-blur-md">
+        <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between gap-6">
+          <div className="flex items-center gap-4 min-w-0">
+            <button
+              type="button"
+              onClick={onClose}
+              className="shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D4F631] rounded-lg"
+              aria-label="Return to Lemon Marketing main page"
             >
-              See how your own website comes to life.
-            </h2>
+              <LemonLogo size="sm" />
+            </button>
           </div>
 
-          <div className="flex flex-col sm:items-end gap-3">
-            <p className="text-sm text-neutral-400 max-w-md lg:text-right leading-relaxed">
-              Pick a template, add your logo, and watch your site build live.
-            </p>
-            <div className="flex items-center gap-3">
-              <span className="text-[11px] font-mono text-neutral-500">
-                Lemon Interactive Studio · Concept preview
-              </span>
-              {onClose && (
+          {/* Back to site */}
+          {onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-white/15 bg-white/[0.04] hover:bg-white/[0.1] text-xs font-semibold text-neutral-200 hover:text-white transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              aria-label="Close interactive website studio"
+            >
+              <span>Back to site</span>
+              <X size={14} />
+            </button>
+          )}
+        </div>
+      </header>
+
+      {/* Page Body */}
+      <main className="max-w-[1380px] mx-auto w-full px-4 sm:px-8 lg:px-10 py-6 sm:py-8">
+        {studioStep === 'intro' ? (
+          /* STEP 1: Dedicated Popup Intro — Someone at a Computer Creating a Website + Interactive Arrow to Play Around */
+          <div className="min-h-[calc(100vh-9rem)] flex items-center max-w-6xl mx-auto">
+            <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+              {/* Left: Animated Creator at Computer Workspace */}
+              <div className="lg:col-span-7">
+                <CreatorWorkspaceVisual onEnterPlayground={handleEnterPlayground} />
+              </div>
+
+              {/* Right: Editorial Guidance + Interactive Arrow CTA */}
+              <div className="lg:col-span-5 space-y-6">
+                <div className="text-xs font-semibold uppercase tracking-[0.22em] text-[#D4F631]">
+                  Lemon Interactive Studio
+                </div>
+
+                <h2
+                  className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-[1.08]"
+                  style={{ textWrap: 'balance' }}
+                >
+                  From an empty screen to your own live website.
+                </h2>
+
+                <p className="text-sm sm:text-base text-neutral-300 leading-relaxed max-w-md">
+                  First see how a clean layout comes together on screen—then follow the interactive arrow to jump into the builder, drop in your logo and photos, and customize everything live.
+                </p>
+
+                {/* Interactive Arrow Card / Directional Trigger */}
+                <div className="pt-2 space-y-4">
+                  <button
+                    type="button"
+                    onClick={handleEnterPlayground}
+                    className="group w-full sm:w-auto flex items-center justify-between gap-6 p-2 pl-6 pr-2.5 rounded-full bg-[#D4F631] text-[#0A0A0A] hover:bg-[#c4e622] active:scale-[0.99] transition-all duration-200 cursor-pointer shadow-2xl shadow-[#D4F631]/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                  >
+                    <span className="font-extrabold text-sm sm:text-base tracking-tight whitespace-nowrap">
+                      Go play around in the builder
+                    </span>
+                    <span className="w-11 h-11 rounded-full bg-[#0A0A0A] text-[#D4F631] flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:translate-x-1">
+                      <ArrowRight size={20} className="stroke-[2.5]" />
+                    </span>
+                  </button>
+
+                  {/* Drawn Guiding Arrow Hint */}
+                  <button
+                    type="button"
+                    onClick={handleEnterPlayground}
+                    className="group flex items-center gap-3 text-xs font-mono text-neutral-400 hover:text-[#D4F631] transition-colors cursor-pointer pl-1"
+                  >
+                    <svg
+                      width="48"
+                      height="20"
+                      viewBox="0 0 48 20"
+                      fill="none"
+                      className="text-[#D4F631] transition-transform duration-200 group-hover:translate-x-1.5"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M2 10 H43 M36 4 L44 10 L36 16"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                    <span>Click the arrow or screen to start customizing live</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        ) : (
+          /* STEP 2: Interactive Website Studio Playground */
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-3">
                 <button
                   type="button"
-                  onClick={onClose}
-                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-white/10 bg-white/[0.03] hover:bg-white/[0.08] text-xs font-medium text-neutral-300 hover:text-white transition-colors cursor-pointer"
-                  aria-label="Hide interactive website studio"
+                  onClick={() => setStudioStep('intro')}
+                  className="inline-flex items-center gap-1.5 text-xs font-mono text-neutral-400 hover:text-[#D4F631] transition-colors cursor-pointer"
                 >
-                  <X size={13} />
-                  <span>Hide studio</span>
+                  <ArrowLeft size={13} />
+                  <span>Workspace intro</span>
                 </button>
-              )}
-            </div>
-          </div>
-        </div>
+                <span aria-hidden="true" className="text-neutral-700">·</span>
+                <span className="text-sm font-bold text-white">
+                  Customize your website live
+                </span>
+              </div>
 
-        {/* Native Responsive Interactive Website Studio */}
-        <BuildReelPlayer launchKey={launchTrigger} onStartProject={onStartProject} />
-      </div>
-    </section>
+              <span className="text-[11px] font-mono text-neutral-400">
+                Click any text to edit · Drag move handles to shift · Drop logo for brand colours
+              </span>
+            </div>
+
+            <BuildReelPlayer launchKey={playgroundLaunchKey} onStartProject={onStartProject} />
+          </div>
+        )}
+      </main>
+    </div>
   );
 };

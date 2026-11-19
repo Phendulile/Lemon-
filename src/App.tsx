@@ -27,7 +27,9 @@ export default function App() {
   const [activeServiceCategory, setActiveServiceCategory] = useState<ServiceId>('build');
   const [activeSection, setActiveSection] = useState<string>('home');
   const [legalModalType, setLegalModalType] = useState<'impressum' | 'privacy' | null>(null);
-  const [isBuilderOpen, setIsBuilderOpen] = useState<boolean>(false);
+  const [isBuilderOpen, setIsBuilderOpen] = useState<boolean>(
+    () => typeof window !== 'undefined' && window.location.hash === '#studio'
+  );
   const [demoLaunchTrigger, setDemoLaunchTrigger] = useState<number>(0);
 
   // High-performance scroll spy: highlights the active nav item in #D4F631
@@ -77,22 +79,32 @@ export default function App() {
   };
 
   useEffect(() => {
-    if (!isBuilderOpen || demoLaunchTrigger === 0) return;
-    let raf1 = 0;
-    let raf2 = 0;
-    raf1 = requestAnimationFrame(() => {
-      raf2 = requestAnimationFrame(() => {
-        const el = document.getElementById('demonstration');
-        if (el) {
-          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-      });
-    });
-    return () => {
-      cancelAnimationFrame(raf1);
-      cancelAnimationFrame(raf2);
+    if (!isBuilderOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    if (window.location.hash !== '#studio') {
+      window.history.pushState({ studio: true }, '', '#studio');
+    }
+
+    const onPopState = () => {
+      if (window.location.hash !== '#studio') {
+        setIsBuilderOpen(false);
+      }
     };
-  }, [isBuilderOpen, demoLaunchTrigger]);
+    window.addEventListener('popstate', onPopState);
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('popstate', onPopState);
+    };
+  }, [isBuilderOpen]);
+
+  const handleCloseInteractiveStudio = () => {
+    setIsBuilderOpen(false);
+    if (window.location.hash === '#studio') {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+  };
 
   const handleLaunchInteractiveStudio = () => {
     setIsBuilderOpen(true);
@@ -102,10 +114,22 @@ export default function App() {
   const handleStartFromDraft = (draft: CustomSiteDraft) => {
     setSelectedContactService('Website Development & Management');
     setPrefilledCompany(draft.businessName);
+    const extras = [
+      draft.surfaceTheme ? `${draft.surfaceTheme} theme` : null,
+      draft.accentHex ? `accent ${draft.accentHex}` : null,
+      draft.hasBackgroundImage ? 'custom background image' : null,
+    ]
+      .filter(Boolean)
+      .join(', ');
     setPrefilledMessage(
-      `I tried the interactive studio (${draft.templateName} style) with the headline "${draft.headline}" and would like to build a website for my business.`
+      `I customized my site in the studio (${draft.templateName}${extras ? ` · ${extras}` : ''}) with the headline "${draft.headline}" and would like to build a website for my business.`
     );
-    scrollToContact();
+    handleCloseInteractiveStudio();
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        scrollToContact();
+      });
+    });
   };
 
   const handleFixWithLemon = (domain: string, findingsSummary: string) => {
@@ -138,8 +162,8 @@ export default function App() {
         onNavigateSection={scrollToSection}
       />
 
-      {/* Interactive 3D Lemon: clicking it scrolls to the live builder */}
-      <ScrollPeelingLemon3D onLemonClick={handleLaunchInteractiveStudio} />
+      {/* Interactive 3D Lemon: clicking it opens the dedicated Studio popup page (hidden while open) */}
+      <ScrollPeelingLemon3D onLemonClick={handleLaunchInteractiveStudio} hidden={isBuilderOpen} />
 
       <main className="flex-1 flex flex-col">
         {/* 01 Hero */}
@@ -148,12 +172,12 @@ export default function App() {
           onWorkClick={scrollToWork}
         />
 
-        {/* From Blank to Built — Hidden until user clicks the 3D Lemon */}
+        {/* From Blank to Built — Dedicated full-page interactive popup when user clicks the 3D Lemon */}
         {isBuilderOpen && (
           <BlankToBuiltSection
             launchTrigger={demoLaunchTrigger}
             onStartProject={handleStartFromDraft}
-            onClose={() => setIsBuilderOpen(false)}
+            onClose={handleCloseInteractiveStudio}
           />
         )}
 

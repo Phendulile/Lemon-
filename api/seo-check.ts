@@ -7,6 +7,9 @@ import type { IncomingMessage, ServerResponse } from 'http';
 import dns from 'dns/promises';
 import net from 'net';
 import tls from 'tls';
+import chromium from '@sparticuz/chromium';
+import puppeteer from 'puppeteer-core';
+import lighthouse, { desktopConfig, type Flags } from 'lighthouse';
 import {
   buildEmptyStrategyReport,
   mapLhrToStrategyReport,
@@ -337,11 +340,12 @@ async function checkDnssecAd(rootDomain: string): Promise<boolean> {
   }
 }
 
-async function fetchPsiStrategyFromServer(
+async function tryPsiApiWithKey(
   targetUrl: string,
-  strategy: 'mobile' | 'desktop',
-  apiKey?: string
+  strategy: 'mobile' | 'desktop'
 ): Promise<LighthouseStrategyReport | null> {
+  const apiKey = process.env.GOOGLE_PAGESPEED_API_KEY || process.env.PAGESPEED_API_KEY;
+  if (!apiKey) return null;
   try {
     const endpoint = new URL('https://www.googleapis.com/pagespeedonline/v5/runPagespeed');
     endpoint.searchParams.set('url', targetUrl);
@@ -350,11 +354,9 @@ async function fetchPsiStrategyFromServer(
     endpoint.searchParams.append('category', 'accessibility');
     endpoint.searchParams.append('category', 'best-practices');
     endpoint.searchParams.append('category', 'seo');
-    if (apiKey) endpoint.searchParams.set('key', apiKey);
+    endpoint.searchParams.set('key', apiKey);
 
-    const resp = await fetch(endpoint.toString(), {
-      signal: AbortSignal.timeout(38000),
-    });
+    const resp = await fetch(endpoint.toString(), { signal: AbortSignal.timeout(35000) });
     if (!resp.ok) return null;
     const json = (await resp.json()) as { lighthouseResult?: RawLhrLike };
     if (!json?.lighthouseResult) return null;
@@ -362,6 +364,134 @@ async function fetchPsiStrategyFromServer(
   } catch {
     return null;
   }
+}
+
+let vercelChromiumQueue: Promise<void> = Promise.resolve();
+
+function enqueueVercelChromiumTask<T>(task: () => Promise<T>): Promise<T> {
+  const run = vercelChromiumQueue.then(task, task);
+  vercelChromiumQueue = run.then(
+    () => undefined,
+    () => undefined
+  );
+  return run;
+}
+
+async function runSparticuzLighthouse(
+  targetUrl: string,
+  strategies: Array<'mobile' | 'desktop'>
+): Promise<Partial<Record<'mobile' | 'desktop', LighthouseStrategyReport>>> {
+  const results: Partial<Record<'mobile' | 'desktop', LighthouseStrategyReport>> = {};
+
+  // Check API-keyed PSI first if configured
+  const remaining: Array<'mobile' | 'desktop'> = [];
+  await Promise.all(
+    strategies.map(async (strat) => {
+      const psi = await tryPsiApiWithKey(targetUrl, strat);
+      if (psi) results[strat] = psi;
+      else remaining.push(strat);
+    })
+  );
+
+  if (remaining.length === 0) return results;
+
+  return enqueueVercelChromiumTask(async () => {
+    const executablePath = await chromium.executablePath();
+    // Strip --headless='shell' and --single-process so Chromium captures screenshots & traces cleanly
+    const safeArgs = chromium.args.filter(
+      (arg) => !arg.startsWith('--headless') && arg !== '--single-process'
+    );
+
+    const browser = await puppeteer.launch({
+      executablePath,
+      headless: 'shell',
+      args: [
+        ...safeArgs,
+        '--no-sandbox',
+        '--disable-dev-shm-usage',
+        '--host-resolver-rules=MAP localhost 0.0.0.0, MAP *.local 0.0.0.0, MAP 169.254.169.254 0.0.0.0',
+      ],
+    });
+
+  try {
+    for (const strategy of remaining) {
+      const page = await browser.newPage();
+      try {
+        // Prevent esbuild/tsx keepNames helper (__name) ReferenceError inside Lighthouse page.evaluate
+        const esbuildNameShim = 'globalThis.__name = globalThis.__name || ((t) => t);';
+        await page.evaluateOnNewDocument(esbuildNameShim);
+        await page.evaluate(esbuildNameShim);
+
+        const flags: Flags = {
+          logLevel: 'error',
+          output: 'json',
+          onlyCategories: ['performance', 'accessibility', 'best-practices', 'seo'],
+          maxWaitForFcp: 15000,
+          maxWaitForLoad: 25000,
+        };
+        const config = strategy === 'desktop' ? desktopConfig : undefined;
+        const runnerResult = await Promise.race([
+          lighthouse(
+            targetUrl,
+            flags,
+            config,
+            page as unknown as Parameters<typeof lighthouse>[3]
+          ),
+          new Promise<never>((_, reject) =>
+            setTimeout(() => reject(new Error(`Lighthouse ${strategy} audit timed out.`)), 42000)
+          ),
+        ]);
+
+        if (!runnerResult?.lhr) {
+          results[strategy] = buildEmptyStrategyReport(
+            strategy,
+            targetUrl,
+            'Lighthouse returned no report.'
+          );
+          continue;
+        }
+
+        const report = mapLhrToStrategyReport(
+          strategy,
+          targetUrl,
+          runnerResult.lhr as unknown as RawLhrLike
+        );
+        try {
+          const finalHost = new URL(report.finalUrl).hostname;
+          if (!(await assertPublicHostname(finalHost))) {
+            results[strategy] = buildEmptyStrategyReport(
+              strategy,
+              targetUrl,
+              'Blocked non-public redirect target.'
+            );
+            continue;
+          }
+        } catch {
+          results[strategy] = buildEmptyStrategyReport(
+            strategy,
+            targetUrl,
+            'Invalid final URL from browser.'
+          );
+          continue;
+        }
+
+        results[strategy] = report;
+      } catch (err) {
+        results[strategy] = buildEmptyStrategyReport(
+          strategy,
+          targetUrl,
+          err instanceof Error ? err.message : 'Lighthouse browser run failed.'
+        );
+      } finally {
+        await page.close().catch(() => {});
+      }
+    }
+    } finally {
+      await browser.close().catch(() => {});
+    }
+
+    return results;
+  });
 }
 
 function sendJson(res: ServerResponse, statusCode: number, body: unknown) {
@@ -375,6 +505,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
   const reqUrl = new URL(req.url || '/', 'http://localhost');
   const rawDomain = reqUrl.searchParams.get('domain') || '';
   const isMetaOnly = reqUrl.searchParams.get('mode') === 'meta';
+  const strategyParam = reqUrl.searchParams.get('strategy');
 
   const parsedUrl = normalizeTargetUrl(rawDomain);
   if (!parsedUrl) {
@@ -388,6 +519,20 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
   if (!(await assertPublicHostname(hostname))) {
     sendJson(res, 404, {
       error: `We could not resolve "${hostname}" to a public website address. Double-check the domain spelling.`,
+    });
+    return;
+  }
+
+  // Dedicated fast single-strategy Lighthouse path (?strategy=mobile | ?strategy=desktop)
+  if (strategyParam === 'mobile' || strategyParam === 'desktop') {
+    const reports = await runSparticuzLighthouse(parsedUrl.toString(), [strategyParam]);
+    const report =
+      reports[strategyParam] ||
+      buildEmptyStrategyReport(strategyParam, parsedUrl.toString(), 'Lighthouse report unavailable.');
+    sendJson(res, 200, {
+      domain: hostname,
+      strategy: strategyParam,
+      report,
     });
     return;
   }
@@ -414,11 +559,8 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
     }
   };
 
-  const psiApiKey = process.env.GOOGLE_PAGESPEED_API_KEY || process.env.PAGESPEED_API_KEY;
-
   const [
-    psiMobile,
-    psiDesktop,
+    lighthouseReports,
     tlsInfo,
     mxRecords,
     txtRecords,
@@ -427,8 +569,9 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
     desktopFetch,
     mobileFetch,
   ] = await Promise.all([
-    isMetaOnly ? Promise.resolve(null) : fetchPsiStrategyFromServer(parsedUrl.toString(), 'mobile', psiApiKey),
-    isMetaOnly ? Promise.resolve(null) : fetchPsiStrategyFromServer(parsedUrl.toString(), 'desktop', psiApiKey),
+    isMetaOnly
+      ? Promise.resolve(null)
+      : runSparticuzLighthouse(parsedUrl.toString(), ['mobile', 'desktop']),
     inspectTlsCertificate(hostname),
     dns.resolveMx(rootDomain).catch(() => []),
     dns.resolveTxt(rootDomain).catch(() => []),
@@ -443,17 +586,16 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
   const hasSpf = /v=spf1/i.test(flatTxt);
   const hasDmarc = /v=DMARC1/i.test(dmarcRecords.flat().join(' '));
 
-  const lighthouse: DualLighthouseReport | undefined =
-    psiMobile || psiDesktop
-      ? {
-          mobile:
-            psiMobile ||
-            buildEmptyStrategyReport('mobile', parsedUrl.toString(), 'PageSpeed Insights Mobile report unavailable.'),
-          desktop:
-            psiDesktop ||
-            buildEmptyStrategyReport('desktop', parsedUrl.toString(), 'PageSpeed Insights Desktop report unavailable.'),
-        }
-      : undefined;
+  const lighthousePayload: DualLighthouseReport | undefined = lighthouseReports
+    ? {
+        mobile:
+          lighthouseReports.mobile ||
+          buildEmptyStrategyReport('mobile', parsedUrl.toString(), 'Mobile Lighthouse report unavailable.'),
+        desktop:
+          lighthouseReports.desktop ||
+          buildEmptyStrategyReport('desktop', parsedUrl.toString(), 'Desktop Lighthouse report unavailable.'),
+      }
+    : undefined;
 
   if (!desktopFetch && !mobileFetch) {
     sendJson(res, 200, {
@@ -468,12 +610,11 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       statusCode: 0,
       scores: {
         overall: null,
-        seo: lighthouse?.mobile.categories.seo ?? null,
-        mobile: lighthouse?.mobile.categories.performance ?? null,
-        desktop: lighthouse?.desktop.categories.performance ?? null,
-        domain: null,
+        seo: lighthousePayload?.mobile.categories.seo ?? null,
+        mobile: lighthousePayload?.mobile.categories.performance ?? null,
+        desktop: lighthousePayload?.desktop.categories.performance ?? null,
       },
-      lighthouse,
+      lighthouse: lighthousePayload,
       gradeLabel: 'Website Server Unreachable',
       summary: `DNS resolves "${hostname}", but the web server timed out on live HTTP requests.`,
       telemetry: {
@@ -497,7 +638,6 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
         hasMx,
         hasSpf,
         hasDmarc,
-        archiveYear: null,
         dnssec: dnssecEnabled,
       },
       detectedTitle: null,
@@ -565,14 +705,15 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
   }).length;
   const schemaTypes = extractJsonLdTypes(desktopHtml);
 
-  const mobScore = lighthouse?.mobile.categories.performance ?? null;
-  const deskScore = lighthouse?.desktop.categories.performance ?? null;
-  const seoScore = lighthouse?.mobile.categories.seo ?? lighthouse?.desktop.categories.seo ?? null;
+  const mobScore = lighthousePayload?.mobile.categories.performance ?? null;
+  const deskScore = lighthousePayload?.desktop.categories.performance ?? null;
+  const seoScore =
+    lighthousePayload?.mobile.categories.seo ?? lighthousePayload?.desktop.categories.seo ?? null;
 
   sendJson(res, 200, {
     domain: hostname,
     rootDomain,
-    finalUrl: lighthouse?.mobile.finalUrl || finalUrl,
+    finalUrl: lighthousePayload?.mobile.finalUrl || finalUrl,
     auditedAt,
     resolvedIp,
     serverHeader,
@@ -587,11 +728,10 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       seo: seoScore,
       mobile: mobScore,
       desktop: deskScore,
-      domain: null,
     },
-    lighthouse,
-    gradeLabel: lighthouse ? 'Live PageSpeed Audit Complete' : 'Metadata & Server Check Complete',
-    summary: lighthouse
+    lighthouse: lighthousePayload,
+    gradeLabel: lighthousePayload ? 'Live PageSpeed Audit Complete' : 'Metadata & Server Check Complete',
+    summary: lighthousePayload
       ? `Live check on ${hostname}: Mobile ${mobScore ?? '—'}/100 · Desktop ${deskScore ?? '—'}/100 · SEO ${seoScore ?? '—'}/100.`
       : `Live HTML, SSL & DNS check completed on ${hostname}.`,
     telemetry: {
@@ -615,7 +755,6 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       hasMx,
       hasSpf,
       hasDmarc,
-      archiveYear: null,
       dnssec: dnssecEnabled,
     },
     detectedTitle: detectedTitle || null,
