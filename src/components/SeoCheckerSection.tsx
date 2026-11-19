@@ -10,7 +10,6 @@ import {
   Loader2,
   Smartphone,
   Monitor,
-  ShieldCheck,
   ExternalLink,
   ChevronDown,
   ChevronUp,
@@ -19,53 +18,15 @@ import {
   Sparkles,
   AlertTriangle,
 } from 'lucide-react';
-
-interface LighthouseMetricItem {
-  id: 'fcp' | 'lcp' | 'tbt' | 'cls' | 'si' | 'ttfb';
-  label: string;
-  acronym: string;
-  target: string;
-  numericValue: number | null;
-  displayValue: string;
-  score: number | null;
-  rating: 'good' | 'needs-improvement' | 'poor' | 'unknown';
-}
-
-interface LighthouseDiagnosticItem {
-  id: string;
-  category: 'performance' | 'accessibility' | 'best-practices' | 'seo';
-  group: 'insights' | 'diagnostics' | 'audit';
-  title: string;
-  description: string;
-  displayValue: string | null;
-  score: number | null;
-  impact: 'fail' | 'warn';
-}
-
-interface LighthouseStrategyReport {
-  strategy: 'mobile' | 'desktop';
-  finalUrl: string;
-  fetchedAt: string;
-  runtimeError: string | null;
-  categories: {
-    performance: number | null;
-    accessibility: number | null;
-    bestPractices: number | null;
-    seo: number | null;
-  };
-  metrics: {
-    fcp: LighthouseMetricItem;
-    lcp: LighthouseMetricItem;
-    tbt: LighthouseMetricItem;
-    cls: LighthouseMetricItem;
-    si: LighthouseMetricItem;
-    ttfb: LighthouseMetricItem;
-  };
-  screenshotDataUrl: string | null;
-  diagnostics: LighthouseDiagnosticItem[];
-  passedAuditsCount: number;
-  failedAuditsCount: number;
-}
+import {
+  buildEmptyStrategyReport,
+  mapLhrToStrategyReport,
+  type DualLighthouseReport,
+  type LighthouseDiagnosticItem,
+  type LighthouseMetricItem,
+  type LighthouseStrategyReport,
+  type RawLhrLike,
+} from '../lib/lighthouseMapper.ts';
 
 interface SeoAuditResult {
   domain: string;
@@ -82,12 +43,9 @@ interface SeoAuditResult {
     seo: number | null;
     mobile: number | null;
     desktop: number | null;
-    domain: number | null;
   };
-  lighthouse?: {
-    mobile: LighthouseStrategyReport;
-    desktop: LighthouseStrategyReport;
-  };
+  lighthouse?: DualLighthouseReport;
+  psiNotice?: string | null;
   gradeLabel: string;
   summary: string;
   telemetry: {
@@ -112,20 +70,7 @@ interface SeoAuditResult {
     hasMx?: boolean;
     hasSpf?: boolean;
     hasDmarc?: boolean;
-    archiveYear: string | null;
-    archiveMonths?: number;
-    majesticAvailable?: boolean;
-    majesticRank?: number | null;
-    refSubNets?: number;
-    refIps?: number;
-    trancoAvailable?: boolean;
-    trancoRank?: number | null;
-    wikiRefs?: number;
     dnssec?: boolean;
-    hasHsts?: boolean;
-    hasCaa?: boolean;
-    hasCsp?: boolean;
-    hasXcto?: boolean;
   };
   detectedTitle: string | null;
   detectedDescription: string | null;
@@ -134,6 +79,62 @@ interface SeoAuditResult {
 
 interface SeoCheckerSectionProps {
   onFixWithLemon?: (domain: string, findingsSummary: string) => void;
+}
+
+function normalizeUrlForPsi(raw: string): { url: string; hostname: string } | null {
+  const trimmed = raw.trim();
+  if (!trimmed || trimmed.length > 200) return null;
+  const withProto = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+  try {
+    const parsed = new URL(withProto);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null;
+    if (!parsed.hostname.includes('.') || parsed.hostname.endsWith('.local')) return null;
+    return { url: parsed.toString(), hostname: parsed.hostname };
+  } catch {
+    return null;
+  }
+}
+
+async function fetchClientPsiStrategy(
+  targetUrl: string,
+  strategy: 'mobile' | 'desktop'
+): Promise<LighthouseStrategyReport | null> {
+  try {
+    const endpoint = new URL('https://www.googleapis.com/pagespeedonline/v5/runPagespeed');
+    endpoint.searchParams.set('url', targetUrl);
+    endpoint.searchParams.set('strategy', strategy);
+    endpoint.searchParams.append('category', 'performance');
+    endpoint.searchParams.append('category', 'accessibility');
+    endpoint.searchParams.append('category', 'best-practices');
+    endpoint.searchParams.append('category', 'seo');
+
+    const resp = await fetch(endpoint.toString(), {
+      signal: AbortSignal.timeout(45000),
+    });
+    if (!resp.ok) return null;
+    const json = (await resp.json()) as { lighthouseResult?: RawLhrLike };
+    if (!json?.lighthouseResult) return null;
+    return mapLhrToStrategyReport(strategy, targetUrl, json.lighthouseResult);
+  } catch {
+    return null;
+  }
+}
+
+async function safeFetchJsonApi(
+  url: string,
+  timeoutMs: number
+): Promise<{ ok: boolean; status: number; data: Record<string, unknown> | null }> {
+  try {
+    const resp = await fetch(url, { signal: AbortSignal.timeout(timeoutMs) });
+    const ct = resp.headers.get('content-type') || '';
+    if (!ct.includes('application/json')) {
+      return { ok: false, status: resp.status, data: null };
+    }
+    const data = (await resp.json()) as Record<string, unknown>;
+    return { ok: resp.ok, status: resp.status, data };
+  } catch {
+    return { ok: false, status: 0, data: null };
+  }
 }
 
 function getLighthouseScoreColor(val: number | null): string {
@@ -172,13 +173,7 @@ function renderRatingShape(rating: LighthouseMetricItem['rating']) {
   }
   if (rating === 'poor') {
     return (
-      <svg
-        width="11"
-        height="10"
-        viewBox="0 0 12 10"
-        className="shrink-0"
-        aria-label="Poor"
-      >
+      <svg width="11" height="10" viewBox="0 0 12 10" className="shrink-0" aria-label="Poor">
         <polygon points="6,0 12,10 0,10" fill={color} />
       </svg>
     );
@@ -208,7 +203,8 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
 
   const runCheck = async (targetDomain: string) => {
     const cleaned = targetDomain.trim();
-    if (!cleaned) {
+    const parsedTarget = normalizeUrlForPsi(cleaned);
+    if (!parsedTarget) {
       setErrorMsg('Enter a live domain or URL first (for example, example.com).');
       return;
     }
@@ -219,21 +215,125 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
     setExpandedDiagId(null);
 
     try {
-      const response = await fetch(
-        `/api/seo-check?domain=${encodeURIComponent(cleaned)}`
-      );
-      const data = await response.json();
+      // Run fast server metadata check (<1.5s) AND direct browser Google PageSpeed API (Mobile + Desktop) in parallel.
+      // Calling Google PageSpeed directly from the browser eliminates serverless 10s timeouts on Vercel.
+      const [metaRes, clientMobile, clientDesktop] = await Promise.all([
+        safeFetchJsonApi(
+          `/api/seo-check?domain=${encodeURIComponent(cleaned)}&mode=meta`,
+          12000
+        ),
+        fetchClientPsiStrategy(parsedTarget.url, 'mobile'),
+        fetchClientPsiStrategy(parsedTarget.url, 'desktop'),
+      ]);
 
-      if (!response.ok) {
-        setErrorMsg(data.error || 'We could not inspect that domain right now.');
+      if (!metaRes.ok && metaRes.data && typeof metaRes.data.error === 'string') {
+        setErrorMsg(metaRes.data.error);
         return;
       }
 
-      setResult(data as SeoAuditResult);
-      setActiveStrategy('mobile');
+      const metaAudit = metaRes.ok ? (metaRes.data as unknown as SeoAuditResult) : null;
+
+      if (clientMobile || clientDesktop) {
+        const mergedLighthouse: DualLighthouseReport = {
+          mobile:
+            clientMobile ||
+            buildEmptyStrategyReport('mobile', parsedTarget.url, 'Mobile PageSpeed data unavailable.'),
+          desktop:
+            clientDesktop ||
+            buildEmptyStrategyReport('desktop', parsedTarget.url, 'Desktop PageSpeed data unavailable.'),
+        };
+
+        const mobPerf = mergedLighthouse.mobile.categories.performance;
+        const deskPerf = mergedLighthouse.desktop.categories.performance;
+        const seoScore =
+          mergedLighthouse.mobile.categories.seo ?? mergedLighthouse.desktop.categories.seo;
+
+        setResult({
+          domain: metaAudit?.domain || parsedTarget.hostname,
+          rootDomain: metaAudit?.rootDomain,
+          finalUrl:
+            mergedLighthouse.mobile.finalUrl || metaAudit?.finalUrl || parsedTarget.url,
+          auditedAt: metaAudit?.auditedAt || new Date().toISOString(),
+          resolvedIp: metaAudit?.resolvedIp ?? null,
+          serverHeader: metaAudit?.serverHeader ?? null,
+          reachable: metaAudit?.reachable ?? true,
+          blocked: metaAudit?.blocked ?? false,
+          statusCode: metaAudit?.statusCode ?? 200,
+          scores: {
+            overall:
+              mobPerf !== null && deskPerf !== null && seoScore !== null
+                ? Math.round((mobPerf + deskPerf + seoScore) / 3)
+                : null,
+            seo: seoScore ?? metaAudit?.scores.seo ?? null,
+            mobile: mobPerf ?? metaAudit?.scores.mobile ?? null,
+            desktop: deskPerf ?? metaAudit?.scores.desktop ?? null,
+          },
+          lighthouse: mergedLighthouse,
+          gradeLabel: 'Live PageSpeed Audit Complete',
+          summary: `Google PageSpeed measured ${metaAudit?.domain || parsedTarget.hostname}: Mobile ${mobPerf ?? '—'}/100 · Desktop ${deskPerf ?? '—'}/100 · SEO ${seoScore ?? '—'}/100.`,
+          telemetry: metaAudit?.telemetry ?? {
+            desktopMs: Math.round(mergedLighthouse.desktop.metrics.ttfb.numericValue ?? 0),
+            mobileMs: Math.round(mergedLighthouse.mobile.metrics.ttfb.numericValue ?? 0),
+            desktopKb: 0,
+            mobileKb: 0,
+            wordCount: 0,
+            h2Count: 0,
+            h2Sample: [],
+            canonicalUrl: null,
+            detectedLang: null,
+            imgTotal: 0,
+            imgMissingAlt: 0,
+            imgMissingDims: 0,
+            sitemapUrlCount: 0,
+            schemaTypes: [],
+            sslIssuer: null,
+            sslDaysLeft: null,
+            hasEmailAuth: false,
+          },
+          detectedTitle: metaAudit?.detectedTitle ?? null,
+          detectedDescription: metaAudit?.detectedDescription ?? null,
+          detectedH1: metaAudit?.detectedH1 ?? null,
+        });
+        setActiveStrategy('mobile');
+        return;
+      }
+
+      // Browser PSI unavailable/rate-limited -> fall back to backend full Lighthouse/PSI endpoint
+      const fullRes = await safeFetchJsonApi(
+        `/api/seo-check?domain=${encodeURIComponent(cleaned)}`,
+        55000
+      );
+
+      if (fullRes.ok && fullRes.data) {
+        const serverData = fullRes.data as unknown as SeoAuditResult;
+        if (!serverData.lighthouse) {
+          serverData.psiNotice =
+            'Google PageSpeed Insights public API quota is temporarily busy for your network—showing live HTML, SEO, SSL & DNS telemetry below.';
+        }
+        setResult(serverData);
+        setActiveStrategy('mobile');
+        return;
+      }
+
+      if (!fullRes.ok && fullRes.data && typeof fullRes.data.error === 'string') {
+        setErrorMsg(fullRes.data.error);
+        return;
+      }
+
+      if (metaAudit) {
+        metaAudit.psiNotice =
+          'Google PageSpeed Insights timed out or rate-limited this request—showing live HTML, SEO, SSL & DNS telemetry below.';
+        setResult(metaAudit);
+        setActiveStrategy('mobile');
+        return;
+      }
+
+      setErrorMsg(
+        'Could not complete the live check right now. Verify the domain is online and try again.'
+      );
     } catch {
       setErrorMsg(
-        'Live Lighthouse check timed out or lost connection to the server. Try again in a moment.'
+        'Live check could not reach the target website right now. Please try again in a moment.'
       );
     } finally {
       setLoading(false);
@@ -261,14 +361,12 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
     const radius = 34;
     const circ = 2 * Math.PI * radius;
     const offset =
-      score != null
-        ? circ * (1 - Math.max(0, Math.min(100, score)) / 100)
-        : circ;
+      score != null ? circ * (1 - Math.max(0, Math.min(100, score)) / 100) : circ;
 
     return (
       <div
         key={key}
-        className="p-4 rounded-xl border bg-[#0A0A0A] border-white/10 flex flex-col items-center text-center space-y-2.5"
+        className="p-4 sm:p-5 rounded-xl border bg-[#0A0A0A] border-white/10 flex flex-col items-center text-center space-y-2.5"
       >
         <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-neutral-300">
           <Icon size={13} className="text-[#D4F631]" />
@@ -305,9 +403,7 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
           </div>
         </div>
 
-        <div className="text-[11px] font-mono text-neutral-400 leading-snug">
-          {subMetric}
-        </div>
+        <div className="text-[11px] font-mono text-neutral-400 leading-snug">{subMetric}</div>
       </div>
     );
   };
@@ -342,13 +438,13 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
             className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight"
             style={{ textWrap: 'balance' }}
           >
-            Real PageSpeed &amp; Domain check.
+            Real PageSpeed &amp; SEO check.
           </h2>
           <p className="text-sm sm:text-base text-neutral-300 leading-relaxed max-w-2xl mx-auto">
             Runs real <strong className="text-white">Google Lighthouse</strong> across{' '}
             <strong className="text-white">Mobile</strong> &amp;{' '}
-            <strong className="text-white">Desktop</strong> (Performance, Accessibility, Best Practices, SEO &amp; Core Web Vitals) plus verified{' '}
-            <strong className="text-white">Domain Rating</strong>.
+            <strong className="text-white">Desktop</strong> (Performance, Accessibility, Best
+            Practices, SEO &amp; Core Web Vitals).
           </p>
         </div>
 
@@ -410,12 +506,10 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
               <div className="flex items-center gap-3 text-sm text-neutral-200">
                 <Loader2 size={18} className="animate-spin text-[#D4F631] shrink-0" />
                 <span>
-                  Running live headless Chrome Lighthouse audit (Mobile 4G &amp; Desktop) + Majestic/DNS verification...
+                  Running live Google Lighthouse audit (Mobile &amp; Desktop) and server inspection...
                 </span>
               </div>
-              <span className="text-xs font-mono text-neutral-500 shrink-0">
-                Usually ~12–25s
-              </span>
+              <span className="text-xs font-mono text-neutral-500 shrink-0">Usually ~8–20s</span>
             </div>
           )}
 
@@ -506,20 +600,23 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
                 </div>
               </div>
 
-              {/* Runtime Error Banner if target blocked Chromium */}
-              {activeReport?.runtimeError && (
+              {(activeReport?.runtimeError || result.psiNotice) && (
                 <div className="p-4 rounded-xl bg-amber-950/40 border border-amber-700/60 text-amber-200 text-xs sm:text-sm flex items-start gap-2.5">
                   <AlertTriangle size={16} className="shrink-0 mt-0.5 text-amber-400" />
                   <div>
-                    <span className="font-bold">Lighthouse browser notice ({activeStrategy}):</span>{' '}
-                    {activeReport.runtimeError}
+                    <span className="font-bold">
+                      {activeReport?.runtimeError
+                        ? `Lighthouse browser notice (${activeStrategy}): `
+                        : 'PageSpeed Notice: '}
+                    </span>
+                    {activeReport?.runtimeError || result.psiNotice}
                   </div>
                 </div>
               )}
 
-              {/* 5 Score Rings: Performance, Accessibility, Best Practices, SEO + Domain Rating */}
+              {/* 4 Lighthouse Score Rings: Performance, Accessibility, Best Practices, SEO */}
               <div className="space-y-3">
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                   {renderScoreRing(
                     'performance',
                     'Performance',
@@ -549,18 +646,6 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
                     `${result.telemetry.sitemapUrlCount} sitemap URLs`,
                     Search
                   )}
-                  {renderScoreRing(
-                    'domain',
-                    'Domain',
-                    result.scores.domain,
-                    [
-                      result.telemetry.majesticRank != null
-                        ? `Majestic #${result.telemetry.majesticRank.toLocaleString()}`
-                        : 'Outside Top 1M links',
-                      result.telemetry.archiveYear ? `Since ${result.telemetry.archiveYear}` : 'No archive',
-                    ].join(' · '),
-                    ShieldCheck
-                  )}
                 </div>
 
                 {/* PageSpeed Score Legend */}
@@ -589,7 +674,8 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
                         Metrics ({activeStrategy === 'mobile' ? 'Mobile' : 'Desktop'} Lighthouse)
                       </span>
                       <span className="text-[11px] font-mono text-neutral-500">
-                        {activeReport.passedAuditsCount} passed · {activeReport.failedAuditsCount} flagged audits
+                        {activeReport.passedAuditsCount} passed · {activeReport.failedAuditsCount}{' '}
+                        flagged audits
                       </span>
                     </div>
 
@@ -637,9 +723,7 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
                           src={activeReport.screenshotDataUrl}
                           alt={`${activeStrategy} Lighthouse capture of ${result.domain}`}
                           className={`rounded border border-white/10 object-contain object-top ${
-                            activeStrategy === 'mobile'
-                              ? 'max-h-56 w-auto'
-                              : 'w-full max-h-56'
+                            activeStrategy === 'mobile' ? 'max-h-56 w-auto' : 'w-full max-h-56'
                           }`}
                         />
                       </div>
@@ -681,15 +765,6 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
                     <ExternalLink size={11} />
                   </a>
                   <a
-                    href={`https://web.archive.org/web/*/${encodeURIComponent(result.rootDomain || result.domain)}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-neutral-300 hover:text-[#D4F631] underline underline-offset-4"
-                  >
-                    <span>Wayback History</span>
-                    <ExternalLink size={11} />
-                  </a>
-                  <a
                     href={`https://mxtoolbox.com/SuperTool.aspx?action=mx%3a${encodeURIComponent(result.rootDomain || result.domain)}`}
                     target="_blank"
                     rel="noopener noreferrer"
@@ -706,7 +781,8 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
                 <div className="p-5 rounded-xl bg-[#0A0A0A] border border-white/10 space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-bold uppercase tracking-wider text-[#D4F631]">
-                      Diagnostics &amp; Insights ({activeStrategy === 'mobile' ? 'Mobile' : 'Desktop'})
+                      Diagnostics &amp; Insights (
+                      {activeStrategy === 'mobile' ? 'Mobile' : 'Desktop'})
                     </span>
                     <span className="text-[11px] font-mono text-neutral-500">
                       {activeReport.diagnostics.length} actionable item
@@ -769,7 +845,7 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
                 </div>
               )}
 
-              {/* Raw Extracted Homepage Evidence & Domain Authority */}
+              {/* Raw Extracted Homepage Evidence */}
               {result.reachable && (
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
                   <div className="lg:col-span-7 p-5 rounded-xl bg-[#0A0A0A] border border-white/10 space-y-3">
@@ -810,7 +886,7 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
 
                   <div className="lg:col-span-5 p-5 rounded-xl bg-[#0A0A0A] border border-white/10 space-y-3">
                     <span className="text-xs font-bold uppercase tracking-wider text-[#D4F631] block">
-                      Extracted Page, Backlink &amp; DNS Facts
+                      Extracted Page, SSL &amp; DNS Facts
                     </span>
 
                     <div className="space-y-2.5 text-xs">
@@ -823,18 +899,21 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
 
                       <div className="grid grid-cols-2 gap-2.5">
                         <div className="p-3 rounded-lg bg-[#121212] border border-white/5">
-                          <span className="text-neutral-500 font-mono block mb-0.5">Majestic 1M Links</span>
-                          <span className="text-neutral-200 font-bold block tabular-nums">
-                            {result.telemetry.majesticRank != null
-                              ? `#${result.telemetry.majesticRank.toLocaleString()} (${(result.telemetry.refSubNets ?? 0).toLocaleString()} subnets)`
-                              : 'Not in Top 1M'}
+                          <span className="text-neutral-500 font-mono block mb-0.5">Sitemap &amp; Schema</span>
+                          <span className="text-neutral-200 font-bold block truncate">
+                            {result.telemetry.sitemapUrlCount} URLs ·{' '}
+                            {result.telemetry.schemaTypes.length > 0
+                              ? result.telemetry.schemaTypes.slice(0, 2).join(', ')
+                              : 'No JSON-LD'}
                           </span>
                         </div>
                         <div className="p-3 rounded-lg bg-[#121212] border border-white/5">
-                          <span className="text-neutral-500 font-mono block mb-0.5">SSL &amp; Archive</span>
+                          <span className="text-neutral-500 font-mono block mb-0.5">SSL Certificate</span>
                           <span className="text-neutral-200 font-bold truncate block">
                             {result.telemetry.sslIssuer || 'No SSL'}
-                            {result.telemetry.archiveYear ? ` · ${result.telemetry.archiveYear}` : ''}
+                            {result.telemetry.sslDaysLeft != null
+                              ? ` (${result.telemetry.sslDaysLeft}d)`
+                              : ''}
                           </span>
                         </div>
                       </div>
@@ -849,7 +928,7 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
                           </span>
                         </div>
                         <div className="p-3 rounded-lg bg-[#121212] border border-white/5">
-                          <span className="text-neutral-500 font-mono block mb-0.5">DNS / Security</span>
+                          <span className="text-neutral-500 font-mono block mb-0.5">DNS / Email Auth</span>
                           <span className="text-neutral-200 font-bold block truncate">
                             {[
                               result.telemetry.hasEmailAuth ? 'SPF/DMARC' : 'No Email Auth',

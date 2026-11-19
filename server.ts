@@ -701,8 +701,9 @@ async function startServer() {
     };
 
     const rootDomain = toRootDomain(hostname);
+    const isMetaOnly = req.query.mode === 'meta';
 
-    // Run Lighthouse (Mobile & Desktop), TLS cert, HTTP->HTTPS check, DNS, Majestic Top-1M, Tranco Top-1M, Wikipedia, Wayback CDX, and HTML metadata fetches in parallel
+    // Run Lighthouse (unless mode=meta), TLS cert, HTTP->HTTPS check, DNS, Majestic Top-1M, Tranco Top-1M, Wikipedia, Wayback CDX, and HTML metadata fetches in parallel
     const [
       lighthouseReport,
       tlsInfo,
@@ -719,7 +720,9 @@ async function startServer() {
       desktopFetch,
       mobileFetch,
     ] = await Promise.all([
-      runPageSpeedLighthouseAudit(parsedUrl.toString(), assertPublicHostname),
+      isMetaOnly
+        ? Promise.resolve(null)
+        : runPageSpeedLighthouseAudit(parsedUrl.toString(), assertPublicHostname),
       inspectTlsCertificate(hostname),
       checkHttpRedirectsToHttps(hostname),
       dns.resolveMx(rootDomain).catch(() => []),
@@ -916,12 +919,16 @@ async function startServer() {
       return { checks: domainChecks, domainScore };
     };
 
-    const lhMobileReachable =
-      !lighthouseReport.mobile.runtimeError &&
-      lighthouseReport.mobile.categories.performance !== null;
-    const lhDesktopReachable =
-      !lighthouseReport.desktop.runtimeError &&
-      lighthouseReport.desktop.categories.performance !== null;
+    const lhMobileReachable = Boolean(
+      lighthouseReport &&
+        !lighthouseReport.mobile.runtimeError &&
+        lighthouseReport.mobile.categories.performance !== null
+    );
+    const lhDesktopReachable = Boolean(
+      lighthouseReport &&
+        !lighthouseReport.desktop.runtimeError &&
+        lighthouseReport.desktop.categories.performance !== null
+    );
 
     if (!desktopFetch && !mobileFetch && !lhMobileReachable && !lhDesktopReachable) {
       const { checks: domainChecks, domainScore } = buildDomainChecks(
@@ -945,9 +952,9 @@ async function startServer() {
           desktop: null,
           domain: domainScore,
         },
-        lighthouse: lighthouseReport,
+        lighthouse: lighthouseReport ?? undefined,
         gradeLabel: 'Website Server Unreachable',
-        summary: `DNS resolves "${hostname}", but the web server timed out on both Mobile and Desktop browser checks. Verified Domain Rating scored ${domainScore}/100.`,
+        summary: `DNS resolves "${hostname}", but the web server timed out on both Mobile and Desktop requests.`,
         telemetry: {
           desktopMs: 0,
           mobileMs: 0,
@@ -993,7 +1000,7 @@ async function startServer() {
       return;
     }
 
-    if (!desktopFetch && !mobileFetch && (lhMobileReachable || lhDesktopReachable)) {
+    if (!desktopFetch && !mobileFetch && lighthouseReport && (lhMobileReachable || lhDesktopReachable)) {
       const { checks: domainChecks, domainScore } = buildDomainChecks(
         parsedUrl.protocol === 'https:',
         ''
@@ -1001,7 +1008,7 @@ async function startServer() {
       const mobPerf = lighthouseReport.mobile.categories.performance;
       const deskPerf = lighthouseReport.desktop.categories.performance;
       const seoLh = lighthouseReport.mobile.categories.seo ?? lighthouseReport.desktop.categories.seo;
-      const overallValid = [mobPerf, deskPerf, seoLh, domainScore].filter(
+      const overallValid = [mobPerf, deskPerf, seoLh].filter(
         (v): v is number => v !== null
       );
       const overallLh = overallValid.length
@@ -1026,7 +1033,7 @@ async function startServer() {
         },
         lighthouse: lighthouseReport,
         gradeLabel: 'Live Browser Lighthouse Audit Complete',
-        summary: `Google Lighthouse measured ${hostname}: Mobile Perf ${mobPerf ?? '—'}/100 · Desktop Perf ${deskPerf ?? '—'}/100 · SEO ${seoLh ?? '—'}/100 · Domain ${domainScore}/100.`,
+        summary: `Google Lighthouse measured ${hostname}: Mobile Perf ${mobPerf ?? '—'}/100 · Desktop Perf ${deskPerf ?? '—'}/100 · SEO ${seoLh ?? '—'}/100.`,
         telemetry: {
           desktopMs: Math.round(lighthouseReport.desktop.metrics.ttfb.numericValue ?? 0),
           mobileMs: Math.round(lighthouseReport.mobile.metrics.ttfb.numericValue ?? 0),
@@ -1700,36 +1707,36 @@ async function startServer() {
     const { checks: domainChecks, domainScore } = buildDomainChecks(isHttps, hstsHeader);
     const allChecks = [...seoChecks, ...mobileChecks, ...desktopChecks, ...domainChecks];
 
-    const lhMobilePerf = lighthouseReport.mobile.categories.performance;
-    const lhDesktopPerf = lighthouseReport.desktop.categories.performance;
+    const lhMobilePerf = lighthouseReport?.mobile.categories.performance ?? null;
+    const lhDesktopPerf = lighthouseReport?.desktop.categories.performance ?? null;
     const lhSeo =
-      lighthouseReport.mobile.categories.seo ??
-      lighthouseReport.desktop.categories.seo ??
+      lighthouseReport?.mobile.categories.seo ??
+      lighthouseReport?.desktop.categories.seo ??
       seoScore;
 
     const finalMobileScore = lhMobilePerf ?? mobileScore;
     const finalDesktopScore = lhDesktopPerf ?? desktopScore;
     const finalOverallScore = Math.round(
-      (lhSeo + finalMobileScore + finalDesktopScore + domainScore) / 4
+      (lhSeo + finalMobileScore + finalDesktopScore) / 3
     );
 
     const gradeLabel =
       finalOverallScore >= 85
-        ? 'Strong Performance, SEO & Domain Trust'
+        ? 'Strong Performance & SEO'
         : finalOverallScore >= 60
-        ? 'Moderate — Core Web Vitals or Authority Gaps'
+        ? 'Moderate — Core Web Vitals or SEO Gaps'
         : finalOverallScore >= 40
         ? 'Needs Optimisation Across Devices'
         : 'Critical Visibility & Speed Issues';
 
     const summary = hasNoindex
-      ? `Critical alert: ${hostname} has a "noindex" directive hiding it from Google. Lighthouse Mobile Perf ${finalMobileScore}/100 · Desktop Perf ${finalDesktopScore}/100 · SEO ${lhSeo}/100 · Domain ${domainScore}/100.`
-      : `Google Lighthouse live check on ${hostname}: Mobile Performance ${finalMobileScore}/100 · Desktop Performance ${finalDesktopScore}/100 · SEO ${lhSeo}/100 · Domain Rating ${domainScore}/100.`;
+      ? `Critical alert: ${hostname} has a "noindex" directive hiding it from Google. Mobile Perf ${finalMobileScore}/100 · Desktop Perf ${finalDesktopScore}/100 · SEO ${lhSeo}/100.`
+      : `Live check on ${hostname}: Mobile ${finalMobileScore}/100 · Desktop ${finalDesktopScore}/100 · SEO ${lhSeo}/100.`;
 
     res.status(200).json({
       domain: hostname,
       rootDomain,
-      finalUrl: lighthouseReport.mobile.finalUrl || finalUrl,
+      finalUrl: lighthouseReport?.mobile.finalUrl || finalUrl,
       auditedAt,
       resolvedIp,
       serverHeader,
@@ -1743,7 +1750,7 @@ async function startServer() {
         desktop: finalDesktopScore,
         domain: domainScore,
       },
-      lighthouse: lighthouseReport,
+      lighthouse: lighthouseReport ?? undefined,
       gradeLabel,
       summary,
       telemetry: {
