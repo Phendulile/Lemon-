@@ -13,7 +13,6 @@ import { WorkSection } from './components/WorkSection.tsx';
 import { PhilosophySection } from './components/PhilosophySection.tsx';
 import { ContactSection } from './components/ContactSection.tsx';
 import { Footer } from './components/Footer.tsx';
-import { ScrollPeelingLemon3D } from './components/ScrollPeelingLemon3D.tsx';
 
 const BlankToBuiltSection = lazy(() =>
   import('./components/BlankToBuiltSection.tsx').then((m) => ({ default: m.BlankToBuiltSection }))
@@ -167,21 +166,20 @@ export default function App() {
         onNavigateSection={scrollToSection}
       />
 
-      {/* Interactive 3D Lemon: clicking it opens the dedicated Studio popup page (hidden while open) */}
-      <ScrollPeelingLemon3D onLemonClick={handleLaunchInteractiveStudio} hidden={isBuilderOpen} />
-
       <main className="flex-1 flex flex-col">
-        {/* 01 Hero */}
+        {/* 01 Hero with Real-Face Creative Studio Video & Popup Arrows */}
         <Hero
           onCtaClick={scrollToContact}
           onWorkClick={scrollToWork}
+          onCreateWebsiteClick={handleLaunchInteractiveStudio}
         />
 
-        {/* From Blank to Built — Dedicated full-page interactive popup when user clicks the 3D Lemon */}
+        {/* From Blank to Built — Dedicated full-page interactive website creator */}
         {isBuilderOpen && (
           <Suspense fallback={null}>
             <BlankToBuiltSection
               launchTrigger={demoLaunchTrigger}
+              initialStep="playground"
               onStartProject={handleStartFromDraft}
               onClose={handleCloseInteractiveStudio}
             />

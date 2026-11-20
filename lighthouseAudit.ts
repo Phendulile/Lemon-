@@ -37,10 +37,10 @@ const inflightSingleAudits = new Map<string, Promise<LighthouseStrategyReport>>(
 const FAST_MOBILE_CONFIG: Config = {
   extends: 'lighthouse:default',
   settings: {
-    pauseAfterFcpMs: 300,
-    pauseAfterLoadMs: 300,
-    networkQuietThresholdMs: 400,
-    cpuQuietThresholdMs: 400,
+    pauseAfterFcpMs: 0,
+    pauseAfterLoadMs: 0,
+    networkQuietThresholdMs: 250,
+    cpuQuietThresholdMs: 250,
   },
 };
 
@@ -48,10 +48,10 @@ const FAST_DESKTOP_CONFIG: Config = {
   ...desktopConfig,
   settings: {
     ...desktopConfig.settings,
-    pauseAfterFcpMs: 300,
-    pauseAfterLoadMs: 300,
-    networkQuietThresholdMs: 400,
-    cpuQuietThresholdMs: 400,
+    pauseAfterFcpMs: 0,
+    pauseAfterLoadMs: 0,
+    networkQuietThresholdMs: 250,
+    cpuQuietThresholdMs: 250,
   },
 };
 
@@ -64,22 +64,44 @@ function enqueueChromiumTask<T>(task: () => Promise<T>): Promise<T> {
   return run;
 }
 
-function launchLocalBrowser(): Promise<Browser> {
-  return puppeteer.launch({
-    headless: 'shell',
-    args: [
-      '--no-sandbox',
-      '--disable-setuid-sandbox',
-      '--disable-dev-shm-usage',
-      '--disable-gpu',
-      '--disable-extensions',
-      '--disable-background-networking',
-      '--disable-background-timer-throttling',
-      '--disable-renderer-backgrounding',
-      '--no-first-run',
-      '--host-resolver-rules=MAP localhost 0.0.0.0, MAP *.local 0.0.0.0, MAP 169.254.169.254 0.0.0.0',
-    ],
-  });
+async function launchLocalBrowser(): Promise<Browser> {
+  const commonArgs = [
+    '--no-sandbox',
+    '--disable-setuid-sandbox',
+    '--disable-dev-shm-usage',
+    '--disable-gpu',
+    '--disable-extensions',
+    '--disable-background-networking',
+    '--disable-background-timer-throttling',
+    '--disable-renderer-backgrounding',
+    '--no-first-run',
+    '--host-resolver-rules=MAP localhost 0.0.0.0, MAP *.local 0.0.0.0, MAP 169.254.169.254 0.0.0.0',
+  ];
+
+  try {
+    return await puppeteer.launch({
+      headless: 'shell',
+      args: commonArgs,
+    });
+  } catch (err) {
+    // Fallback to bundled @sparticuz/chromium if Puppeteer's cache browser is absent (e.g. Cloud Run)
+    const [{ default: chromium }, { default: puppeteerCore }] = await Promise.all([
+      import('@sparticuz/chromium'),
+      import('puppeteer-core'),
+    ]);
+    chromium.setGraphicsMode = false;
+    const executablePath = await chromium.executablePath();
+    const safeArgs = chromium.args.filter(
+      (arg) => !arg.startsWith('--headless') && arg !== '--single-process'
+    );
+    return (await puppeteerCore.launch({
+      executablePath,
+      headless: 'shell',
+      args: [...safeArgs, ...commonArgs],
+    }).catch(() => {
+      throw err;
+    })) as unknown as Browser;
+  }
 }
 
 async function getSharedBrowser(): Promise<Browser> {
@@ -158,9 +180,10 @@ async function runSingleStrategyOnBrowser(
       logLevel: 'error',
       output: 'json',
       onlyCategories: ['performance', 'accessibility', 'best-practices', 'seo'],
+      disableStorageReset: true,
       disableFullPageScreenshot: true,
-      maxWaitForFcp: 9000,
-      maxWaitForLoad: 12000,
+      maxWaitForFcp: 6500,
+      maxWaitForLoad: 8500,
     };
 
     const config = strategy === 'desktop' ? FAST_DESKTOP_CONFIG : FAST_MOBILE_CONFIG;
@@ -173,7 +196,7 @@ async function runSingleStrategyOnBrowser(
         page as unknown as Parameters<typeof lighthouse>[3]
       ),
       new Promise<never>((_, reject) =>
-        setTimeout(() => reject(new Error(`Lighthouse ${strategy} audit timed out.`)), 35000)
+        setTimeout(() => reject(new Error(`Lighthouse ${strategy} audit timed out.`)), 42000)
       ),
     ]);
 
@@ -200,10 +223,14 @@ async function runSingleStrategyOnBrowser(
     return report;
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Lighthouse browser run failed.';
+    if (/timed out|Protocol error|Target closed/i.test(message)) {
+      sharedBrowserPromise = null;
+      browser.close().catch(() => {});
+    }
     return buildEmptyStrategyReport(strategy, targetUrl, message);
   } finally {
-    await page.close().catch(() => {});
-    await context.close().catch(() => {});
+    await Promise.race([page.close().catch(() => {}), new Promise((r) => setTimeout(r, 1500))]);
+    await Promise.race([context.close().catch(() => {}), new Promise((r) => setTimeout(r, 1500))]);
   }
 }
 

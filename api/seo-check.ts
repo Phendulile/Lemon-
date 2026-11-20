@@ -737,7 +737,11 @@ async function getServerlessBrowser() {
         ...safeArgs,
         '--no-sandbox',
         '--disable-dev-shm-usage',
+        '--disable-gpu',
         '--disable-extensions',
+        '--disable-background-networking',
+        '--disable-background-timer-throttling',
+        '--disable-renderer-backgrounding',
         '--no-first-run',
         '--host-resolver-rules=MAP localhost 0.0.0.0, MAP *.local 0.0.0.0, MAP 169.254.169.254 0.0.0.0',
       ],
@@ -800,93 +804,98 @@ async function runSparticuzLighthouse(
           logLevel: 'error',
           output: 'json',
           onlyCategories: ['performance', 'accessibility', 'best-practices', 'seo'],
+          disableStorageReset: true,
           disableFullPageScreenshot: true,
-          maxWaitForFcp: 9000,
-          maxWaitForLoad: 12000,
+          maxWaitForFcp: 6500,
+          maxWaitForLoad: 8500,
         };
-          const config =
-            strategy === 'desktop'
-              ? {
-                  ...desktopConfig,
-                  settings: {
-                    ...desktopConfig.settings,
-                    pauseAfterFcpMs: 350,
-                    pauseAfterLoadMs: 350,
-                    networkQuietThresholdMs: 450,
-                    cpuQuietThresholdMs: 450,
-                  },
-                }
-              : {
-                  extends: 'lighthouse:default',
-                  settings: {
-                    pauseAfterFcpMs: 350,
-                    pauseAfterLoadMs: 350,
-                    networkQuietThresholdMs: 450,
-                    cpuQuietThresholdMs: 450,
-                  },
-                };
+        const config =
+          strategy === 'desktop'
+            ? {
+                ...desktopConfig,
+                settings: {
+                  ...desktopConfig.settings,
+                  pauseAfterFcpMs: 0,
+                  pauseAfterLoadMs: 0,
+                  networkQuietThresholdMs: 250,
+                  cpuQuietThresholdMs: 250,
+                },
+              }
+            : {
+                extends: 'lighthouse:default',
+                settings: {
+                  pauseAfterFcpMs: 0,
+                  pauseAfterLoadMs: 0,
+                  networkQuietThresholdMs: 250,
+                  cpuQuietThresholdMs: 250,
+                },
+              };
 
-          const runnerResult = await Promise.race([
-            lighthouse(
-              targetUrl,
-              flags,
-              config,
-              page as unknown as Parameters<typeof lighthouse>[3]
-            ),
-            new Promise<never>((_, reject) =>
-              setTimeout(() => reject(new Error(`Lighthouse ${strategy} audit timed out.`)), 28000)
-            ),
-          ]);
-
-          if (!runnerResult?.lhr) {
-            results[strategy] = buildEmptyStrategyReport(
-              strategy,
-              targetUrl,
-              'Lighthouse returned no report.'
-            );
-            return;
-          }
-
-          const report = mapLhrToStrategyReport(
-            strategy,
+        const runnerResult = await Promise.race([
+          lighthouse(
             targetUrl,
-            runnerResult.lhr as unknown as RawLhrLike
-          );
-          try {
-            const finalHost = new URL(report.finalUrl).hostname;
-            if (!(await assertPublicHostname(finalHost))) {
-              results[strategy] = buildEmptyStrategyReport(
-                strategy,
-                targetUrl,
-                'Blocked non-public redirect target.'
-              );
-              return;
-            }
-          } catch {
-            results[strategy] = buildEmptyStrategyReport(
-              strategy,
-              targetUrl,
-              'Invalid final URL from browser.'
-            );
-            return;
-          }
+            flags,
+            config,
+            page as unknown as Parameters<typeof lighthouse>[3]
+          ),
+          new Promise<never>((_, reject) =>
+            setTimeout(() => reject(new Error(`Lighthouse ${strategy} audit timed out.`)), 48000)
+          ),
+        ]);
 
-          serverlessReportCache.set(`${strategy}:${targetUrl}`, {
-            expiresAt: Date.now() + SERVERLESS_CACHE_TTL_MS,
-            report,
-          });
-          results[strategy] = report;
-        } catch (err) {
+        if (!runnerResult?.lhr) {
           results[strategy] = buildEmptyStrategyReport(
             strategy,
             targetUrl,
-            err instanceof Error ? err.message : 'Lighthouse browser run failed.'
+            'Lighthouse returned no report.'
           );
-        } finally {
-          await page.close().catch(() => {});
-          await context.close().catch(() => {});
+          return;
         }
-      });
+
+        const report = mapLhrToStrategyReport(
+          strategy,
+          targetUrl,
+          runnerResult.lhr as unknown as RawLhrLike
+        );
+        try {
+          const finalHost = new URL(report.finalUrl).hostname;
+          if (!(await assertPublicHostname(finalHost))) {
+            results[strategy] = buildEmptyStrategyReport(
+              strategy,
+              targetUrl,
+              'Blocked non-public redirect target.'
+            );
+            return;
+          }
+        } catch {
+          results[strategy] = buildEmptyStrategyReport(
+            strategy,
+            targetUrl,
+            'Invalid final URL from browser.'
+          );
+          return;
+        }
+
+        serverlessReportCache.set(`${strategy}:${targetUrl}`, {
+          expiresAt: Date.now() + SERVERLESS_CACHE_TTL_MS,
+          report,
+        });
+        results[strategy] = report;
+      } catch (err) {
+        const message = err instanceof Error ? err.message : 'Lighthouse browser run failed.';
+        if (/timed out|Protocol error|Target closed/i.test(message)) {
+          warmServerlessBrowserPromise = null;
+          browser.close().catch(() => {});
+        }
+        results[strategy] = buildEmptyStrategyReport(strategy, targetUrl, message);
+      } finally {
+        await Promise.race([page.close().catch(() => {}), new Promise((r) => setTimeout(r, 1500))]);
+        await Promise.race([
+          context.close().catch(() => {}),
+          new Promise((r) => setTimeout(r, 1500)),
+        ]);
+      }
+    });
   }
 
   return results;

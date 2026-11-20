@@ -322,33 +322,54 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
         return res;
       });
 
-      const mobilePromise = safeFetchJsonApi(
-        `/api/seo-check?domain=${encoded}&strategy=mobile`,
-        62000
-      ).then((res) => {
+      const fetchStrategyWithRetry = async (strategy: 'mobile' | 'desktop') => {
+        const endpoint = `/api/seo-check?domain=${encoded}&strategy=${strategy}`;
+        let res = await safeFetchJsonApi(endpoint, 58000);
         if (activeRunIdRef.current !== runId) return res;
-        if (res.ok && res.data?.report) {
-          mobileReport = res.data.report as LighthouseStrategyReport;
-          mergeIntoResult(metaAudit, mobileReport, desktopReport, false);
-          setLoading(false);
-        }
-        return res;
-      });
 
-      const desktopPromise = safeFetchJsonApi(
-        `/api/seo-check?domain=${encoded}&strategy=desktop`,
-        62000
-      ).then((res) => {
-        if (activeRunIdRef.current !== runId) return res;
-        if (res.ok && res.data?.report) {
-          desktopReport = res.data.report as LighthouseStrategyReport;
-          mergeIntoResult(metaAudit, mobileReport, desktopReport, false);
-          setLoading(false);
-        }
-        return res;
-      });
+        const firstReport = res.data?.report as LighthouseStrategyReport | undefined;
+        const shouldRetry =
+          !res.ok ||
+          !firstReport ||
+          Boolean(
+            firstReport.runtimeError &&
+              /timed out|failed|unavailable|Protocol error/i.test(firstReport.runtimeError)
+          );
 
-      const [metaRes] = await Promise.all([metaPromise, mobilePromise, desktopPromise]);
+        if (shouldRetry) {
+          await new Promise((r) => setTimeout(r, 350));
+          if (activeRunIdRef.current !== runId) return res;
+          res = await safeFetchJsonApi(endpoint, 58000);
+          if (activeRunIdRef.current !== runId) return res;
+        }
+
+        const resolvedReport: LighthouseStrategyReport =
+          res.ok && res.data?.report
+            ? (res.data.report as LighthouseStrategyReport)
+            : buildEmptyStrategyReport(
+                strategy,
+                parsedTarget.url,
+                typeof res.data?.error === 'string'
+                  ? res.data.error
+                  : res.status > 0
+                  ? `${strategy === 'mobile' ? 'Mobile' : 'Desktop'} audit returned HTTP ${res.status}.`
+                  : `${strategy === 'mobile' ? 'Mobile' : 'Desktop'} Lighthouse audit timed out.`
+              );
+
+        if (strategy === 'mobile') mobileReport = resolvedReport;
+        else desktopReport = resolvedReport;
+        mergeIntoResult(metaAudit, mobileReport, desktopReport, false);
+        setLoading(false);
+        return res;
+      };
+
+      const lighthouseSequencePromise = (async () => {
+        await fetchStrategyWithRetry('mobile');
+        if (activeRunIdRef.current !== runId) return;
+        await fetchStrategyWithRetry('desktop');
+      })();
+
+      const [metaRes] = await Promise.all([metaPromise, lighthouseSequencePromise]);
       if (activeRunIdRef.current !== runId) return;
 
       if (!metaAudit && !mobileReport && !desktopReport) {
@@ -647,12 +668,63 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
               )}
 
               {activeReport?.runtimeError && !lighthouseLoading && (
-                <div className="p-4 rounded-xl bg-amber-950/40 border border-amber-700/60 text-amber-200 text-xs sm:text-sm flex items-start gap-2.5">
-                  <AlertTriangle size={16} className="shrink-0 mt-0.5 text-amber-400" />
-                  <div>
-                    <span className="font-bold">Lighthouse browser notice ({activeStrategy}): </span>
-                    {activeReport.runtimeError}
+                <div className="p-4 rounded-xl bg-amber-950/40 border border-amber-700/60 text-amber-200 text-xs sm:text-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="flex items-start gap-2.5">
+                    <AlertTriangle size={16} className="shrink-0 mt-0.5 text-amber-400" />
+                    <div>
+                      <span className="font-bold">Lighthouse browser notice ({activeStrategy}): </span>
+                      {activeReport.runtimeError}
+                    </div>
                   </div>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const target = result?.finalUrl || domainInput;
+                      if (!target) return;
+                      const runId = activeRunIdRef.current;
+                      setLighthouseLoading(true);
+                      const res = await safeFetchJsonApi(
+                        `/api/seo-check?domain=${encodeURIComponent(target)}&strategy=${activeStrategy}`,
+                        58000
+                      );
+                      if (activeRunIdRef.current === runId && res.ok && res.data?.report) {
+                        const retried = res.data.report as LighthouseStrategyReport;
+                        setResult((prev) => {
+                          if (!prev?.lighthouse) return prev;
+                          const updatedLighthouse: DualLighthouseReport = {
+                            ...prev.lighthouse,
+                            [activeStrategy]: retried,
+                          };
+                          const mobPerf = updatedLighthouse.mobile.categories.performance ?? null;
+                          const deskPerf = updatedLighthouse.desktop.categories.performance ?? null;
+                          const seoScore =
+                            updatedLighthouse.mobile.categories.seo ??
+                            updatedLighthouse.desktop.categories.seo ??
+                            prev.scores.seo;
+                          return {
+                            ...prev,
+                            lighthouse: updatedLighthouse,
+                            scores: {
+                              ...prev.scores,
+                              mobile: mobPerf ?? prev.scores.mobile,
+                              desktop: deskPerf ?? prev.scores.desktop,
+                              seo: seoScore,
+                              overall:
+                                mobPerf !== null && deskPerf !== null && seoScore !== null
+                                  ? Math.round((mobPerf + deskPerf + seoScore) / 3)
+                                  : prev.scores.overall,
+                            },
+                          };
+                        });
+                      }
+                      if (activeRunIdRef.current === runId) {
+                        setLighthouseLoading(false);
+                      }
+                    }}
+                    className="px-3.5 py-1.5 rounded-lg bg-amber-400/15 hover:bg-amber-400/25 border border-amber-500/40 text-amber-100 text-xs font-bold cursor-pointer whitespace-nowrap self-start sm:self-auto"
+                  >
+                    Retry {activeStrategy} check
+                  </button>
                 </div>
               )}
 

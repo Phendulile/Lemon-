@@ -12,25 +12,30 @@ import { LemonLogo } from './LemonLogo.tsx';
 interface BlankToBuiltSectionProps {
   onStartProject: (draft: CustomSiteDraft) => void;
   launchTrigger?: number;
+  initialStep?: 'intro' | 'playground';
   onClose?: () => void;
 }
 
 export const BlankToBuiltSection: React.FC<BlankToBuiltSectionProps> = ({
   onStartProject,
   launchTrigger = 0,
+  initialStep = 'playground',
   onClose,
 }) => {
-  const [studioStep, setStudioStep] = useState<'intro' | 'playground'>('intro');
+  const [studioStep, setStudioStep] = useState<'intro' | 'playground'>(initialStep);
   const [playgroundLaunchKey, setPlaygroundLaunchKey] = useState<number>(0);
   const overlayRef = useRef<HTMLDivElement>(null);
 
-  // Reset to Step 1 (Creator at Computer Intro) each time the studio popup page opens
+  // Sync initial step and reset scroll each time the studio popup page opens
   useEffect(() => {
-    setStudioStep('intro');
+    setStudioStep(initialStep);
+    if (initialStep === 'playground') {
+      setPlaygroundLaunchKey((prev) => prev + 1);
+    }
     if (overlayRef.current) {
       overlayRef.current.scrollTop = 0;
     }
-  }, [launchTrigger]);
+  }, [launchTrigger, initialStep]);
 
   // Escape closes nested popups (preview / color picker) before closing the studio dialog
   useEffect(() => {
