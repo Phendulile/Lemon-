@@ -7,7 +7,6 @@
       "maxDuration": 30
     },
     "api/seo-check.ts": {
-      "memory": 3008,
       "maxDuration": 60,
       "includeFiles": "node_modules/{@sparticuz/chromium/**,lighthouse/core/**}"
     }
