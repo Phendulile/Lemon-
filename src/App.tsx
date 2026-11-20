@@ -3,10 +3,9 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { Suspense, lazy, useState, useEffect } from 'react';
 import { Header } from './components/Header.tsx';
 import { Hero } from './components/Hero.tsx';
-import { BlankToBuiltSection } from './components/BlankToBuiltSection.tsx';
 import { type CustomSiteDraft } from './components/BuildReelPlayer.tsx';
 import { ServicesSection, type ServiceId } from './components/ServicesSection.tsx';
 import { SeoCheckerSection } from './components/SeoCheckerSection.tsx';
@@ -14,8 +13,14 @@ import { WorkSection } from './components/WorkSection.tsx';
 import { PhilosophySection } from './components/PhilosophySection.tsx';
 import { ContactSection } from './components/ContactSection.tsx';
 import { Footer } from './components/Footer.tsx';
-import { LegalModal } from './components/LegalModal.tsx';
 import { ScrollPeelingLemon3D } from './components/ScrollPeelingLemon3D.tsx';
+
+const BlankToBuiltSection = lazy(() =>
+  import('./components/BlankToBuiltSection.tsx').then((m) => ({ default: m.BlankToBuiltSection }))
+);
+const LegalModal = lazy(() =>
+  import('./components/LegalModal.tsx').then((m) => ({ default: m.LegalModal }))
+);
 
 export default function App() {
   const [selectedContactService, setSelectedContactService] = useState<string>(
@@ -174,11 +179,13 @@ export default function App() {
 
         {/* From Blank to Built — Dedicated full-page interactive popup when user clicks the 3D Lemon */}
         {isBuilderOpen && (
-          <BlankToBuiltSection
-            launchTrigger={demoLaunchTrigger}
-            onStartProject={handleStartFromDraft}
-            onClose={handleCloseInteractiveStudio}
-          />
+          <Suspense fallback={null}>
+            <BlankToBuiltSection
+              launchTrigger={demoLaunchTrigger}
+              onStartProject={handleStartFromDraft}
+              onClose={handleCloseInteractiveStudio}
+            />
+          </Suspense>
         )}
 
         {/* Detailed Services Breakdown (BUILD & GROW) */}
@@ -212,10 +219,14 @@ export default function App() {
         onSelectServiceCategory={handleLearnMoreService}
       />
 
-      <LegalModal
-        type={legalModalType}
-        onClose={() => setLegalModalType(null)}
-      />
+      {legalModalType && (
+        <Suspense fallback={null}>
+          <LegalModal
+            type={legalModalType}
+            onClose={() => setLegalModalType(null)}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

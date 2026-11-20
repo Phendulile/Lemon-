@@ -168,10 +168,12 @@ const CATEGORY_LABEL: Record<LighthouseDiagnosticItem['category'], string> = {
 export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
   const [domainInput, setDomainInput] = useState('');
   const [loading, setLoading] = useState(false);
+  const [lighthouseLoading, setLighthouseLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [result, setResult] = useState<SeoAuditResult | null>(null);
   const [activeStrategy, setActiveStrategy] = useState<'mobile' | 'desktop'>('mobile');
   const [expandedDiagId, setExpandedDiagId] = useState<string | null>(null);
+  const activeRunIdRef = React.useRef(0);
 
   const runCheck = async (targetDomain: string) => {
     const cleaned = targetDomain.trim();
@@ -181,76 +183,105 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
       return;
     }
 
+    const runId = activeRunIdRef.current + 1;
+    activeRunIdRef.current = runId;
+
     setErrorMsg('');
     setLoading(true);
+    setLighthouseLoading(true);
     setResult(null);
     setExpandedDiagId(null);
 
-    try {
-      const encoded = encodeURIComponent(cleaned);
+    const mergeIntoResult = (
+      metaAudit: SeoAuditResult | null,
+      mobileReport: LighthouseStrategyReport | null,
+      desktopReport: LighthouseStrategyReport | null,
+      isFinal: boolean
+    ) => {
+      if (activeRunIdRef.current !== runId) return;
+      if (!metaAudit && !mobileReport && !desktopReport) return;
 
-      // Run fast metadata check + Mobile Chromium Lighthouse + Desktop Chromium Lighthouse in parallel.
-      // Splitting Mobile & Desktop allows Vercel serverless invocations to run concurrently inside maxDuration.
-      const [metaRes, mobileRes, desktopRes] = await Promise.all([
-        safeFetchJsonApi(`/api/seo-check?domain=${encoded}&mode=meta`, 18000),
-        safeFetchJsonApi(`/api/seo-check?domain=${encoded}&strategy=mobile`, 58000),
-        safeFetchJsonApi(`/api/seo-check?domain=${encoded}&strategy=desktop`, 58000),
-      ]);
+      setResult((prev) => {
+        const baseMeta = metaAudit || prev;
+        const nextMobile =
+          mobileReport ??
+          prev?.lighthouse?.mobile ??
+          (isFinal
+            ? buildEmptyStrategyReport('mobile', parsedTarget.url, 'Mobile Lighthouse audit timed out.')
+            : null);
+        const nextDesktop =
+          desktopReport ??
+          prev?.lighthouse?.desktop ??
+          (isFinal
+            ? buildEmptyStrategyReport('desktop', parsedTarget.url, 'Desktop Lighthouse audit timed out.')
+            : null);
 
-      if (!metaRes.ok && metaRes.data && typeof metaRes.data.error === 'string') {
-        setErrorMsg(metaRes.data.error);
-        return;
-      }
+        const mergedLighthouse: DualLighthouseReport | undefined =
+          nextMobile || nextDesktop
+            ? {
+                mobile:
+                  nextMobile ||
+                  buildEmptyStrategyReport(
+                    'mobile',
+                    parsedTarget.url,
+                    'Mobile Lighthouse check in progress...'
+                  ),
+                desktop:
+                  nextDesktop ||
+                  buildEmptyStrategyReport(
+                    'desktop',
+                    parsedTarget.url,
+                    'Desktop Lighthouse check in progress...'
+                  ),
+              }
+            : prev?.lighthouse;
 
-      const metaAudit = metaRes.ok ? (metaRes.data as unknown as SeoAuditResult) : null;
-      const mobileReport = mobileRes.ok
-        ? ((mobileRes.data?.report as LighthouseStrategyReport | undefined) ?? null)
-        : null;
-      const desktopReport = desktopRes.ok
-        ? ((desktopRes.data?.report as LighthouseStrategyReport | undefined) ?? null)
-        : null;
-
-      if (mobileReport || desktopReport) {
-        const mergedLighthouse: DualLighthouseReport = {
-          mobile:
-            mobileReport ||
-            buildEmptyStrategyReport('mobile', parsedTarget.url, 'Mobile Lighthouse audit timed out.'),
-          desktop:
-            desktopReport ||
-            buildEmptyStrategyReport('desktop', parsedTarget.url, 'Desktop Lighthouse audit timed out.'),
-        };
-
-        const mobPerf = mergedLighthouse.mobile.categories.performance;
-        const deskPerf = mergedLighthouse.desktop.categories.performance;
+        const mobPerf = mergedLighthouse?.mobile.categories.performance ?? null;
+        const deskPerf = mergedLighthouse?.desktop.categories.performance ?? null;
         const seoScore =
-          mergedLighthouse.mobile.categories.seo ?? mergedLighthouse.desktop.categories.seo;
+          mergedLighthouse?.mobile.categories.seo ??
+          mergedLighthouse?.desktop.categories.seo ??
+          baseMeta?.scores.seo ??
+          null;
 
-        setResult({
-          domain: metaAudit?.domain || parsedTarget.hostname,
-          rootDomain: metaAudit?.rootDomain,
+        const domainName = baseMeta?.domain || parsedTarget.hostname;
+        const overall =
+          mobPerf !== null && deskPerf !== null && seoScore !== null
+            ? Math.round((mobPerf + deskPerf + seoScore) / 3)
+            : null;
+
+        return {
+          domain: domainName,
+          rootDomain: baseMeta?.rootDomain,
           finalUrl:
-            mergedLighthouse.mobile.finalUrl || metaAudit?.finalUrl || parsedTarget.url,
-          auditedAt: metaAudit?.auditedAt || new Date().toISOString(),
-          resolvedIp: metaAudit?.resolvedIp ?? null,
-          serverHeader: metaAudit?.serverHeader ?? null,
-          reachable: metaAudit?.reachable ?? true,
-          blocked: metaAudit?.blocked ?? false,
-          statusCode: metaAudit?.statusCode ?? 200,
+            (mergedLighthouse?.mobile.finalUrl && !mergedLighthouse.mobile.runtimeError
+              ? mergedLighthouse.mobile.finalUrl
+              : null) ||
+            baseMeta?.finalUrl ||
+            parsedTarget.url,
+          auditedAt: baseMeta?.auditedAt || new Date().toISOString(),
+          resolvedIp: baseMeta?.resolvedIp ?? null,
+          serverHeader: baseMeta?.serverHeader ?? null,
+          reachable: baseMeta?.reachable ?? true,
+          blocked: baseMeta?.blocked ?? false,
+          statusCode: baseMeta?.statusCode ?? 200,
           scores: {
-            overall:
-              mobPerf !== null && deskPerf !== null && seoScore !== null
-                ? Math.round((mobPerf + deskPerf + seoScore) / 3)
-                : null,
-            seo: seoScore ?? metaAudit?.scores.seo ?? null,
-            mobile: mobPerf ?? metaAudit?.scores.mobile ?? null,
-            desktop: deskPerf ?? metaAudit?.scores.desktop ?? null,
+            overall,
+            seo: seoScore,
+            mobile: mobPerf ?? baseMeta?.scores.mobile ?? null,
+            desktop: deskPerf ?? baseMeta?.scores.desktop ?? null,
           },
           lighthouse: mergedLighthouse,
-          gradeLabel: 'Live PageSpeed Audit Complete',
-          summary: `Google Lighthouse measured ${metaAudit?.domain || parsedTarget.hostname}: Mobile ${mobPerf ?? '—'}/100 · Desktop ${deskPerf ?? '—'}/100 · SEO ${seoScore ?? '—'}/100.`,
-          telemetry: metaAudit?.telemetry ?? {
-            desktopMs: Math.round(mergedLighthouse.desktop.metrics.ttfb.numericValue ?? 0),
-            mobileMs: Math.round(mergedLighthouse.mobile.metrics.ttfb.numericValue ?? 0),
+          gradeLabel: mergedLighthouse
+            ? 'Live PageSpeed Audit Complete'
+            : baseMeta?.gradeLabel || 'Metadata & Server Check Complete',
+          summary:
+            mergedLighthouse && (mobPerf !== null || deskPerf !== null)
+              ? `Google Lighthouse measured ${domainName}: Mobile ${mobPerf ?? '—'}/100 · Desktop ${deskPerf ?? '—'}/100 · SEO ${seoScore ?? '—'}/100.`
+              : baseMeta?.summary || `Live HTML, SSL & DNS check completed on ${domainName}.`,
+          telemetry: baseMeta?.telemetry ?? {
+            desktopMs: Math.round(mergedLighthouse?.desktop.metrics.ttfb.numericValue ?? 0),
+            mobileMs: Math.round(mergedLighthouse?.mobile.metrics.ttfb.numericValue ?? 0),
             desktopKb: 0,
             mobileKb: 0,
             wordCount: 0,
@@ -267,29 +298,81 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
             sslDaysLeft: null,
             hasEmailAuth: false,
           },
-          detectedTitle: metaAudit?.detectedTitle ?? null,
-          detectedDescription: metaAudit?.detectedDescription ?? null,
-          detectedH1: metaAudit?.detectedH1 ?? null,
-        });
-        setActiveStrategy('mobile');
+          detectedTitle: baseMeta?.detectedTitle ?? null,
+          detectedDescription: baseMeta?.detectedDescription ?? null,
+          detectedH1: baseMeta?.detectedH1 ?? null,
+        };
+      });
+    };
+
+    try {
+      const encoded = encodeURIComponent(cleaned);
+
+      let metaAudit: SeoAuditResult | null = null;
+      let mobileReport: LighthouseStrategyReport | null = null;
+      let desktopReport: LighthouseStrategyReport | null = null;
+
+      const metaPromise = safeFetchJsonApi(`/api/seo-meta?domain=${encoded}`, 22000).then((res) => {
+        if (activeRunIdRef.current !== runId) return res;
+        if (res.ok && res.data) {
+          metaAudit = res.data as unknown as SeoAuditResult;
+          mergeIntoResult(metaAudit, mobileReport, desktopReport, false);
+          setLoading(false);
+        }
+        return res;
+      });
+
+      const mobilePromise = safeFetchJsonApi(
+        `/api/seo-check?domain=${encoded}&strategy=mobile`,
+        62000
+      ).then((res) => {
+        if (activeRunIdRef.current !== runId) return res;
+        if (res.ok && res.data?.report) {
+          mobileReport = res.data.report as LighthouseStrategyReport;
+          mergeIntoResult(metaAudit, mobileReport, desktopReport, false);
+          setLoading(false);
+        }
+        return res;
+      });
+
+      const desktopPromise = safeFetchJsonApi(
+        `/api/seo-check?domain=${encoded}&strategy=desktop`,
+        62000
+      ).then((res) => {
+        if (activeRunIdRef.current !== runId) return res;
+        if (res.ok && res.data?.report) {
+          desktopReport = res.data.report as LighthouseStrategyReport;
+          mergeIntoResult(metaAudit, mobileReport, desktopReport, false);
+          setLoading(false);
+        }
+        return res;
+      });
+
+      const [metaRes] = await Promise.all([metaPromise, mobilePromise, desktopPromise]);
+      if (activeRunIdRef.current !== runId) return;
+
+      if (!metaAudit && !mobileReport && !desktopReport) {
+        if (!metaRes.ok && metaRes.data && typeof metaRes.data.error === 'string') {
+          setErrorMsg(metaRes.data.error);
+        } else {
+          setErrorMsg(
+            'Could not complete the live check right now. Verify the domain is online and try again.'
+          );
+        }
         return;
       }
 
-      if (metaAudit) {
-        setResult(metaAudit);
-        setActiveStrategy('mobile');
-        return;
-      }
-
-      setErrorMsg(
-        'Could not complete the live check right now. Verify the domain is online and try again.'
-      );
+      mergeIntoResult(metaAudit, mobileReport, desktopReport, true);
     } catch {
+      if (activeRunIdRef.current !== runId) return;
       setErrorMsg(
         'Live check could not reach the target website right now. Please try again in a moment.'
       );
     } finally {
-      setLoading(false);
+      if (activeRunIdRef.current === runId) {
+        setLoading(false);
+        setLighthouseLoading(false);
+      }
     }
   };
 
@@ -553,7 +636,17 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
                 </div>
               </div>
 
-              {activeReport?.runtimeError && (
+              {lighthouseLoading && (
+                <div className="p-3.5 rounded-xl bg-[#0A0A0A] border border-white/10 flex items-center justify-between gap-3 text-xs text-neutral-300">
+                  <div className="flex items-center gap-2.5">
+                    <Loader2 size={14} className="animate-spin text-[#D4F631] shrink-0" />
+                    <span>Measuring Mobile &amp; Desktop Google Lighthouse Core Web Vitals...</span>
+                  </div>
+                  <span className="font-mono text-[11px] text-neutral-500 hidden sm:inline">Live Chromium</span>
+                </div>
+              )}
+
+              {activeReport?.runtimeError && !lighthouseLoading && (
                 <div className="p-4 rounded-xl bg-amber-950/40 border border-amber-700/60 text-amber-200 text-xs sm:text-sm flex items-start gap-2.5">
                   <AlertTriangle size={16} className="shrink-0 mt-0.5 text-amber-400" />
                   <div>

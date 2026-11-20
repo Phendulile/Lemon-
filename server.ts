@@ -7,15 +7,24 @@ import express from 'express';
 import fs from 'fs/promises';
 import os from 'os';
 import path from 'path';
+import dnsSync from 'dns';
 import dns from 'dns/promises';
 import net from 'net';
 import tls from 'tls';
 import zlib from 'zlib';
 import { fileURLToPath } from 'url';
+import seoMetaHandler from './api/seo-meta.ts';
 import {
   runPageSpeedLighthouseAudit,
   runSingleStrategyAudit,
+  warmAuditBrowser,
 } from './lighthouseAudit.ts';
+
+try {
+  dnsSync.setDefaultResultOrder?.('ipv4first');
+} catch {
+  // Ignore if unsupported
+}
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -658,7 +667,15 @@ async function startServer() {
   const app = express();
   app.use(express.json());
 
+  app.get('/api/seo-meta', async (req, res) => {
+    await seoMetaHandler(req, res);
+  });
+
   app.get('/api/seo-check', async (req, res) => {
+    if (req.query.mode === 'meta') {
+      await seoMetaHandler(req, res);
+      return;
+    }
     const rawDomain = typeof req.query.domain === 'string' ? req.query.domain : '';
     const parsedUrl = normalizeTargetUrl(rawDomain);
 
@@ -1824,7 +1841,7 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     const distPath = path.resolve(__dirname, 'dist');
-    app.use(express.static(distPath));
+    app.use(express.static(distPath, { maxAge: '7d' }));
     app.get('*', (_req, res) => {
       res.sendFile(path.join(distPath, 'index.html'));
     });
@@ -1832,8 +1849,10 @@ async function startServer() {
 
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`Lemon Marketing server running on http://0.0.0.0:${PORT}`);
-    // Pre-warm Majestic & Tranco Top-1M indexes silently in background so audits execute in <15ms
-    void Promise.all([ensureMajesticBuffer(), ensureTrancoBuffer()]);
+    // Pre-warm headless Chromium softly so the first live PageSpeed audit starts instantly
+    setTimeout(() => {
+      void warmAuditBrowser();
+    }, 1000);
   });
 }
 

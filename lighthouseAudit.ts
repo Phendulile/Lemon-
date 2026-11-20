@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import puppeteer from 'puppeteer';
-import lighthouse, { desktopConfig, type Flags } from 'lighthouse';
+import puppeteer, { type Browser } from 'puppeteer';
+import lighthouse, { desktopConfig, type Config, type Flags } from 'lighthouse';
 import {
   buildEmptyStrategyReport,
   mapLhrToStrategyReport,
@@ -24,10 +24,36 @@ export type {
   LighthouseStrategyReport,
 };
 
-// Serialize heavy Chromium Lighthouse runs cleanly to avoid container RAM spikes
+// Keep one warm shared Chromium process and serialize Lighthouse CDP runs so full CPU
+// goes cleanly to each strategy without multi-browser starvation or CDP contention
+let sharedBrowserPromise: Promise<Browser> | null = null;
 let queueTail: Promise<void> = Promise.resolve();
+
+const REPORT_CACHE_TTL_MS = 3 * 60 * 1000;
+const reportCache = new Map<string, { expiresAt: number; report: LighthouseStrategyReport }>();
 const inflightDualAudits = new Map<string, Promise<DualLighthouseReport>>();
 const inflightSingleAudits = new Map<string, Promise<LighthouseStrategyReport>>();
+
+const FAST_MOBILE_CONFIG: Config = {
+  extends: 'lighthouse:default',
+  settings: {
+    pauseAfterFcpMs: 300,
+    pauseAfterLoadMs: 300,
+    networkQuietThresholdMs: 400,
+    cpuQuietThresholdMs: 400,
+  },
+};
+
+const FAST_DESKTOP_CONFIG: Config = {
+  ...desktopConfig,
+  settings: {
+    ...desktopConfig.settings,
+    pauseAfterFcpMs: 300,
+    pauseAfterLoadMs: 300,
+    networkQuietThresholdMs: 400,
+    cpuQuietThresholdMs: 400,
+  },
+};
 
 function enqueueChromiumTask<T>(task: () => Promise<T>): Promise<T> {
   const run = queueTail.then(task, task);
@@ -36,6 +62,55 @@ function enqueueChromiumTask<T>(task: () => Promise<T>): Promise<T> {
     () => undefined
   );
   return run;
+}
+
+function launchLocalBrowser(): Promise<Browser> {
+  return puppeteer.launch({
+    headless: 'shell',
+    args: [
+      '--no-sandbox',
+      '--disable-setuid-sandbox',
+      '--disable-dev-shm-usage',
+      '--disable-gpu',
+      '--disable-extensions',
+      '--disable-background-networking',
+      '--disable-background-timer-throttling',
+      '--disable-renderer-backgrounding',
+      '--no-first-run',
+      '--host-resolver-rules=MAP localhost 0.0.0.0, MAP *.local 0.0.0.0, MAP 169.254.169.254 0.0.0.0',
+    ],
+  });
+}
+
+async function getSharedBrowser(): Promise<Browser> {
+  if (sharedBrowserPromise) {
+    try {
+      const existing = await sharedBrowserPromise;
+      if (existing.connected) return existing;
+    } catch {
+      // Relaunch below
+    }
+    sharedBrowserPromise = null;
+  }
+
+  sharedBrowserPromise = launchLocalBrowser().catch((err) => {
+    sharedBrowserPromise = null;
+    throw err;
+  });
+
+  const browser = await sharedBrowserPromise;
+  browser.once('disconnected', () => {
+    sharedBrowserPromise = null;
+  });
+  return browser;
+}
+
+export async function warmAuditBrowser(): Promise<void> {
+  try {
+    await getSharedBrowser();
+  } catch {
+    // Non-fatal warm-up error
+  }
 }
 
 async function tryPsiApiWithKey(
@@ -55,7 +130,7 @@ async function tryPsiApiWithKey(
     endpoint.searchParams.append('category', 'seo');
     endpoint.searchParams.set('key', apiKey);
 
-    const resp = await fetch(endpoint.toString(), { signal: AbortSignal.timeout(35000) });
+    const resp = await fetch(endpoint.toString(), { signal: AbortSignal.timeout(25000) });
     if (!resp.ok) return null;
     const json = (await resp.json()) as { lighthouseResult?: RawLhrLike };
     if (!json?.lighthouseResult) return null;
@@ -66,12 +141,13 @@ async function tryPsiApiWithKey(
 }
 
 async function runSingleStrategyOnBrowser(
-  browser: Awaited<ReturnType<typeof puppeteer.launch>>,
+  browser: Browser,
   targetUrl: string,
   strategy: 'mobile' | 'desktop',
   assertPublicHost: (hostname: string) => Promise<boolean>
 ): Promise<LighthouseStrategyReport> {
-  const page = await browser.newPage();
+  const context = await browser.createBrowserContext();
+  const page = await context.newPage();
   try {
     // Prevent esbuild/tsx keepNames helper (__name) ReferenceError inside Lighthouse page.evaluate
     const esbuildNameShim = 'globalThis.__name = globalThis.__name || ((t) => t);';
@@ -82,24 +158,25 @@ async function runSingleStrategyOnBrowser(
       logLevel: 'error',
       output: 'json',
       onlyCategories: ['performance', 'accessibility', 'best-practices', 'seo'],
-      maxWaitForFcp: 15000,
-      maxWaitForLoad: 25000,
+      disableFullPageScreenshot: true,
+      maxWaitForFcp: 9000,
+      maxWaitForLoad: 12000,
     };
 
-    const config = strategy === 'desktop' ? desktopConfig : undefined;
+    const config = strategy === 'desktop' ? FAST_DESKTOP_CONFIG : FAST_MOBILE_CONFIG;
 
-    const runnerPromise = lighthouse(
-      targetUrl,
-      flags,
-      config,
-      page as unknown as Parameters<typeof lighthouse>[3]
-    );
+    const runnerResult = await Promise.race([
+      lighthouse(
+        targetUrl,
+        flags,
+        config,
+        page as unknown as Parameters<typeof lighthouse>[3]
+      ),
+      new Promise<never>((_, reject) =>
+        setTimeout(() => reject(new Error(`Lighthouse ${strategy} audit timed out.`)), 35000)
+      ),
+    ]);
 
-    const timeoutPromise = new Promise<never>((_, reject) =>
-      setTimeout(() => reject(new Error(`Lighthouse ${strategy} audit timed out.`)), 40000)
-    );
-
-    const runnerResult = await Promise.race([runnerPromise, timeoutPromise]);
     if (!runnerResult?.lhr) {
       return buildEmptyStrategyReport(strategy, targetUrl, 'Lighthouse returned no report.');
     }
@@ -126,21 +203,8 @@ async function runSingleStrategyOnBrowser(
     return buildEmptyStrategyReport(strategy, targetUrl, message);
   } finally {
     await page.close().catch(() => {});
+    await context.close().catch(() => {});
   }
-}
-
-function launchLocalBrowser() {
-  return puppeteer.launch({
-    headless: 'shell',
-    args: [
-      '--no-sandbox',
-      '--disable-setuid-sandbox',
-      '--disable-dev-shm-usage',
-      '--disable-gpu',
-      '--no-first-run',
-      '--host-resolver-rules=MAP localhost 0.0.0.0, MAP *.local 0.0.0.0, MAP 169.254.169.254 0.0.0.0',
-    ],
-  });
 }
 
 export async function runSingleStrategyAudit(
@@ -148,25 +212,36 @@ export async function runSingleStrategyAudit(
   strategy: 'mobile' | 'desktop',
   assertPublicHost: (hostname: string) => Promise<boolean>
 ): Promise<LighthouseStrategyReport> {
-  const psiDirect = await tryPsiApiWithKey(targetUrl, strategy);
-  if (psiDirect) return psiDirect;
+  const cacheKey = `${strategy}:${targetUrl}`;
+  const cached = reportCache.get(cacheKey);
+  if (cached && cached.expiresAt > Date.now()) {
+    return cached.report;
+  }
 
-  const key = `${strategy}:${targetUrl}`;
-  const existing = inflightSingleAudits.get(key);
+  const existing = inflightSingleAudits.get(cacheKey);
   if (existing) return existing;
 
-  const promise = enqueueChromiumTask(async () => {
-    const browser = await launchLocalBrowser();
-    try {
-      return await runSingleStrategyOnBrowser(browser, targetUrl, strategy, assertPublicHost);
-    } finally {
-      await browser.close().catch(() => {});
+  const promise = (async () => {
+    const psiDirect = await tryPsiApiWithKey(targetUrl, strategy);
+    if (psiDirect) {
+      reportCache.set(cacheKey, { expiresAt: Date.now() + REPORT_CACHE_TTL_MS, report: psiDirect });
+      return psiDirect;
     }
-  }).finally(() => {
-    inflightSingleAudits.delete(key);
+
+    const report = await enqueueChromiumTask(async () => {
+      const browser = await getSharedBrowser();
+      return runSingleStrategyOnBrowser(browser, targetUrl, strategy, assertPublicHost);
+    });
+
+    if (!report.runtimeError) {
+      reportCache.set(cacheKey, { expiresAt: Date.now() + REPORT_CACHE_TTL_MS, report });
+    }
+    return report;
+  })().finally(() => {
+    inflightSingleAudits.delete(cacheKey);
   });
 
-  inflightSingleAudits.set(key, promise);
+  inflightSingleAudits.set(cacheKey, promise);
   return promise;
 }
 
@@ -174,30 +249,14 @@ export async function runPageSpeedLighthouseAudit(
   targetUrl: string,
   assertPublicHost: (hostname: string) => Promise<boolean>
 ): Promise<DualLighthouseReport> {
-  const [psiMob, psiDesk] = await Promise.all([
-    tryPsiApiWithKey(targetUrl, 'mobile'),
-    tryPsiApiWithKey(targetUrl, 'desktop'),
-  ]);
-  if (psiMob && psiDesk) {
-    return { mobile: psiMob, desktop: psiDesk };
-  }
-
   const existing = inflightDualAudits.get(targetUrl);
   if (existing) return existing;
 
-  const promise = enqueueChromiumTask(async () => {
-    const browser = await launchLocalBrowser();
-    try {
-      const mobile =
-        psiMob ?? (await runSingleStrategyOnBrowser(browser, targetUrl, 'mobile', assertPublicHost));
-      const desktop =
-        psiDesk ??
-        (await runSingleStrategyOnBrowser(browser, targetUrl, 'desktop', assertPublicHost));
-      return { mobile, desktop };
-    } finally {
-      await browser.close().catch(() => {});
-    }
-  }).finally(() => {
+  const promise = (async () => {
+    const mobile = await runSingleStrategyAudit(targetUrl, 'mobile', assertPublicHost);
+    const desktop = await runSingleStrategyAudit(targetUrl, 'desktop', assertPublicHost);
+    return { mobile, desktop };
+  })().finally(() => {
     inflightDualAudits.delete(targetUrl);
   });
 

@@ -32,12 +32,13 @@ export const BlankToBuiltSection: React.FC<BlankToBuiltSectionProps> = ({
     }
   }, [launchTrigger]);
 
-  // Escape closes the studio popup page unless the full color picker dialog is open
+  // Escape closes nested popups (preview / color picker) before closing the studio dialog
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
+      const openPreviewDialog = document.querySelector('[role="dialog"][aria-label="Finished website preview"]');
       const openColorDialog = document.querySelector('[role="dialog"][aria-label="Full color picker"]');
-      if (openColorDialog) return;
+      if (openPreviewDialog || openColorDialog) return;
       onClose?.();
     };
     window.addEventListener('keydown', onKeyDown);

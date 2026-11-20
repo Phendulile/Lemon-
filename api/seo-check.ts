@@ -4,12 +4,11 @@
  */
 
 import type { IncomingMessage, ServerResponse } from 'http';
+import dnsSync from 'dns';
 import dns from 'dns/promises';
 import net from 'net';
 import tls from 'tls';
-import chromium from '@sparticuz/chromium';
-import puppeteer from 'puppeteer-core';
-import lighthouse, { desktopConfig, type Flags } from 'lighthouse';
+import type { Flags } from 'lighthouse';
 import {
   buildEmptyStrategyReport,
   mapLhrToStrategyReport,
@@ -17,6 +16,12 @@ import {
   type LighthouseStrategyReport,
   type RawLhrLike,
 } from '../src/lib/lighthouseMapper.ts';
+
+try {
+  dnsSync.setDefaultResultOrder?.('ipv4first');
+} catch {
+  // Ignore if unsupported
+}
 
 const DESKTOP_UA =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36';
@@ -366,42 +371,60 @@ async function tryPsiApiWithKey(
   }
 }
 
-let vercelChromiumQueue: Promise<void> = Promise.resolve();
+let warmServerlessBrowserPromise: Promise<import('puppeteer-core').Browser> | null = null;
+const serverlessReportCache = new Map<
+  string,
+  { expiresAt: number; report: LighthouseStrategyReport }
+>();
+const SERVERLESS_CACHE_TTL_MS = 2 * 60 * 1000;
 
-function enqueueVercelChromiumTask<T>(task: () => Promise<T>): Promise<T> {
-  const run = vercelChromiumQueue.then(task, task);
-  vercelChromiumQueue = run.then(
-    () => undefined,
-    () => undefined
-  );
-  return run;
+let activeServerlessContexts = 0;
+const serverlessWaitQueue: Array<() => void> = [];
+
+function acquireServerlessSlot<T>(task: () => Promise<T>): Promise<T> {
+  return new Promise<void>((resolve) => {
+    if (activeServerlessContexts < 1) {
+      activeServerlessContexts += 1;
+      resolve();
+    } else {
+      serverlessWaitQueue.push(() => {
+        activeServerlessContexts += 1;
+        resolve();
+      });
+    }
+  }).then(async () => {
+    try {
+      return await task();
+    } finally {
+      activeServerlessContexts -= 1;
+      const next = serverlessWaitQueue.shift();
+      if (next) next();
+    }
+  });
 }
 
-async function runSparticuzLighthouse(
-  targetUrl: string,
-  strategies: Array<'mobile' | 'desktop'>
-): Promise<Partial<Record<'mobile' | 'desktop', LighthouseStrategyReport>>> {
-  const results: Partial<Record<'mobile' | 'desktop', LighthouseStrategyReport>> = {};
+async function getServerlessBrowser() {
+  if (warmServerlessBrowserPromise) {
+    try {
+      const existing = await warmServerlessBrowserPromise;
+      if (existing.connected) return existing;
+    } catch {
+      // Relaunch below
+    }
+    warmServerlessBrowserPromise = null;
+  }
 
-  // Check API-keyed PSI first if configured
-  const remaining: Array<'mobile' | 'desktop'> = [];
-  await Promise.all(
-    strategies.map(async (strat) => {
-      const psi = await tryPsiApiWithKey(targetUrl, strat);
-      if (psi) results[strat] = psi;
-      else remaining.push(strat);
-    })
-  );
-
-  if (remaining.length === 0) return results;
-
-  return enqueueVercelChromiumTask(async () => {
+  warmServerlessBrowserPromise = (async () => {
+    const [{ default: chromium }, { default: puppeteer }] = await Promise.all([
+      import('@sparticuz/chromium'),
+      import('puppeteer-core'),
+    ]);
+    // Skip extracting software WebGL tarballs so Chromium boots much faster on Vercel
+    chromium.setGraphicsMode = false;
     const executablePath = await chromium.executablePath();
-    // Strip --headless='shell' and --single-process so Chromium captures screenshots & traces cleanly
     const safeArgs = chromium.args.filter(
       (arg) => !arg.startsWith('--headless') && arg !== '--single-process'
     );
-
     const browser = await puppeteer.launch({
       executablePath,
       headless: 'shell',
@@ -409,15 +432,61 @@ async function runSparticuzLighthouse(
         ...safeArgs,
         '--no-sandbox',
         '--disable-dev-shm-usage',
+        '--disable-extensions',
+        '--no-first-run',
         '--host-resolver-rules=MAP localhost 0.0.0.0, MAP *.local 0.0.0.0, MAP 169.254.169.254 0.0.0.0',
       ],
     });
+    browser.once('disconnected', () => {
+      warmServerlessBrowserPromise = null;
+    });
+    return browser;
+  })().catch((err) => {
+    warmServerlessBrowserPromise = null;
+    throw err;
+  });
 
-  try {
-    for (const strategy of remaining) {
-      const page = await browser.newPage();
+  return warmServerlessBrowserPromise;
+}
+
+async function runSparticuzLighthouse(
+  targetUrl: string,
+  strategies: Array<'mobile' | 'desktop'>
+): Promise<Partial<Record<'mobile' | 'desktop', LighthouseStrategyReport>>> {
+  const results: Partial<Record<'mobile' | 'desktop', LighthouseStrategyReport>> = {};
+  const remaining: Array<'mobile' | 'desktop'> = [];
+
+  await Promise.all(
+    strategies.map(async (strat) => {
+      const cacheKey = `${strat}:${targetUrl}`;
+      const cached = serverlessReportCache.get(cacheKey);
+      if (cached && cached.expiresAt > Date.now()) {
+        results[strat] = cached.report;
+        return;
+      }
+      const psi = await tryPsiApiWithKey(targetUrl, strat);
+      if (psi) {
+        serverlessReportCache.set(cacheKey, {
+          expiresAt: Date.now() + SERVERLESS_CACHE_TTL_MS,
+          report: psi,
+        });
+        results[strat] = psi;
+      } else {
+        remaining.push(strat);
+      }
+    })
+  );
+
+  if (remaining.length === 0) return results;
+
+  const { default: lighthouse, desktopConfig } = await import('lighthouse');
+
+  for (const strategy of remaining) {
+    await acquireServerlessSlot(async () => {
+      const browser = await getServerlessBrowser();
+      const context = await browser.createBrowserContext();
+      const page = await context.newPage();
       try {
-        // Prevent esbuild/tsx keepNames helper (__name) ReferenceError inside Lighthouse page.evaluate
         const esbuildNameShim = 'globalThis.__name = globalThis.__name || ((t) => t);';
         await page.evaluateOnNewDocument(esbuildNameShim);
         await page.evaluate(esbuildNameShim);
@@ -426,72 +495,96 @@ async function runSparticuzLighthouse(
           logLevel: 'error',
           output: 'json',
           onlyCategories: ['performance', 'accessibility', 'best-practices', 'seo'],
-          maxWaitForFcp: 15000,
-          maxWaitForLoad: 25000,
+          disableFullPageScreenshot: true,
+          maxWaitForFcp: 9000,
+          maxWaitForLoad: 12000,
         };
-        const config = strategy === 'desktop' ? desktopConfig : undefined;
-        const runnerResult = await Promise.race([
-          lighthouse(
-            targetUrl,
-            flags,
-            config,
-            page as unknown as Parameters<typeof lighthouse>[3]
-          ),
-          new Promise<never>((_, reject) =>
-            setTimeout(() => reject(new Error(`Lighthouse ${strategy} audit timed out.`)), 42000)
-          ),
-        ]);
+          const config =
+            strategy === 'desktop'
+              ? {
+                  ...desktopConfig,
+                  settings: {
+                    ...desktopConfig.settings,
+                    pauseAfterFcpMs: 350,
+                    pauseAfterLoadMs: 350,
+                    networkQuietThresholdMs: 450,
+                    cpuQuietThresholdMs: 450,
+                  },
+                }
+              : {
+                  extends: 'lighthouse:default',
+                  settings: {
+                    pauseAfterFcpMs: 350,
+                    pauseAfterLoadMs: 350,
+                    networkQuietThresholdMs: 450,
+                    cpuQuietThresholdMs: 450,
+                  },
+                };
 
-        if (!runnerResult?.lhr) {
-          results[strategy] = buildEmptyStrategyReport(
-            strategy,
-            targetUrl,
-            'Lighthouse returned no report.'
-          );
-          continue;
-        }
+          const runnerResult = await Promise.race([
+            lighthouse(
+              targetUrl,
+              flags,
+              config,
+              page as unknown as Parameters<typeof lighthouse>[3]
+            ),
+            new Promise<never>((_, reject) =>
+              setTimeout(() => reject(new Error(`Lighthouse ${strategy} audit timed out.`)), 28000)
+            ),
+          ]);
 
-        const report = mapLhrToStrategyReport(
-          strategy,
-          targetUrl,
-          runnerResult.lhr as unknown as RawLhrLike
-        );
-        try {
-          const finalHost = new URL(report.finalUrl).hostname;
-          if (!(await assertPublicHostname(finalHost))) {
+          if (!runnerResult?.lhr) {
             results[strategy] = buildEmptyStrategyReport(
               strategy,
               targetUrl,
-              'Blocked non-public redirect target.'
+              'Lighthouse returned no report.'
             );
-            continue;
+            return;
           }
-        } catch {
+
+          const report = mapLhrToStrategyReport(
+            strategy,
+            targetUrl,
+            runnerResult.lhr as unknown as RawLhrLike
+          );
+          try {
+            const finalHost = new URL(report.finalUrl).hostname;
+            if (!(await assertPublicHostname(finalHost))) {
+              results[strategy] = buildEmptyStrategyReport(
+                strategy,
+                targetUrl,
+                'Blocked non-public redirect target.'
+              );
+              return;
+            }
+          } catch {
+            results[strategy] = buildEmptyStrategyReport(
+              strategy,
+              targetUrl,
+              'Invalid final URL from browser.'
+            );
+            return;
+          }
+
+          serverlessReportCache.set(`${strategy}:${targetUrl}`, {
+            expiresAt: Date.now() + SERVERLESS_CACHE_TTL_MS,
+            report,
+          });
+          results[strategy] = report;
+        } catch (err) {
           results[strategy] = buildEmptyStrategyReport(
             strategy,
             targetUrl,
-            'Invalid final URL from browser.'
+            err instanceof Error ? err.message : 'Lighthouse browser run failed.'
           );
-          continue;
+        } finally {
+          await page.close().catch(() => {});
+          await context.close().catch(() => {});
         }
+      });
+  }
 
-        results[strategy] = report;
-      } catch (err) {
-        results[strategy] = buildEmptyStrategyReport(
-          strategy,
-          targetUrl,
-          err instanceof Error ? err.message : 'Lighthouse browser run failed.'
-        );
-      } finally {
-        await page.close().catch(() => {});
-      }
-    }
-    } finally {
-      await browser.close().catch(() => {});
-    }
-
-    return results;
-  });
+  return results;
 }
 
 function sendJson(res: ServerResponse, statusCode: number, body: unknown) {
@@ -502,6 +595,7 @@ function sendJson(res: ServerResponse, statusCode: number, body: unknown) {
 }
 
 export default async function handler(req: IncomingMessage, res: ServerResponse): Promise<void> {
+  try {
   const reqUrl = new URL(req.url || '/', 'http://localhost');
   const rawDomain = reqUrl.searchParams.get('domain') || '';
   const isMetaOnly = reqUrl.searchParams.get('mode') === 'meta';
@@ -761,4 +855,12 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
     detectedDescription: detectedDescription || null,
     detectedH1: detectedH1 || null,
   });
+  } catch (err) {
+    sendJson(res, 500, {
+      error:
+        err instanceof Error
+          ? err.message
+          : 'Live Lighthouse check encountered a server error.',
+    });
+  }
 }

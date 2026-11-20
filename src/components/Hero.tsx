@@ -24,6 +24,8 @@ export const Hero: React.FC<HeroProps> = ({ onCtaClick, onWorkClick }) => {
           src={heroBgImage}
           alt="Coastal twilight vista overlooking the ocean horizon"
           referrerPolicy="no-referrer"
+          fetchPriority="high"
+          decoding="async"
           className="absolute inset-0 w-full h-full object-cover object-[68%_40%] sm:object-[72%_35%] lg:object-[75%_35%] brightness-[0.86] contrast-[1.08]"
         />
 

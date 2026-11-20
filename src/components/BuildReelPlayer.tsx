@@ -24,6 +24,9 @@ import {
   ChevronLeft,
   ChevronRight,
   Sparkles,
+  ArrowLeft,
+  Eye,
+  Lock,
 } from 'lucide-react';
 import timberKitchenImg from '../assets/images/nordic_timber_kitchen_1794989976827.jpg';
 import coastalHouseImg from '../assets/images/coastal_timber_studio_1794989977015.jpg';
@@ -405,6 +408,7 @@ export const BuildReelPlayer: React.FC<BuildReelPlayerProps> = ({
 
   const [buildPhase, setBuildPhase] = useState<'blank' | 'building' | 'ready'>('blank');
   const [buildProgress, setBuildProgress] = useState<number>(0);
+  const [previewPopupOpen, setPreviewPopupOpen] = useState<boolean>(false);
 
   const logoInputRef = useRef<HTMLInputElement>(null);
   const bgFileInputRef = useRef<HTMLInputElement>(null);
@@ -481,6 +485,17 @@ export const BuildReelPlayer: React.FC<BuildReelPlayerProps> = ({
     };
   }, [colorPickerOpen]);
 
+  useEffect(() => {
+    if (!previewPopupOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setPreviewPopupOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [previewPopupOpen]);
+
   const updateSvFromPointer = (clientX: number, clientY: number) => {
     const rect = satValBoxRef.current?.getBoundingClientRect();
     if (!rect || rect.width === 0 || rect.height === 0) return;
@@ -543,7 +558,7 @@ export const BuildReelPlayer: React.FC<BuildReelPlayerProps> = ({
   useEffect(() => {
     if (buildPhase !== 'building' || prefersReducedMotion) return;
     let rafId = 0;
-    const durationMs = 2400;
+    const durationMs = 1000;
     const start = performance.now();
 
     const step = (now: number) => {
@@ -782,7 +797,7 @@ export const BuildReelPlayer: React.FC<BuildReelPlayerProps> = ({
     window.setTimeout(() => {
       setBuildProgress(0);
       setBuildPhase('building');
-    }, 300);
+    }, 80);
   };
 
   // Focus sidebar field cleanly when user clicks a block on the canvas
@@ -985,24 +1000,36 @@ export const BuildReelPlayer: React.FC<BuildReelPlayerProps> = ({
           )}
         </div>
 
-        {/* Right Primary CTA */}
-        <button
-          type="button"
-          onClick={() =>
-            onStartProject({
-              templateName: activeTemplate.name,
-              businessName: displayName,
-              headline: displayHeadline,
-              accentHex: editor.accentHex,
-              surfaceTheme: editor.surfaceTheme,
-              hasBackgroundImage: Boolean(editor.backgroundImageUrl),
-            })
-          }
-          className="px-4 py-2 rounded-full bg-[#D4F631] text-[#0A0A0A] font-extrabold text-xs tracking-wide hover:bg-[#c4e622] transition-colors inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
-        >
-          <span>Build this for my business</span>
-          <ArrowRight size={14} className="stroke-[2.5]" />
-        </button>
+        {/* Right Action Controls: Done Popup Preview + Primary CTA */}
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => setPreviewPopupOpen(true)}
+            className="px-4 py-2 rounded-full bg-[#181818] hover:bg-[#222222] border border-[#D4F631]/60 text-xs font-extrabold text-[#D4F631] transition-colors inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+            title="Finish editing and view your website in a clean popup page"
+          >
+            <Eye size={14} />
+            <span>Done · Preview site</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() =>
+              onStartProject({
+                templateName: activeTemplate.name,
+                businessName: displayName,
+                headline: displayHeadline,
+                accentHex: editor.accentHex,
+                surfaceTheme: editor.surfaceTheme,
+                hasBackgroundImage: Boolean(editor.backgroundImageUrl),
+              })
+            }
+            className="px-4 py-2 rounded-full bg-[#D4F631] text-[#0A0A0A] font-extrabold text-xs tracking-wide hover:bg-[#c4e622] transition-colors inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+          >
+            <span>Build this for my business</span>
+            <ArrowRight size={14} className="stroke-[2.5]" />
+          </button>
+        </div>
       </div>
 
       {/* Main WordPress-Style Workspace: Customizer Sidebar Left + Live Clickable Canvas Right */}
@@ -2577,6 +2604,338 @@ export const BuildReelPlayer: React.FC<BuildReelPlayerProps> = ({
           </div>
         </div>
       </div>
+
+      {/* DONE: Clean Read-Only Finished Website Popup Page */}
+      {previewPopupOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Finished website preview"
+          onClick={() => setPreviewPopupOpen(false)}
+          className="fixed inset-0 z-[70] bg-black/90 backdrop-blur-md p-3 sm:p-6 flex items-center justify-center"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-6xl max-h-[92vh] flex flex-col rounded-2xl border border-white/15 bg-[#121212] shadow-2xl overflow-hidden"
+          >
+            {/* Clean Browser Window Frame Bar */}
+            <div className="px-4 py-3 border-b border-white/10 bg-[#0A0A0A] flex flex-wrap items-center justify-between gap-3 shrink-0">
+              <div className="flex items-center gap-3">
+                <div className="hidden sm:flex items-center gap-1.5" aria-hidden="true">
+                  <span className="w-2.5 h-2.5 rounded-full bg-white/20" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-white/20" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-white/20" />
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setPreviewPopupOpen(false)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-xs font-semibold text-neutral-200 hover:text-white transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <ArrowLeft size={13} />
+                  <span>Keep editing</span>
+                </button>
+              </div>
+
+              {/* Clean Live Domain Address Bar */}
+              <div className="hidden md:flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#141414] border border-white/10 text-xs font-mono text-neutral-300 max-w-sm truncate">
+                <Lock size={11} className="text-[#D4F631] shrink-0" />
+                <span className="truncate">
+                  {`https://${(displayName.toLowerCase().replace(/[^a-z0-9]+/g, '') || 'yourbusiness')}.com`}
+                </span>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPreviewPopupOpen(false);
+                    onStartProject({
+                      templateName: activeTemplate.name,
+                      businessName: displayName,
+                      headline: displayHeadline,
+                      accentHex: editor.accentHex,
+                      surfaceTheme: editor.surfaceTheme,
+                      hasBackgroundImage: Boolean(editor.backgroundImageUrl),
+                    });
+                  }}
+                  className="px-4 py-1.5 rounded-full bg-[#D4F631] text-[#0A0A0A] font-extrabold text-xs tracking-wide hover:bg-[#c4e622] transition-colors inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                >
+                  <span>Build this for my business</span>
+                  <ArrowRight size={13} className="stroke-[2.5]" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPreviewPopupOpen(false)}
+                  aria-label="Close website preview"
+                  className="p-1.5 rounded-lg bg-white/[0.05] hover:bg-white/[0.12] border border-white/10 text-neutral-300 hover:text-white transition-colors cursor-pointer"
+                >
+                  <X size={15} />
+                </button>
+              </div>
+            </div>
+
+            {/* Clean Rendered Finished Website Viewport (Zero Edit Controls) */}
+            <div className="flex-1 overflow-y-auto">
+              <div className={`relative min-h-[540px] ${canvasBgClass}`}>
+                {editor.backgroundImageUrl && (
+                  <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
+                    <img
+                      src={editor.backgroundImageUrl}
+                      alt="Website background"
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-cover scale-105"
+                      style={{
+                        filter:
+                          editor.backgroundBlur > 0 ? `blur(${editor.backgroundBlur}px)` : undefined,
+                      }}
+                    />
+                    <div
+                      className="absolute inset-0"
+                      style={{
+                        backgroundColor: isLightTheme
+                          ? `rgba(248, 248, 246, ${editor.backgroundOverlay})`
+                          : `rgba(10, 10, 10, ${editor.backgroundOverlay})`,
+                      }}
+                    />
+                  </div>
+                )}
+
+                <div className="relative z-10 max-w-5xl mx-auto px-6 sm:px-10 lg:px-12 py-8 sm:py-12 space-y-10">
+                  {/* Live Navigation Bar */}
+                  <nav
+                    aria-label="Preview website navigation"
+                    className={`flex items-center justify-between gap-4 pb-6 border-b ${
+                      useLightTextOnCanvas ? 'border-white/15' : 'border-black/10'
+                    }`}
+                  >
+                    <div
+                      style={getBlockStyle('brand')}
+                      className="flex items-center gap-3 min-w-0"
+                    >
+                      {uploadedLogoUrl ? (
+                        <img
+                          src={uploadedLogoUrl}
+                          alt={`${displayName} logo`}
+                          className="h-9 w-auto max-w-[130px] object-contain rounded"
+                        />
+                      ) : (
+                        <span
+                          className="w-8 h-8 rounded-lg flex items-center justify-center text-sm font-extrabold shrink-0"
+                          style={{ backgroundColor: editor.accentHex, color: contrastTextHex }}
+                        >
+                          {displayName.slice(0, 1).toUpperCase()}
+                        </span>
+                      )}
+                      <span className="text-base sm:text-lg font-extrabold tracking-tight truncate">
+                        {displayName}
+                      </span>
+                    </div>
+
+                    <div
+                      style={getBlockStyle('nav')}
+                      className={`hidden md:flex items-center gap-6 text-xs sm:text-sm font-medium ${
+                        useLightTextOnCanvas ? 'text-neutral-200' : 'text-neutral-700'
+                      }`}
+                    >
+                      {editor.navItems.map((link, idx) => (
+                        <span key={idx} className="whitespace-nowrap">
+                          {link || `Link ${idx + 1}`}
+                        </span>
+                      ))}
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPreviewPopupOpen(false);
+                        onStartProject({
+                          templateName: activeTemplate.name,
+                          businessName: displayName,
+                          headline: displayHeadline,
+                          accentHex: editor.accentHex,
+                          surfaceTheme: editor.surfaceTheme,
+                          hasBackgroundImage: Boolean(editor.backgroundImageUrl),
+                        });
+                      }}
+                      style={{
+                        ...getBlockStyle('navCta'),
+                        backgroundColor: editor.accentHex,
+                        color: contrastTextHex,
+                      }}
+                      className="px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap shrink-0 shadow-sm cursor-pointer"
+                    >
+                      {editor.primaryCta || activeTemplate.defaultCta}
+                    </button>
+                  </nav>
+
+                  {/* Top Feature Cards Strip (when set to Top) */}
+                  {editor.featuresPosition === 'top' && (
+                    <div
+                      className="pb-8 border-b grid grid-cols-1 sm:grid-cols-3 gap-4"
+                      style={{
+                        borderColor: useLightTextOnCanvas
+                          ? 'rgba(255,255,255,0.14)'
+                          : 'rgba(0,0,0,0.1)',
+                      }}
+                    >
+                      {editor.features.map((feat, idx) => (
+                        <div
+                          key={idx}
+                          style={getBlockStyle(`feature-${idx}`)}
+                          className={`p-4 rounded-xl border space-y-1.5 ${
+                            useLightTextOnCanvas
+                              ? 'bg-black/35 border-white/10'
+                              : 'bg-white/75 border-black/10'
+                          }`}
+                        >
+                          <div className="flex items-center gap-2 text-xs sm:text-sm font-bold">
+                            <Check size={14} className="shrink-0" style={{ color: editor.accentHex }} />
+                            <span>{feat.title}</span>
+                          </div>
+                          <p
+                            className={`text-xs leading-relaxed ${
+                              useLightTextOnCanvas ? 'text-neutral-300' : 'text-neutral-600'
+                            }`}
+                          >
+                            {feat.detail}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Hero Content */}
+                  <div
+                    className={`grid grid-cols-1 ${
+                      editor.showSidePhoto ? 'lg:grid-cols-12' : ''
+                    } gap-10 items-center py-2`}
+                  >
+                    <div
+                      className={`${
+                        editor.showSidePhoto
+                          ? `lg:col-span-6 ${editor.heroPhotoSide === 'left' ? 'lg:order-2' : 'lg:order-1'}`
+                          : 'max-w-2xl'
+                      } space-y-5`}
+                    >
+                      <div
+                        style={{ ...getBlockStyle('kicker'), color: editor.accentHex }}
+                        className="text-xs font-mono uppercase tracking-[0.18em]"
+                      >
+                        {editor.kicker || activeTemplate.name}
+                      </div>
+
+                      <h2
+                        style={getBlockStyle('headline')}
+                        className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.08]"
+                      >
+                        {displayHeadline}
+                      </h2>
+
+                      <p
+                        style={getBlockStyle('subcopy')}
+                        className={`text-sm sm:text-base leading-relaxed ${
+                          useLightTextOnCanvas ? 'text-neutral-200' : 'text-neutral-700'
+                        }`}
+                      >
+                        {editor.subcopy || activeTemplate.defaultSubcopy}
+                      </p>
+
+                      <div
+                        style={getBlockStyle('ctas')}
+                        className="flex flex-wrap items-center gap-3 pt-2"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setPreviewPopupOpen(false);
+                            onStartProject({
+                              templateName: activeTemplate.name,
+                              businessName: displayName,
+                              headline: displayHeadline,
+                              accentHex: editor.accentHex,
+                              surfaceTheme: editor.surfaceTheme,
+                              hasBackgroundImage: Boolean(editor.backgroundImageUrl),
+                            });
+                          }}
+                          style={{ backgroundColor: editor.accentHex, color: contrastTextHex }}
+                          className="px-6 py-3 rounded-full font-extrabold text-xs sm:text-sm inline-flex items-center gap-2 shadow-md cursor-pointer"
+                        >
+                          <span>{editor.primaryCta || activeTemplate.defaultCta}</span>
+                          <ArrowRight size={14} className="stroke-[2.5]" />
+                        </button>
+
+                        <span
+                          className={`px-6 py-3 rounded-full text-xs sm:text-sm border ${
+                            useLightTextOnCanvas
+                              ? 'border-white/25 text-neutral-100'
+                              : 'border-black/20 text-neutral-800'
+                          }`}
+                        >
+                          {editor.secondaryCta || activeTemplate.defaultSecondaryCta}
+                        </span>
+                      </div>
+                    </div>
+
+                    {editor.showSidePhoto && (
+                      <div
+                        style={getBlockStyle('heroPhoto')}
+                        className={`lg:col-span-6 ${
+                          editor.heroPhotoSide === 'left' ? 'lg:order-1' : 'lg:order-2'
+                        }`}
+                      >
+                        <div className="aspect-[16/10] rounded-xl overflow-hidden border border-white/15 bg-[#121212] shadow-xl">
+                          <img
+                            src={editor.heroImageUrl}
+                            alt={`${displayName} showcase`}
+                            referrerPolicy="no-referrer"
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Bottom Feature Cards Strip (default Bottom) */}
+                  {editor.featuresPosition === 'bottom' && (
+                    <div
+                      className="pt-8 border-t grid grid-cols-1 sm:grid-cols-3 gap-4"
+                      style={{
+                        borderColor: useLightTextOnCanvas
+                          ? 'rgba(255,255,255,0.14)'
+                          : 'rgba(0,0,0,0.1)',
+                      }}
+                    >
+                      {editor.features.map((feat, idx) => (
+                        <div
+                          key={idx}
+                          style={getBlockStyle(`feature-${idx}`)}
+                          className={`p-4 rounded-xl border space-y-1.5 ${
+                            useLightTextOnCanvas
+                              ? 'bg-black/35 border-white/10'
+                              : 'bg-white/75 border-black/10'
+                          }`}
+                        >
+                          <div className="flex items-center gap-2 text-xs sm:text-sm font-bold">
+                            <Check size={14} className="shrink-0" style={{ color: editor.accentHex }} />
+                            <span>{feat.title}</span>
+                          </div>
+                          <p
+                            className={`text-xs leading-relaxed ${
+                              useLightTextOnCanvas ? 'text-neutral-300' : 'text-neutral-600'
+                            }`}
+                          >
+                            {feat.detail}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

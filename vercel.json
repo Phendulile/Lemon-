@@ -3,9 +3,13 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "functions": {
+    "api/seo-meta.ts": {
+      "maxDuration": 30
+    },
     "api/seo-check.ts": {
+      "memory": 3008,
       "maxDuration": 60,
-      "includeFiles": "node_modules/{@sparticuz/chromium/bin/**,lighthouse/core/**}"
+      "includeFiles": "node_modules/{@sparticuz/chromium/**,lighthouse/core/**}"
     }
   },
   "rewrites": [

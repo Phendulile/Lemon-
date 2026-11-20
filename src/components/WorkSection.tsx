@@ -138,6 +138,8 @@ export const WorkSection: React.FC<WorkSectionProps> = ({ onInquireProject }) =>
                     src={project.image}
                     alt={`${project.client} — ${project.projectName}`}
                     referrerPolicy="no-referrer"
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-end p-5">
