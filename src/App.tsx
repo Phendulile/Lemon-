@@ -34,7 +34,6 @@ export default function App() {
   const [isBuilderOpen, setIsBuilderOpen] = useState<boolean>(
     () => typeof window !== 'undefined' && window.location.hash === '#studio'
   );
-  const [demoLaunchTrigger, setDemoLaunchTrigger] = useState<number>(0);
 
   // High-performance scroll spy: highlights the active nav item in #D4F631
   useEffect(() => {
@@ -110,11 +109,6 @@ export default function App() {
     }
   };
 
-  const handleLaunchInteractiveStudio = () => {
-    setIsBuilderOpen(true);
-    setDemoLaunchTrigger((prev) => prev + 1);
-  };
-
   const handleStartFromDraft = (draft: CustomSiteDraft) => {
     setSelectedContactService('Website Development & Management');
     setPrefilledCompany(draft.businessName);
@@ -167,19 +161,16 @@ export default function App() {
       />
 
       <main className="flex-1 flex flex-col">
-        {/* 01 Hero with Real-Face Creative Studio Video & Popup Arrows */}
+        {/* 01 Hero */}
         <Hero
           onCtaClick={scrollToContact}
           onWorkClick={scrollToWork}
-          onCreateWebsiteClick={handleLaunchInteractiveStudio}
         />
 
-        {/* From Blank to Built — Dedicated full-page interactive website creator */}
+        {/* From Blank to Built — Full-page interactive website studio when accessed via #studio */}
         {isBuilderOpen && (
           <Suspense fallback={null}>
             <BlankToBuiltSection
-              launchTrigger={demoLaunchTrigger}
-              initialStep="playground"
               onStartProject={handleStartFromDraft}
               onClose={handleCloseInteractiveStudio}
             />
