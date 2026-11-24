@@ -8,7 +8,7 @@
     },
     "api/seo-check.ts": {
       "maxDuration": 60,
-      "includeFiles": "node_modules/{@sparticuz/chromium/**,lighthouse/core/**}"
+      "includeFiles": "node_modules/{@sparticuz/chromium/**,lighthouse/**,axe-core/**,js-library-detector/**,lighthouse-logger/**,lighthouse-stack-packs/**,third-party-web/**}"
     }
   },
   "rewrites": [
