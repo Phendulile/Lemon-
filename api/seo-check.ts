@@ -5,6 +5,8 @@
 
 import type { IncomingMessage, ServerResponse } from 'http';
 import { createRequire } from 'module';
+import path from 'path';
+import { pathToFileURL } from 'url';
 import dnsSync from 'dns';
 import dns from 'dns/promises';
 import net from 'net';
@@ -770,8 +772,10 @@ let warmLighthouseDepsPromise: Promise<void> | null = null;
 function preloadLighthouseRuntime(): Promise<void> {
   if (!warmLighthouseDepsPromise) {
     warmLighthouseDepsPromise = (async () => {
-      const req = createRequire(import.meta.url);
+      const req = createRequire(pathToFileURL(path.join(process.cwd(), 'package.json')).href);
       try {
+        req('http-link-header');
+        req('js-library-detector');
         req.resolve('axe-core/axe.min.js');
         req.resolve('devtools-protocol/package.json');
         req.resolve('http-link-header/package.json');
@@ -796,9 +800,7 @@ function preloadLighthouseRuntime(): Promise<void> {
         import('csp_evaluator/dist/finding.js'),
         import('csp_evaluator/dist/lighthouse/lighthouse_checks.js'),
         import('csp_evaluator/dist/parser.js'),
-        import('http-link-header'),
         import('intl-messageformat'),
-        import('js-library-detector'),
         import('lighthouse-logger'),
         import('lighthouse-stack-packs'),
         import('robots-parser'),
