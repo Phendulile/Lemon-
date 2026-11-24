@@ -90,8 +90,8 @@ export const PhilosophySection: React.FC<PhilosophySectionProps> = ({ onContactC
                 className="text-4xl sm:text-6xl font-extrabold tracking-tight text-white leading-[1.05]"
                 style={{ textWrap: 'balance' }}
               >
-                Small by design. <br />
-                <span className="text-[#D4F631]">Big on impact.</span>
+                Built for growth. <br />
+                <span className="text-[#D4F631]">Designed for impact.</span>
               </h2>
             </div>
 
@@ -107,7 +107,7 @@ export const PhilosophySection: React.FC<PhilosophySectionProps> = ({ onContactC
         <div className="pt-16 border-t border-white/5">
           <div className="mb-12">
             <div className="text-xs font-semibold uppercase tracking-[0.22em] text-[#D4F631] mb-3">
-              Why Lemon
+              Why Lemon Marketing
             </div>
             <h3
               className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight"
