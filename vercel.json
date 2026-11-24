@@ -8,7 +8,7 @@
     },
     "api/seo-check.ts": {
       "maxDuration": 60,
-      "includeFiles": "node_modules/{@sparticuz/chromium/**,lighthouse/**,axe-core/**,js-library-detector/**,lighthouse-logger/**,lighthouse-stack-packs/**,third-party-web/**}"
+      "includeFiles": "node_modules/{@formatjs/ecma402-abstract,@formatjs/fast-memoize,@formatjs/icu-messageformat-parser,@formatjs/icu-skeleton-parser,@formatjs/intl-localematcher,@paulirish/trace_engine,@puppeteer/browsers,@sparticuz/chromium,ajv,ajv-formats,axe-core,b4a,bare-buffer,bare-events,bare-fs,bare-path,bare-stream,bare-url,chrome-launcher,chromium-bidi,csp_evaluator,debug,decimal.js,devtools-protocol,end-of-stream,escape-string-regexp,fast-deep-equal,fast-uri,http-link-header,image-ssim,intl-messageformat,is-docker,is-wsl,jpeg-js,js-library-detector,json-schema-traverse,lighthouse,lighthouse-logger,lighthouse-stack-packs,marky,mitt,modern-tar,ms,once,pako,pump,puppeteer-core,require-from-string,robots-parser,speedline-core,streamx,tar-fs,tar-stream,teex,text-decoder,third-party-web,tldts-core,tldts-icann,tslib,typed-query-selector,webdriver-bidi-protocol,wrappy,ws,zod}/**"
     }
   },
   "rewrites": [
