@@ -103,12 +103,6 @@ export const LemonLogo: React.FC<LemonLogoProps> = ({
         <span style={{ color: textColor }} className="font-extrabold">
           n
         </span>
-        <span
-          className="text-[8px] md:text-[9px] font-bold self-start ml-0.5 tracking-normal opacity-50"
-          style={{ color: textColor }}
-        >
-          TM
-        </span>
       </div>
 
       {/* Subtitle: MARKETING with generous letter-spacing */}

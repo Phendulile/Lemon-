@@ -172,7 +172,7 @@ export const BusinessCard: React.FC<BusinessCardProps> = ({ onOpenContact }) => 
 
             {/* Bottom Bar: Lemon logo */}
             <div className="z-10 flex items-end justify-between pt-1">
-              <span className="text-[10px] text-neutral-400 font-mono">Lemon™ Marketing</span>
+              <span className="text-[10px] text-neutral-400 font-mono">Lemon Marketing</span>
               <span className="text-[10px] text-neutral-400">Germany · Remote</span>
             </div>
           </div>
