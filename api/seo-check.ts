@@ -4,6 +4,7 @@
  */
 
 import type { IncomingMessage, ServerResponse } from 'http';
+import { createRequire } from 'module';
 import dnsSync from 'dns';
 import dns from 'dns/promises';
 import net from 'net';
@@ -758,6 +759,59 @@ async function getServerlessBrowser() {
   return warmServerlessBrowserPromise;
 }
 
+let warmLighthouseDepsPromise: Promise<void> | null = null;
+
+/**
+ * Lighthouse dynamically imports gatherers, audits, and helper packages via
+ * computed paths in config-helpers.js, which @vercel/nft cannot statically walk.
+ * Resolving/importing those runtime packages here ensures Vercel bundles them
+ * and all of their transitive dependencies into /var/task/node_modules/.
+ */
+function preloadLighthouseRuntime(): Promise<void> {
+  if (!warmLighthouseDepsPromise) {
+    warmLighthouseDepsPromise = (async () => {
+      const req = createRequire(import.meta.url);
+      try {
+        req.resolve('axe-core/axe.min.js');
+        req.resolve('devtools-protocol/package.json');
+        req.resolve('http-link-header/package.json');
+        req.resolve('js-library-detector/library/libraries.js');
+        req.resolve('third-party-web/dist/entities.json');
+        req.resolve('third-party-web/dist/entities-nostats.json');
+      } catch {
+        // Ignore optional resolution failures
+      }
+
+      await Promise.allSettled([
+        import('@formatjs/icu-messageformat-parser'),
+        import('@paulirish/trace_engine'),
+        import('@paulirish/trace_engine/models/trace/extras/ThirdParties.js'),
+        import('ajv'),
+        import('ajv-formats'),
+        import('ajv-formats/dist/formats.js'),
+        import('axe-core'),
+        import('chrome-launcher'),
+        import('csp_evaluator'),
+        import('csp_evaluator/dist/csp.js'),
+        import('csp_evaluator/dist/finding.js'),
+        import('csp_evaluator/dist/lighthouse/lighthouse_checks.js'),
+        import('csp_evaluator/dist/parser.js'),
+        import('http-link-header'),
+        import('intl-messageformat'),
+        import('js-library-detector'),
+        import('lighthouse-logger'),
+        import('lighthouse-stack-packs'),
+        import('robots-parser'),
+        import('speedline-core'),
+        import('third-party-web'),
+        import('third-party-web/nostats-subset.js'),
+        import('tldts-icann'),
+      ]);
+    })();
+  }
+  return warmLighthouseDepsPromise;
+}
+
 async function runSparticuzLighthouse(
   targetUrl: string,
   strategies: Array<'mobile' | 'desktop'>
@@ -788,6 +842,7 @@ async function runSparticuzLighthouse(
 
   if (remaining.length === 0) return results;
 
+  await preloadLighthouseRuntime();
   const { default: lighthouse, desktopConfig } = await import('lighthouse');
 
   for (const strategy of remaining) {
