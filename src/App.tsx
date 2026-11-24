@@ -193,7 +193,7 @@ export default function App() {
         {/* 06 About & Why Lemon + 07 Final Contact Prompt */}
         <PhilosophySection onContactClick={scrollToContact} />
 
-        {/* Contact Section & Online Business Card */}
+        {/* Contact Section */}
         <ContactSection
           initialService={selectedContactService}
           initialWebsite={prefilledWebsite}

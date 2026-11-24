@@ -1,5 +1,6 @@
 {
   "framework": "vite",
+  "installCommand": "npm install --legacy-peer-deps",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "functions": {
@@ -8,7 +9,8 @@
     },
     "api/seo-check.ts": {
       "maxDuration": 60,
-      "includeFiles": "node_modules/{@sparticuz/chromium/**,lighthouse/**,http-link-header/**,@paulirish/**,@formatjs/**,ajv/**,ajv-formats/**,axe-core/**,chrome-launcher/**,chromium-bidi/**,csp_evaluator/**,devtools-protocol/**,fast-deep-equal/**,fast-uri/**,image-ssim/**,intl-messageformat/**,jpeg-js/**,js-library-detector/**,json-schema-traverse/**,lighthouse-logger/**,lighthouse-stack-packs/**,marky/**,puppeteer-core/**,require-from-string/**,robots-parser/**,speedline-core/**,third-party-web/**,tldts-core/**,tldts-icann/**}"
+      "includeFiles": "node_modules/{@sparticuz/chromium/**,lighthouse/core/**,lighthouse/flow-report/**,lighthouse/report/**,lighthouse/shared/**,lighthouse/third-party/**,lighthouse/types/**,lighthouse/dist/**,lighthouse/package.json,http-link-header/**,axe-core/**,js-library-detector/**,lighthouse-logger/**,lighthouse-stack-packs/**,third-party-web/**,@paulirish/**,csp_evaluator/**}",
+      "excludeFiles": "node_modules/{@sentry/**,sentry/**,oxc-parser/**,@oxc-parser/**,lighthouse/cli/**,puppeteer/**}"
     }
   },
   "rewrites": [

@@ -517,7 +517,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
                           <span>AI Search Summary (ChatGPT · Gemini · Google AI)</span>
                         </div>
                         <p className="text-xs text-neutral-300 leading-relaxed">
-                          &ldquo;Custom timber interiors and commercial installations across Northern Germany, backed by verified service pages.&rdquo;
+                          &ldquo;Custom timber interiors and commercial installations, backed by verified service pages.&rdquo;
                         </p>
                         <div className="p-3 rounded-lg bg-[#0A0A0A] border border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px]">
                           <span className="text-neutral-300 font-medium">

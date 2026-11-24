@@ -4,18 +4,17 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import { BusinessCard } from './BusinessCard.tsx';
 import {
   Mail,
   Phone,
   MapPin,
+  Clock,
   ArrowRight,
   CheckCircle2,
-  Linkedin,
   Copy,
   Check,
 } from 'lucide-react';
-import { MARCEL_PROFILE } from '../utils/vcard.ts';
+import { AGENCY_CONTACT } from '../config/contact.ts';
 
 interface ContactSectionProps {
   initialService?: string;
@@ -70,7 +69,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
 
   const buildSummaryText = () => {
     return [
-      `Hi Marcel,`,
+      `Hi Lemon Marketing team,`,
       ``,
       `I'd like to discuss: ${formData.service}`,
       `Name: ${formData.name}`,
@@ -107,7 +106,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
     window.setTimeout(() => setCopiedSummary(false), 2500);
   };
 
-  const mailtoHref = `mailto:${MARCEL_PROFILE.email}?subject=${encodeURIComponent(
+  const mailtoHref = `mailto:${AGENCY_CONTACT.email}?subject=${encodeURIComponent(
     `Project Enquiry (${formData.service}) — ${formData.name}`
   )}&body=${encodeURIComponent(buildSummaryText())}`;
 
@@ -134,92 +133,90 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
           </p>
         </div>
 
-        {/* Dual Grid: Interactive Business Card + Contact Details on Left, Enquiry Form on Right */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-          {/* Left Column: Online Business Card + Additional Contact Information */}
-          <div id="card" className="lg:col-span-6 flex flex-col items-center">
-            <div className="w-full max-w-xl mb-4 flex items-center justify-between text-xs text-neutral-400 px-1">
-              <span className="font-medium uppercase tracking-wider text-neutral-500">
-                Online Business Card
-              </span>
-              <span className="text-[#D4F631] font-mono text-[11px]">Click card to flip</span>
-            </div>
-
-            <BusinessCard />
-
-            {/* Direct Contact Methods */}
-            <div className="w-full max-w-xl mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <a
-                href={`mailto:${MARCEL_PROFILE.email}`}
-                className="p-4 rounded-xl border border-white/5 bg-[#0F0F0F] hover:border-[#D4F631]/40 transition-colors flex items-center gap-3.5"
-              >
-                <div className="w-9 h-9 rounded-lg bg-neutral-900 flex items-center justify-center text-[#D4F631] shrink-0">
-                  <Mail size={16} />
+        {/* Dual Grid: Contact Details & Office Hours on Left, Enquiry Form on Right */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+          {/* Left Column: Email, Phone, Location, Office Hours */}
+          <div className="lg:col-span-5 bg-[#0E0E0E] border border-white/10 rounded-2xl p-7 sm:p-9 divide-y divide-white/10">
+            <a
+              href={`mailto:${AGENCY_CONTACT.email}`}
+              className="pb-6 flex items-center gap-4 group"
+            >
+              <div className="w-10 h-10 rounded-xl bg-neutral-900 border border-white/10 flex items-center justify-center text-[#D4F631] shrink-0">
+                <Mail size={17} />
+              </div>
+              <div className="min-w-0">
+                <div className="text-[11px] uppercase tracking-wider text-neutral-500 font-semibold">
+                  Email
                 </div>
-                <div className="min-w-0">
-                  <div className="text-[11px] uppercase tracking-wider text-neutral-500 font-semibold">
-                    Email Directly
-                  </div>
-                  <div className="text-xs font-medium text-white truncate mt-0.5">
-                    {MARCEL_PROFILE.email}
-                  </div>
-                </div>
-              </a>
-
-              <a
-                href={`tel:${MARCEL_PROFILE.phone.replace(/\s+/g, '')}`}
-                className="p-4 rounded-xl border border-white/5 bg-[#0F0F0F] hover:border-[#D4F631]/40 transition-colors flex items-center gap-3.5"
-              >
-                <div className="w-9 h-9 rounded-lg bg-neutral-900 flex items-center justify-center text-[#D4F631] shrink-0">
-                  <Phone size={16} />
-                </div>
-                <div className="min-w-0">
-                  <div className="text-[11px] uppercase tracking-wider text-neutral-500 font-semibold">
-                    Call Directly
-                  </div>
-                  <div className="text-xs font-medium text-white font-mono mt-0.5">
-                    {MARCEL_PROFILE.phone}
-                  </div>
-                </div>
-              </a>
-
-              <a
-                href={MARCEL_PROFILE.linkedin}
-                target="_blank"
-                rel="noreferrer"
-                className="p-4 rounded-xl border border-white/5 bg-[#0F0F0F] hover:border-[#D4F631]/40 transition-colors flex items-center gap-3.5"
-              >
-                <div className="w-9 h-9 rounded-lg bg-neutral-900 flex items-center justify-center text-[#D4F631] shrink-0">
-                  <Linkedin size={16} />
-                </div>
-                <div className="min-w-0">
-                  <div className="text-[11px] uppercase tracking-wider text-neutral-500 font-semibold">
-                    LinkedIn
-                  </div>
-                  <div className="text-xs font-medium text-white truncate mt-0.5">
-                    Lemon Marketing
-                  </div>
-                </div>
-              </a>
-
-              <div className="p-4 rounded-xl border border-white/5 bg-[#0F0F0F] flex items-center gap-3.5">
-                <div className="w-9 h-9 rounded-lg bg-neutral-900 flex items-center justify-center text-[#D4F631] shrink-0">
-                  <MapPin size={16} />
-                </div>
-                <div className="min-w-0">
-                  <div className="text-[11px] uppercase tracking-wider text-neutral-500 font-semibold">
-                    Location
-                  </div>
-                  <div className="text-xs font-medium text-white mt-0.5">
-                    {MARCEL_PROFILE.location}
-                  </div>
+                <div className="text-sm sm:text-base font-semibold text-white group-hover:text-[#D4F631] transition-colors truncate mt-0.5">
+                  {AGENCY_CONTACT.email}
                 </div>
               </div>
+            </a>
+
+            <a
+              href={`tel:${AGENCY_CONTACT.phone.replace(/\s+/g, '')}`}
+              className="py-6 flex items-center gap-4 group"
+            >
+              <div className="w-10 h-10 rounded-xl bg-neutral-900 border border-white/10 flex items-center justify-center text-[#D4F631] shrink-0">
+                <Phone size={17} />
+              </div>
+              <div className="min-w-0">
+                <div className="text-[11px] uppercase tracking-wider text-neutral-500 font-semibold">
+                  Phone
+                </div>
+                <div className="text-sm sm:text-base font-semibold text-white group-hover:text-[#D4F631] transition-colors font-mono tabular-nums mt-0.5">
+                  {AGENCY_CONTACT.phone}
+                </div>
+              </div>
+            </a>
+
+            <div className="py-6 flex items-center gap-4">
+              <div className="w-10 h-10 rounded-xl bg-neutral-900 border border-white/10 flex items-center justify-center text-[#D4F631] shrink-0">
+                <MapPin size={17} />
+              </div>
+              <div className="min-w-0">
+                <div className="text-[11px] uppercase tracking-wider text-neutral-500 font-semibold">
+                  Location
+                </div>
+                <div className="text-sm sm:text-base font-semibold text-white mt-0.5">
+                  {AGENCY_CONTACT.location}
+                </div>
+              </div>
+            </div>
+
+            <div className="pt-6 space-y-4">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-neutral-900 border border-white/10 flex items-center justify-center text-[#D4F631] shrink-0">
+                  <Clock size={17} />
+                </div>
+                <div className="text-[11px] uppercase tracking-wider text-neutral-500 font-semibold">
+                  Office Hours
+                </div>
+              </div>
+
+              <dl className="space-y-3 pl-14">
+                {AGENCY_CONTACT.officeHours.map((row) => (
+                  <div
+                    key={row.days}
+                    className="flex items-center justify-between gap-4 text-sm"
+                  >
+                    <dt className="text-neutral-400">{row.days}</dt>
+                    <dd
+                      className={`font-semibold tabular-nums ${
+                        row.hours === 'Closed' ? 'text-neutral-500' : 'text-white'
+                      }`}
+                    >
+                      {row.hours}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
             </div>
           </div>
 
           {/* Right Column: Ready-to-Use Project Brief Form */}
-          <div className="lg:col-span-6 bg-[#0E0E0E] border border-white/10 rounded-2xl p-8 sm:p-10 shadow-xl">
+          <div className="lg:col-span-7 bg-[#0E0E0E] border border-white/10 rounded-2xl p-8 sm:p-10 shadow-xl">
             {submitted ? (
               <div className="py-6 flex flex-col items-start text-left space-y-5">
                 <div className="flex items-center gap-3">
@@ -369,7 +366,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
                     <input
                       id="contact-phone"
                       type="tel"
-                      placeholder="+49 ..."
+                      placeholder="Optional phone number"
                       value={formData.phone}
                       onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                       className="w-full px-4 py-3 rounded-xl bg-neutral-900 border border-neutral-800 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-[#D4F631] transition-colors"

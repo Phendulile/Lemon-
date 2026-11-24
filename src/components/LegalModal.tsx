@@ -5,7 +5,7 @@
 
 import React, { useEffect } from 'react';
 import { X, Shield } from 'lucide-react';
-import { MARCEL_PROFILE } from '../utils/vcard.ts';
+import { IMPRINT_LEGAL } from '../config/contact.ts';
 
 interface LegalModalProps {
   type: 'impressum' | 'privacy' | null;
@@ -58,22 +58,23 @@ export const LegalModal: React.FC<LegalModalProps> = ({ type, onClose }) => {
             </h3>
 
             <div className="space-y-1 text-neutral-300">
-              <p className="font-semibold text-white">Lemon Marketing</p>
-              <p>Represented by: {MARCEL_PROFILE.name}</p>
-              <p>Role: {MARCEL_PROFILE.role}</p>
-              <p>{MARCEL_PROFILE.location}</p>
+              <p className="font-semibold text-white">{IMPRINT_LEGAL.company}</p>
+              <p>Represented by: {IMPRINT_LEGAL.representative}</p>
+              <p>{IMPRINT_LEGAL.location}</p>
             </div>
 
             <div className="space-y-1 pt-2 border-t border-white/10">
               <h4 className="font-semibold text-white">Direct Contact</h4>
-              <p>Phone: {MARCEL_PROFILE.phone}</p>
-              <p>Email: {MARCEL_PROFILE.email}</p>
-              <p>Website: {MARCEL_PROFILE.website}</p>
+              <p>Phone: {IMPRINT_LEGAL.phone}</p>
+              <p>Email: {IMPRINT_LEGAL.email}</p>
+              <p>Website: {IMPRINT_LEGAL.website}</p>
             </div>
 
             <div className="space-y-2 pt-2 border-t border-white/10 text-xs text-neutral-400">
               <h4 className="font-semibold text-white">Editorial Responsibility (§ 55 Abs. 2 RStV)</h4>
-              <p>{MARCEL_PROFILE.name}, Lemon Marketing</p>
+              <p>
+                {IMPRINT_LEGAL.representative}, {IMPRINT_LEGAL.company}
+              </p>
             </div>
           </div>
         ) : (

@@ -5,9 +5,9 @@
 
 import React from 'react';
 import { LemonLogo } from './LemonLogo.tsx';
-import { MARCEL_PROFILE } from '../utils/vcard.ts';
+import { AGENCY_CONTACT } from '../config/contact.ts';
 import type { ServiceId } from './ServicesSection.tsx';
-import { Linkedin, Mail, Phone, MapPin } from 'lucide-react';
+import { Mail, Phone, MapPin } from 'lucide-react';
 
 interface FooterProps {
   onOpenLegal: (type: 'impressum' | 'privacy') => void;
@@ -40,17 +40,6 @@ export const Footer: React.FC<FooterProps> = ({
             <p className="text-xs sm:text-sm text-neutral-400 max-w-xs leading-relaxed">
               Websites &amp; search visibility. Digital growth made simple.
             </p>
-            <div className="pt-2">
-              <a
-                href={MARCEL_PROFILE.linkedin}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-2 text-xs font-medium text-neutral-300 hover:text-[#D4F631] transition-colors"
-              >
-                <Linkedin size={14} className="text-[#D4F631]" />
-                <span>Connect on LinkedIn</span>
-              </a>
-            </div>
           </div>
 
           {/* Main Navigation Links */}
@@ -130,30 +119,30 @@ export const Footer: React.FC<FooterProps> = ({
           {/* Contact Information */}
           <div className="lg:col-span-3 space-y-4">
             <h4 className="text-xs font-bold uppercase tracking-wider text-white">
-              Contact Information
+              Contact
             </h4>
             <ul className="space-y-3 text-xs text-neutral-400">
               <li>
                 <a
-                  href={`mailto:${MARCEL_PROFILE.email}`}
+                  href={`mailto:${AGENCY_CONTACT.email}`}
                   className="inline-flex items-center gap-2 hover:text-white transition-colors"
                 >
                   <Mail size={13} className="text-[#D4F631] shrink-0" />
-                  <span>{MARCEL_PROFILE.email}</span>
+                  <span>{AGENCY_CONTACT.email}</span>
                 </a>
               </li>
               <li>
                 <a
-                  href={`tel:${MARCEL_PROFILE.phone.replace(/\s+/g, '')}`}
-                  className="inline-flex items-center gap-2 hover:text-white transition-colors font-mono"
+                  href={`tel:${AGENCY_CONTACT.phone.replace(/\s+/g, '')}`}
+                  className="inline-flex items-center gap-2 hover:text-white transition-colors font-mono tabular-nums"
                 >
                   <Phone size={13} className="text-[#D4F631] shrink-0" />
-                  <span>{MARCEL_PROFILE.phone}</span>
+                  <span>{AGENCY_CONTACT.phone}</span>
                 </a>
               </li>
               <li className="inline-flex items-center gap-2 text-neutral-400">
                 <MapPin size={13} className="text-[#D4F631] shrink-0" />
-                <span>{MARCEL_PROFILE.location}</span>
+                <span>{AGENCY_CONTACT.location}</span>
               </li>
             </ul>
           </div>
@@ -162,7 +151,7 @@ export const Footer: React.FC<FooterProps> = ({
         {/* Bottom Legal & Copyright Bar */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-neutral-500">
           <div>
-            © {new Date().getFullYear()} Lemon Marketing · Managing Director: {MARCEL_PROFILE.name} · All rights reserved.
+            © {new Date().getFullYear()} {AGENCY_CONTACT.company} · All rights reserved.
           </div>
 
           <div className="flex items-center gap-5">
