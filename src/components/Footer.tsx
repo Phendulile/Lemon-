@@ -140,8 +140,8 @@ export const Footer: React.FC<FooterProps> = ({
                   <span>{AGENCY_CONTACT.phone}</span>
                 </a>
               </li>
-              <li className="inline-flex items-center gap-2 text-neutral-400">
-                <MapPin size={13} className="text-[#D4F631] shrink-0" />
+              <li className="flex items-start gap-2 text-neutral-400">
+                <MapPin size={13} className="text-[#D4F631] shrink-0 mt-0.5" />
                 <span>{AGENCY_CONTACT.location}</span>
               </li>
             </ul>

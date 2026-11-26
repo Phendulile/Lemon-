@@ -9,7 +9,7 @@
     },
     "api/seo-check.ts": {
       "maxDuration": 60,
-      "includeFiles": "node_modules/{@sparticuz/chromium/**,lighthouse/core/**,lighthouse/flow-report/**,lighthouse/report/**,lighthouse/shared/**,lighthouse/third-party/**,lighthouse/types/**,lighthouse/dist/**,lighthouse/package.json,http-link-header/**,axe-core/**,js-library-detector/**,lighthouse-logger/**,lighthouse-stack-packs/**,third-party-web/**,@paulirish/**,csp_evaluator/**}",
+      "includeFiles": "node_modules/{@sparticuz/chromium/**,lighthouse/**,http-link-header/**,js-library-detector/**,axe-core/**,third-party-web/**}",
       "excludeFiles": "node_modules/{@sentry/**,sentry/**,oxc-parser/**,@oxc-parser/**,lighthouse/cli/**,puppeteer/**}"
     }
   },

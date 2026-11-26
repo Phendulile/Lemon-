@@ -50,31 +50,47 @@ export const LegalModal: React.FC<LegalModalProps> = ({ type, onClose }) => {
           <div className="space-y-6 text-sm leading-relaxed">
             <div className="flex items-center gap-2 text-[#D4F631] text-xs font-mono uppercase tracking-wider">
               <Shield size={14} />
-              <span>Legal Notice · Impressum</span>
+              <span>Impressum</span>
             </div>
 
             <h3 className="text-2xl font-bold text-white tracking-tight">
-              Legal Information (according to § 5 TMG)
+              Angaben gemäß § 5 DDG
             </h3>
 
             <div className="space-y-1 text-neutral-300">
               <p className="font-semibold text-white">{IMPRINT_LEGAL.company}</p>
-              <p>Represented by: {IMPRINT_LEGAL.representative}</p>
-              <p>{IMPRINT_LEGAL.location}</p>
+              <p>{IMPRINT_LEGAL.street}</p>
+              <p>{IMPRINT_LEGAL.postalCity}</p>
+              <p>{IMPRINT_LEGAL.country}</p>
             </div>
 
             <div className="space-y-1 pt-2 border-t border-white/10">
-              <h4 className="font-semibold text-white">Direct Contact</h4>
-              <p>Phone: {IMPRINT_LEGAL.phone}</p>
-              <p>Email: {IMPRINT_LEGAL.email}</p>
-              <p>Website: {IMPRINT_LEGAL.website}</p>
+              <h4 className="font-semibold text-white">Geschäftsführer:</h4>
+              <p>{IMPRINT_LEGAL.representative}</p>
             </div>
 
-            <div className="space-y-2 pt-2 border-t border-white/10 text-xs text-neutral-400">
-              <h4 className="font-semibold text-white">Editorial Responsibility (§ 55 Abs. 2 RStV)</h4>
-              <p>
-                {IMPRINT_LEGAL.representative}, {IMPRINT_LEGAL.company}
-              </p>
+            <div className="space-y-1 pt-2 border-t border-white/10">
+              <h4 className="font-semibold text-white">Kontakt:</h4>
+              <p>E-Mail: {IMPRINT_LEGAL.email}</p>
+              <p>Telefon: {IMPRINT_LEGAL.phone}</p>
+            </div>
+
+            <div className="space-y-1 pt-2 border-t border-white/10">
+              <h4 className="font-semibold text-white">Handelsregister:</h4>
+              <p>{IMPRINT_LEGAL.registerCourt}</p>
+              <p>{IMPRINT_LEGAL.registerNumber}</p>
+            </div>
+
+            <div className="space-y-1 pt-2 border-t border-white/10">
+              <h4 className="font-semibold text-white">
+                Umsatzsteuer-Identifikationsnummer gemäß § 27a UStG:
+              </h4>
+              <p className="font-mono tabular-nums">{IMPRINT_LEGAL.vatId}</p>
+            </div>
+
+            <div className="space-y-1 pt-2 border-t border-white/10">
+              <h4 className="font-semibold text-white">Gerichtsstand:</h4>
+              <p>{IMPRINT_LEGAL.jurisdiction}</p>
             </div>
           </div>
         ) : (
