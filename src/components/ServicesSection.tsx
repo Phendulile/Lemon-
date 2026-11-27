@@ -4,9 +4,11 @@
  */
 
 import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import {
   ArrowRight,
   Check,
+  ChevronDown,
   Search,
   MapPin,
   Sparkles,
@@ -19,8 +21,8 @@ import studioPreviewImg from '../assets/images/coastal_timber_studio_17949899770
 export type ServiceId = 'build' | 'grow';
 
 interface ServicesSectionProps {
-  activeServiceId: ServiceId;
-  onChangeActiveService: (id: ServiceId) => void;
+  activeServiceId: ServiceId | null;
+  onChangeActiveService: (id: ServiceId | null) => void;
   onSelectService: (contactServiceOption: string) => void;
 }
 
@@ -133,14 +135,15 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
 
         {/* Interactive 2-Pillar Switcher Bar */}
         <div
-          className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8"
+          className="grid grid-cols-1 sm:grid-cols-2 gap-4"
           role="tablist"
           aria-label="Core service pillars"
         >
           <button
             role="tab"
             aria-selected={activeServiceId === 'build'}
-            onClick={() => onChangeActiveService('build')}
+            aria-expanded={activeServiceId === 'build'}
+            onClick={() => onChangeActiveService(activeServiceId === 'build' ? null : 'build')}
             className={`p-6 rounded-xl border text-left transition-all duration-200 cursor-pointer flex flex-col justify-between ${
               activeServiceId === 'build'
                 ? 'bg-[#D4F631] border-[#D4F631] text-[#0A0A0A] shadow-lg shadow-[#D4F631]/10'
@@ -156,11 +159,17 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
                 01 / BUILD
               </span>
               <span
-                className={`text-xs font-bold ${
+                className={`text-xs font-bold inline-flex items-center gap-1.5 ${
                   activeServiceId === 'build' ? 'text-[#0A0A0A]' : 'text-[#D4F631]'
                 }`}
               >
-                Websites
+                <span>Websites</span>
+                <ChevronDown
+                  size={15}
+                  className={`transition-transform duration-200 ${
+                    activeServiceId === 'build' ? 'rotate-180' : ''
+                  }`}
+                />
               </span>
             </div>
             <div className="text-base sm:text-lg font-extrabold leading-snug">
@@ -171,7 +180,8 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
           <button
             role="tab"
             aria-selected={activeServiceId === 'grow'}
-            onClick={() => onChangeActiveService('grow')}
+            aria-expanded={activeServiceId === 'grow'}
+            onClick={() => onChangeActiveService(activeServiceId === 'grow' ? null : 'grow')}
             className={`p-6 rounded-xl border text-left transition-all duration-200 cursor-pointer flex flex-col justify-between ${
               activeServiceId === 'grow'
                 ? 'bg-[#D4F631] border-[#D4F631] text-[#0A0A0A] shadow-lg shadow-[#D4F631]/10'
@@ -187,11 +197,17 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
                 02 / GROW
               </span>
               <span
-                className={`text-xs font-bold ${
+                className={`text-xs font-bold inline-flex items-center gap-1.5 ${
                   activeServiceId === 'grow' ? 'text-[#0A0A0A]' : 'text-[#D4F631]'
                 }`}
               >
-                Search Visibility
+                <span>Search Visibility</span>
+                <ChevronDown
+                  size={15}
+                  className={`transition-transform duration-200 ${
+                    activeServiceId === 'grow' ? 'rotate-180' : ''
+                  }`}
+                />
               </span>
             </div>
             <div className="text-base sm:text-lg font-extrabold leading-snug">
@@ -200,8 +216,17 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
           </button>
         </div>
 
+        <AnimatePresence mode="wait" initial={false}>
         {/* SERVICE 01: BUILD */}
         {activeServiceId === 'build' && (
+          <motion.div
+            key="service-panel-build"
+            initial={{ opacity: 0, height: 0, marginTop: 0 }}
+            animate={{ opacity: 1, height: 'auto', marginTop: 32 }}
+            exit={{ opacity: 0, height: 0, marginTop: 0 }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            className="overflow-hidden"
+          >
           <div
             role="tabpanel"
             className="rounded-2xl border border-white/10 bg-[#0F0F0F] p-7 sm:p-11 lg:p-12 space-y-12"
@@ -341,10 +366,19 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
               </div>
             </div>
           </div>
+          </motion.div>
         )}
 
         {/* SERVICE 02: GROW */}
         {activeServiceId === 'grow' && (
+          <motion.div
+            key="service-panel-grow"
+            initial={{ opacity: 0, height: 0, marginTop: 0 }}
+            animate={{ opacity: 1, height: 'auto', marginTop: 32 }}
+            exit={{ opacity: 0, height: 0, marginTop: 0 }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            className="overflow-hidden"
+          >
           <div
             role="tabpanel"
             className="rounded-2xl border border-white/10 bg-[#0F0F0F] p-7 sm:p-11 lg:p-12 space-y-12"
@@ -554,7 +588,9 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
               ))}
             </div>
           </div>
+          </motion.div>
         )}
+        </AnimatePresence>
       </div>
     </section>
   );

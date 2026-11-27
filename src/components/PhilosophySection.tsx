@@ -55,7 +55,7 @@ export const PhilosophySection: React.FC<PhilosophySectionProps> = ({ onContactC
     {
       number: '04',
       title: 'Human',
-      description: 'Direct access to the builders.',
+      description: 'Real conversations with the people building your site.',
     },
     {
       number: '05',
@@ -81,7 +81,7 @@ export const PhilosophySection: React.FC<PhilosophySectionProps> = ({ onContactC
       <div className="max-w-7xl mx-auto w-full space-y-24">
         {/* Part A: About Us & Our Focused Approach */}
         <div>
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start pb-14 border-b border-white/5">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center pb-14 border-b border-white/5">
             <div className="lg:col-span-6">
               <div className="text-xs font-semibold uppercase tracking-[0.22em] text-[#D4F631] mb-4">
                 About Lemon Marketing
@@ -90,15 +90,37 @@ export const PhilosophySection: React.FC<PhilosophySectionProps> = ({ onContactC
                 className="text-4xl sm:text-6xl font-extrabold tracking-tight text-white leading-[1.05]"
                 style={{ textWrap: 'balance' }}
               >
-                Built for growth. <br />
-                <span className="text-[#D4F631]">Designed for impact.</span>
+                Digital marketing. <br />
+                <span className="text-[#D4F631]">Made personal.</span>
               </h2>
             </div>
 
-            <div className="lg:col-span-6 text-base sm:text-lg text-neutral-300 leading-relaxed">
-              <p>
-                Boutique digital growth agency built for speed and clarity—without traditional agency layers.
+            <div className="lg:col-span-6 space-y-5">
+              <p className="text-base sm:text-lg text-neutral-200 leading-relaxed font-medium">
+                We are a boutique digital marketing agency built on close client relationships and real, personal contact.
               </p>
+              <p className="text-sm sm:text-base text-neutral-400 leading-relaxed">
+                While much of the industry leans on automation, our work is hands-on and human-led—every website and campaign is handled directly by real people you can talk to anytime, from our first conversation through ongoing growth.
+              </p>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-white/10">
+                <div className="space-y-1">
+                  <div className="text-xs font-bold uppercase tracking-wider text-[#D4F631]">
+                    Personal Contact
+                  </div>
+                  <p className="text-xs text-neutral-300 leading-relaxed">
+                    Human-led, not automated—you speak directly with the people crafting your site.
+                  </p>
+                </div>
+                <div className="space-y-1">
+                  <div className="text-xs font-bold uppercase tracking-wider text-[#D4F631]">
+                    Close Client Relationship
+                  </div>
+                  <p className="text-xs text-neutral-300 leading-relaxed">
+                    Tailored work built closely alongside you, never one-size-fits-all.
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -198,10 +220,10 @@ export const PhilosophySection: React.FC<PhilosophySectionProps> = ({ onContactC
         <div className="p-8 sm:p-12 rounded-2xl border border-[#D4F631]/25 bg-[#0E0E0E] flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
           <div className="space-y-2 max-w-2xl">
             <h3 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white">
-              Ready to grow?
+              Talk directly with us.
             </h3>
             <p className="text-sm sm:text-base text-neutral-300 leading-relaxed">
-              Tell us what you need and we will map the next step.
+              Share what you have in mind—a real person on our team will review it personally and follow up with clear next steps.
             </p>
           </div>
 

@@ -13,6 +13,7 @@ import { WorkSection } from './components/WorkSection.tsx';
 import { PhilosophySection } from './components/PhilosophySection.tsx';
 import { ContactSection } from './components/ContactSection.tsx';
 import { Footer } from './components/Footer.tsx';
+import { ProjectBriefModal } from './components/ProjectBriefModal.tsx';
 
 const BlankToBuiltSection = lazy(() =>
   import('./components/BlankToBuiltSection.tsx').then((m) => ({ default: m.BlankToBuiltSection }))
@@ -28,9 +29,10 @@ export default function App() {
   const [prefilledWebsite, setPrefilledWebsite] = useState<string | undefined>(undefined);
   const [prefilledCompany, setPrefilledCompany] = useState<string | undefined>(undefined);
   const [prefilledMessage, setPrefilledMessage] = useState<string | undefined>(undefined);
-  const [activeServiceCategory, setActiveServiceCategory] = useState<ServiceId>('build');
+  const [activeServiceCategory, setActiveServiceCategory] = useState<ServiceId | null>(null);
   const [activeSection, setActiveSection] = useState<string>('home');
   const [legalModalType, setLegalModalType] = useState<'impressum' | 'privacy' | null>(null);
+  const [isBriefModalOpen, setIsBriefModalOpen] = useState<boolean>(false);
   const [isBuilderOpen, setIsBuilderOpen] = useState<boolean>(
     () => typeof window !== 'undefined' && window.location.hash === '#studio'
   );
@@ -75,6 +77,10 @@ export default function App() {
 
   const scrollToContact = () => {
     scrollToSection('contact');
+  };
+
+  const openProjectBriefModal = () => {
+    setIsBriefModalOpen(true);
   };
 
   const scrollToWork = () => {
@@ -156,14 +162,14 @@ export default function App() {
     <div className="min-h-screen bg-[#0A0A0A] text-[#F3F4F6] selection:bg-[#D4F631] selection:text-[#0A0A0A] relative flex flex-col font-sans">
       <Header
         activeSection={activeSection}
-        onContactClick={scrollToContact}
+        onContactClick={openProjectBriefModal}
         onNavigateSection={scrollToSection}
       />
 
       <main className="flex-1 flex flex-col">
         {/* 01 Hero */}
         <Hero
-          onCtaClick={scrollToContact}
+          onCtaClick={openProjectBriefModal}
           onWorkClick={scrollToWork}
         />
 
@@ -191,7 +197,7 @@ export default function App() {
         <WorkSection onInquireProject={handleInquireProject} />
 
         {/* 06 About & Why Lemon + 07 Final Contact Prompt */}
-        <PhilosophySection onContactClick={scrollToContact} />
+        <PhilosophySection onContactClick={openProjectBriefModal} />
 
         {/* Contact Section */}
         <ContactSection
@@ -206,6 +212,15 @@ export default function App() {
         onOpenLegal={(type) => setLegalModalType(type)}
         onNavigateSection={scrollToSection}
         onSelectServiceCategory={handleLearnMoreService}
+      />
+
+      <ProjectBriefModal
+        isOpen={isBriefModalOpen}
+        onClose={() => setIsBriefModalOpen(false)}
+        initialService={selectedContactService}
+        initialWebsite={prefilledWebsite}
+        initialCompany={prefilledCompany}
+        initialMessage={prefilledMessage}
       />
 
       {legalModalType && (

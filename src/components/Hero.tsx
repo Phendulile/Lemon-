@@ -70,7 +70,7 @@ export const Hero: React.FC<HeroProps> = ({ onCtaClick, onWorkClick }) => {
               onClick={onWorkClick}
               className="px-6 py-4 rounded-full bg-neutral-900/80 hover:bg-neutral-800 text-neutral-200 border border-white/10 text-sm font-semibold transition-all inline-flex items-center gap-2 cursor-pointer whitespace-nowrap shrink-0"
             >
-              <span>Our work</span>
+              <span>Explore</span>
               <ArrowRight size={15} />
             </button>
           </div>

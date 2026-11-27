@@ -101,21 +101,16 @@ export const WorkSection: React.FC<WorkSectionProps> = ({ onInquireProject }) =>
     >
       <div className="max-w-7xl mx-auto w-full">
         {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-16">
-          <div>
-            <div className="text-xs font-semibold uppercase tracking-[0.22em] text-[#D4F631] mb-3">
-              Selected Work
-            </div>
-            <h2
-              className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight"
-              style={{ textWrap: 'balance' }}
-            >
-              Websites and visibility delivered.
-            </h2>
-          </div>
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-14">
+          <h2
+            className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight"
+            style={{ textWrap: 'balance' }}
+          >
+            What we <span className="text-[#D4F631]">do.</span>
+          </h2>
 
           <p className="text-neutral-400 text-sm sm:text-base max-w-md leading-relaxed">
-            Selected builds, SEO, and local visibility work.
+            Example website, SEO, and local visibility setups we craft for your business.
           </p>
         </div>
 
@@ -144,7 +139,7 @@ export const WorkSection: React.FC<WorkSectionProps> = ({ onInquireProject }) =>
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-end p-5">
                     <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#D4F631]">
-                      <span>Open case study</span>
+                      <span>Explore setup</span>
                       <ArrowUpRight size={14} />
                     </span>
                   </div>
@@ -176,10 +171,10 @@ export const WorkSection: React.FC<WorkSectionProps> = ({ onInquireProject }) =>
                     </p>
                   </div>
 
-                  {/* Our Work */}
+                  {/* Scope Included */}
                   <div className="pt-4 border-t border-white/5 space-y-2">
                     <div className="text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
-                      Our Work
+                      What We Build
                     </div>
                     <ul className="space-y-1.5">
                       {project.ourWork.map((item, idx) => (
@@ -292,7 +287,7 @@ export const WorkSection: React.FC<WorkSectionProps> = ({ onInquireProject }) =>
 
               <div className="space-y-3">
                 <div className="text-xs font-bold uppercase tracking-wider text-neutral-400">
-                  Our Work Delivered
+                  What We Build
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   {previewProject.ourWork.map((item, idx) => (

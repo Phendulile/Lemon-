@@ -497,12 +497,6 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
           >
             Real PageSpeed &amp; SEO check.
           </h2>
-          <p className="text-sm sm:text-base text-neutral-300 leading-relaxed max-w-2xl mx-auto">
-            Runs real <strong className="text-white">Google Lighthouse</strong> across{' '}
-            <strong className="text-white">Mobile</strong> &amp;{' '}
-            <strong className="text-white">Desktop</strong> (Performance, Accessibility, Best
-            Practices, SEO &amp; Core Web Vitals).
-          </p>
         </div>
 
         {/* Search Card */}
@@ -1058,6 +1052,13 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
             </div>
           )}
         </div>
+
+        <p className="text-center text-sm sm:text-base text-neutral-300 leading-relaxed max-w-2xl mx-auto">
+          Runs real <strong className="text-white">Google Lighthouse</strong> across{' '}
+          <strong className="text-white">Mobile</strong> &amp;{' '}
+          <strong className="text-white">Desktop</strong> (Performance, Accessibility, Best
+          Practices, SEO &amp; Core Web Vitals).
+        </p>
       </div>
     </section>
   );

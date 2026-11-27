@@ -16,7 +16,7 @@ interface HeaderProps {
 const NAV_ITEMS = [
   { id: 'home', label: 'Home' },
   { id: 'services', label: 'Services' },
-  { id: 'work', label: 'Work' },
+  { id: 'work', label: 'What we do' },
   { id: 'about', label: 'About' },
   { id: 'contact', label: 'Contact' },
 ] as const;
