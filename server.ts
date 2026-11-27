@@ -13,6 +13,7 @@ import net from 'net';
 import tls from 'tls';
 import zlib from 'zlib';
 import { fileURLToPath } from 'url';
+import contactHandler from './api/contact.ts';
 import seoMetaHandler from './api/seo-meta.ts';
 import {
   runPageSpeedLighthouseAudit,
@@ -665,7 +666,12 @@ function countInternalLinks(html: string, hostname: string): number {
 
 async function startServer() {
   const app = express();
-  app.use(express.json());
+  app.set('trust proxy', 1);
+  app.use(express.json({ limit: '32kb' }));
+
+  app.all('/api/contact', async (req, res) => {
+    await contactHandler(req, res);
+  });
 
   app.get('/api/seo-meta', async (req, res) => {
     await seoMetaHandler(req, res);
