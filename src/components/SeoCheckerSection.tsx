@@ -3,7 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { motion } from 'motion/react';
 import {
   Search,
   Globe,
@@ -17,6 +18,8 @@ import {
   Accessibility,
   Sparkles,
   AlertTriangle,
+  FileSearch,
+  ArrowRight,
 } from 'lucide-react';
 import {
   buildEmptyStrategyReport,
@@ -25,6 +28,8 @@ import {
   type LighthouseMetricItem,
   type LighthouseStrategyReport,
 } from '../lib/lighthouseMapper.ts';
+import { AnimatedCounter, LemonProgressRing } from './LemonProgress.tsx';
+import { SeoGrowthJourney } from './SeoGrowthJourney.tsx';
 
 interface SeoAuditResult {
   domain: string;
@@ -80,12 +85,20 @@ interface SeoCheckerSectionProps {
 
 function normalizeInputTarget(raw: string): { url: string; hostname: string } | null {
   const trimmed = raw.trim();
-  if (!trimmed || trimmed.length > 200) return null;
+  if (!trimmed || trimmed.length > 200 || /\s/.test(trimmed)) return null;
   const withProto = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
   try {
     const parsed = new URL(withProto);
     if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null;
-    if (!parsed.hostname.includes('.') || parsed.hostname.endsWith('.local')) return null;
+    const labels = parsed.hostname.split('.');
+    if (
+      labels.length < 2 ||
+      labels.some((l) => !l) ||
+      labels[labels.length - 1].length < 2 ||
+      parsed.hostname.endsWith('.local')
+    ) {
+      return null;
+    }
     return { url: parsed.toString(), hostname: parsed.hostname };
   } catch {
     return null;
@@ -165,6 +178,13 @@ const CATEGORY_LABEL: Record<LighthouseDiagnosticItem['category'], string> = {
   seo: 'SEO',
 };
 
+const PLAYFUL_LOADING_MESSAGES = [
+  'Google knows you exist... but can customers find you?',
+  "Let's see how visible you really are!",
+  'Your website is ready for some SEO love!',
+  'Your competitors are getting clicks. What about you?',
+] as const;
+
 export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
   const [domainInput, setDomainInput] = useState('');
   const [loading, setLoading] = useState(false);
@@ -173,13 +193,24 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
   const [result, setResult] = useState<SeoAuditResult | null>(null);
   const [activeStrategy, setActiveStrategy] = useState<'mobile' | 'desktop'>('mobile');
   const [expandedDiagId, setExpandedDiagId] = useState<string | null>(null);
+  const [showFullTechnical, setShowFullTechnical] = useState(false);
+  const [showGamePreview, setShowGamePreview] = useState(false);
+  const [loadingMsgIdx, setLoadingMsgIdx] = useState(0);
   const activeRunIdRef = React.useRef(0);
+
+  useEffect(() => {
+    if (!loading && !lighthouseLoading) return;
+    const timer = window.setInterval(() => {
+      setLoadingMsgIdx((prev) => (prev + 1) % PLAYFUL_LOADING_MESSAGES.length);
+    }, 3200);
+    return () => window.clearInterval(timer);
+  }, [loading, lighthouseLoading]);
 
   const runCheck = async (targetDomain: string) => {
     const cleaned = targetDomain.trim();
     const parsedTarget = normalizeInputTarget(cleaned);
     if (!parsedTarget) {
-      setErrorMsg('Enter a live domain or URL first (for example, example.com).');
+      setErrorMsg('Please enter a valid website URL or domain (for example, yourbusiness.com).');
       return;
     }
 
@@ -189,8 +220,11 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
     setErrorMsg('');
     setLoading(true);
     setLighthouseLoading(true);
+    setLoadingMsgIdx(0);
     setResult(null);
     setExpandedDiagId(null);
+    setShowFullTechnical(false);
+    setShowGamePreview(false);
 
     const mergeIntoResult = (
       metaAudit: SeoAuditResult | null,
@@ -480,14 +514,46 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
       ]
     : [];
 
+  const liveSeoScore =
+    result?.lighthouse?.mobile.categories.seo ??
+    result?.lighthouse?.desktop.categories.seo ??
+    result?.scores.seo ??
+    null;
+  const liveMobileScore =
+    result?.lighthouse?.mobile.categories.performance ?? result?.scores.mobile ?? null;
+  const liveDesktopScore =
+    result?.lighthouse?.desktop.categories.performance ?? result?.scores.desktop ?? null;
+
+  const availableHeadlineScores = [liveSeoScore, liveMobileScore, liveDesktopScore].filter(
+    (v): v is number => typeof v === 'number'
+  );
+  const avgHeadlineScore =
+    availableHeadlineScores.length > 0
+      ? Math.round(
+          availableHeadlineScores.reduce((sum, val) => sum + val, 0) /
+            availableHeadlineScores.length
+        )
+      : 68;
+
+  const playfulResultHeadline = (() => {
+    if (!result) return '';
+    if (liveSeoScore !== null && liveSeoScore >= 90 && (liveMobileScore ?? 90) >= 85) {
+      return 'Solid speed and technical health—now let’s turn clicks into regular customers.';
+    }
+    if ((liveMobileScore ?? 100) < 65 || (liveSeoScore ?? 100) < 75) {
+      return 'Your website called. It wants more visibility!';
+    }
+    return 'Google knows you exist... but can customers find you?';
+  })();
+
   return (
     <section
       id="seo-check"
       className="scroll-mt-20 py-20 sm:py-28 px-6 sm:px-12 lg:px-20 border-t border-white/5 bg-[#070707]"
     >
-      <div className="max-w-6xl mx-auto w-full space-y-10">
-        {/* Header */}
-        <div className="text-center max-w-3xl mx-auto space-y-4">
+      <div className="max-w-5xl mx-auto w-full space-y-8">
+        {/* Clean Centered Header matching Image 2 */}
+        <div className="text-center max-w-2xl mx-auto space-y-3">
           <div className="text-xs font-semibold uppercase tracking-[0.22em] text-[#D4F631]">
             Live Website Visibility Audit
           </div>
@@ -499,105 +565,353 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
           </h2>
         </div>
 
-        {/* Search Card */}
-        <div className="rounded-2xl border border-white/15 bg-[#0F0F0F] p-5 sm:p-8 shadow-2xl">
-          <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3">
-            <div className="relative flex-1">
-              <Globe
-                size={18}
-                className="absolute left-4 top-1/2 -translate-y-1/2 text-neutral-500 pointer-events-none"
-              />
-              <input
-                type="text"
-                value={domainInput}
-                onChange={(e) => setDomainInput(e.target.value)}
-                placeholder="Enter a web page URL or domain (e.g. example.com)"
-                aria-label="Enter website domain or URL to run Mobile & Desktop Lighthouse audit"
-                className="w-full pl-11 pr-4 py-4 rounded-xl bg-[#0A0A0A] border border-white/15 text-sm sm:text-base text-white placeholder-neutral-500 focus:outline-none focus:border-[#D4F631] transition-colors"
-              />
+        {/* Main Audit Card */}
+        <div className="rounded-2xl border border-white/15 bg-[#0F0F0F] p-5 sm:p-8 shadow-2xl space-y-6">
+          <form onSubmit={handleSubmit} noValidate className="flex flex-col sm:flex-row sm:items-center gap-3">
+            <div className="flex items-center gap-3 sm:gap-4 flex-1">
+              <button
+                type="button"
+                onClick={() => {
+                  if (!result && !loading) {
+                    setShowGamePreview((prev) => !prev);
+                  }
+                }}
+                aria-label="Toggle Is Your Website Winning the Google Game preview"
+                className={`shrink-0 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D4F631] ${
+                  !result && !loading ? 'cursor-pointer' : 'cursor-default'
+                }`}
+              >
+                <LemonProgressRing
+                  mode={loading || lighthouseLoading ? 'scanning' : result ? 'ready' : 'idle'}
+                  progress={result ? avgHeadlineScore : 68}
+                  size="sm"
+                />
+              </button>
+
+              <div className="relative flex-1">
+                <Globe
+                  size={18}
+                  className="absolute left-4 top-1/2 -translate-y-1/2 text-neutral-500 pointer-events-none"
+                />
+                <input
+                  type="url"
+                  value={domainInput}
+                  onChange={(e) => {
+                    setDomainInput(e.target.value);
+                    if (errorMsg) setErrorMsg('');
+                  }}
+                  placeholder="Enter a web page URL or domain (e.g. example.com)"
+                  aria-label="Enter website URL to check SEO and performance"
+                  className="w-full pl-11 pr-4 py-4 rounded-xl bg-[#0A0A0A] border border-white/15 text-sm sm:text-base text-white placeholder-neutral-500 focus:outline-none focus:border-[#D4F631] transition-colors"
+                />
+              </div>
             </div>
 
             <button
               type="submit"
               disabled={loading}
-              className="px-8 py-4 rounded-xl bg-[#D4F631] text-[#0A0A0A] font-extrabold text-sm tracking-tight hover:bg-[#c4e622] active:scale-[0.98] transition-all inline-flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap disabled:opacity-60"
+              className="px-7 py-4 rounded-xl bg-[#D4F631] text-[#0A0A0A] font-extrabold text-sm tracking-tight hover:bg-[#c4e622] active:scale-[0.98] transition-all inline-flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap disabled:opacity-60"
             >
               {loading ? (
                 <>
                   <Loader2 size={17} className="animate-spin" />
-                  <span>Analyzing...</span>
+                  <span>Pulling...</span>
                 </>
               ) : (
                 <>
-                  <Search size={17} className="stroke-[2.5]" />
+                  <Search size={16} />
                   <span>Analyze</span>
                 </>
               )}
             </button>
           </form>
 
-          {/* Quick Live Tests */}
-          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-neutral-400">
-            <span>Try:</span>
-            {['example.com', 'stripe.com', 'wikipedia.org'].map((sample) => (
+          {/* Quick Live Tests & Interactive Game Link */}
+          <div className="flex flex-wrap items-center justify-between gap-4 text-xs text-neutral-400">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <span>Try:</span>
+              {['example.com', 'stripe.com', 'wikipedia.org'].map((sample) => (
+                <button
+                  key={sample}
+                  type="button"
+                  disabled={loading}
+                  onClick={() => handleQuickExample(sample)}
+                  className="text-neutral-200 hover:text-[#D4F631] underline underline-offset-4 cursor-pointer font-mono disabled:opacity-50"
+                >
+                  {sample}
+                </button>
+              ))}
+            </div>
+
+            {!result && (
               <button
-                key={sample}
                 type="button"
-                disabled={loading}
-                onClick={() => handleQuickExample(sample)}
-                className="text-neutral-200 hover:text-[#D4F631] underline underline-offset-4 cursor-pointer font-mono disabled:opacity-50"
+                onClick={() => setShowGamePreview((prev) => !prev)}
+                aria-expanded={showGamePreview}
+                className={`transition-colors inline-flex items-center gap-1.5 cursor-pointer font-semibold underline underline-offset-4 ${
+                  showGamePreview ? 'text-[#D4F631]' : 'text-neutral-200 hover:text-[#D4F631]'
+                }`}
               >
-                {sample}
+                <span>Is Your Website Winning the Google Game?</span>
+                <ArrowRight
+                  size={13}
+                  className={`transition-transform ${showGamePreview ? 'rotate-90' : ''}`}
+                />
               </button>
-            ))}
+            )}
           </div>
 
           {loading && (
-            <div className="mt-6 p-5 rounded-xl bg-[#0A0A0A] border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="flex items-center gap-3 text-sm text-neutral-200">
-                <Loader2 size={18} className="animate-spin text-[#D4F631] shrink-0" />
-                <span>
-                  Running live headless Chrome Google Lighthouse audit (Mobile &amp; Desktop)...
-                </span>
+            <div className="py-4 border-y border-white/10 flex flex-wrap items-center justify-between gap-3">
+              <div className="text-sm font-bold text-[#D4F631]">
+                {PLAYFUL_LOADING_MESSAGES[loadingMsgIdx]}
               </div>
-              <span className="text-xs font-mono text-neutral-500 shrink-0">Usually ~10–25s</span>
+              <span className="text-xs font-mono text-[#D4F631] shrink-0">Pulling live data...</span>
             </div>
           )}
 
           {errorMsg && (
             <div
               role="alert"
-              className="mt-5 p-4 rounded-xl bg-red-950/50 border border-red-800/70 text-red-200 text-xs sm:text-sm"
+              className="p-4 rounded-xl bg-red-950/50 border border-red-800/70 text-red-200 text-xs sm:text-sm"
             >
               {errorMsg}
             </div>
           )}
 
-          {/* PageSpeed Results */}
+          {!result && !loading && showGamePreview && (
+            <div className="pt-8 border-t border-white/10 space-y-6">
+              <div className="space-y-1.5">
+                <div className="text-xs font-mono uppercase tracking-wider text-[#D4F631]">
+                  Is Your Website Winning the Google Game?
+                </div>
+                <p className="text-sm sm:text-base text-neutral-300 max-w-2xl">
+                  Your website might look amazing, but can people actually find it on Google? Let&apos;s find out!
+                </p>
+              </div>
+              <SeoGrowthJourney
+                domain={null}
+                seoScore={null}
+                mobileScore={null}
+                desktopScore={null}
+                sitemapCount={0}
+                hasSchema={false}
+              />
+            </div>
+          )}
+
+          {/* Inside Analyzed View: "Is Your Website Winning the Google Game?" */}
           {result && (
-            <div className="mt-8 pt-8 border-t border-white/10 space-y-8">
-              {/* Mobile | Desktop Switcher Bar (matching pagespeed.web.dev) */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div
-                  className="inline-flex p-1 rounded-xl bg-[#0A0A0A] border border-white/10 self-start"
-                  role="tablist"
-                  aria-label="Lighthouse device strategy"
+            <div className="pt-8 border-t border-white/10 space-y-6">
+              <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div className="space-y-1.5">
+                  <div className="text-xs font-mono uppercase tracking-wider text-[#D4F631]">
+                    Is Your Website Winning the Google Game? · {result.domain}
+                  </div>
+                  <h3 className="text-2xl sm:text-3xl font-extrabold text-white leading-snug">
+                    {playfulResultHeadline}
+                  </h3>
+                </div>
+
+                {lighthouseLoading && (
+                  <div className="inline-flex items-center gap-2 text-xs text-[#D4F631] font-mono shrink-0">
+                    <Loader2 size={14} className="animate-spin text-[#D4F631]" />
+                    <span>
+                      {result.lighthouse?.mobile
+                        ? 'Pulling Desktop Lighthouse...'
+                        : 'Pulling Mobile Lighthouse...'}
+                    </span>
+                  </div>
+                )}
+              </div>
+
+              {/* 4 Open Hairline Columns */}
+              <div className="grid grid-cols-2 lg:grid-cols-4 border-y border-white/10 divide-y lg:divide-y-0 lg:divide-x divide-white/10">
+                <div className="py-5 lg:pr-6 space-y-2">
+                  <div className="flex items-center justify-between text-xs text-neutral-400">
+                    <span className="font-semibold text-neutral-200">SEO Visibility</span>
+                    <Search size={14} className="text-[#D4F631]" />
+                  </div>
+                  <div className="text-3xl sm:text-4xl font-extrabold text-white tabular-nums">
+                    {liveSeoScore !== null ? (
+                      <>
+                        <AnimatedCounter value={liveSeoScore} />
+                        <span className="text-sm font-normal text-neutral-500"> / 100</span>
+                      </>
+                    ) : (
+                      <span className="text-base font-bold text-[#D4F631] inline-flex items-center gap-2">
+                        <Loader2 size={15} className="animate-spin" />
+                        <span>Pulling...</span>
+                      </span>
+                    )}
+                  </div>
+                  <div className="h-1 w-full rounded-full bg-white/10 overflow-hidden">
+                    {liveSeoScore !== null ? (
+                      <div
+                        className="h-full rounded-full bg-[#D4F631] transition-all duration-700"
+                        style={{ width: `${liveSeoScore}%` }}
+                      />
+                    ) : (
+                      <motion.div
+                        className="h-full w-2/5 rounded-full bg-[#D4F631]/80"
+                        animate={{ x: ['-100%', '260%'] }}
+                        transition={{ duration: 1.35, repeat: Infinity, ease: 'easeInOut' }}
+                      />
+                    )}
+                  </div>
+                  <p className="text-xs text-neutral-400">
+                    {result.detectedTitle ? 'Title & metadata live' : 'Missing title tag'}
+                  </p>
+                </div>
+
+                <div className="py-5 lg:px-6 space-y-2">
+                  <div className="flex items-center justify-between text-xs text-neutral-400">
+                    <span className="font-semibold text-neutral-200">Mobile Speed</span>
+                    <Smartphone size={14} className="text-[#D4F631]" />
+                  </div>
+                  <div className="text-3xl sm:text-4xl font-extrabold text-white tabular-nums">
+                    {liveMobileScore !== null ? (
+                      <>
+                        <AnimatedCounter value={liveMobileScore} />
+                        <span className="text-sm font-normal text-neutral-500"> / 100</span>
+                      </>
+                    ) : (
+                      <span className="text-base font-bold text-[#D4F631] inline-flex items-center gap-2">
+                        <Loader2 size={15} className="animate-spin" />
+                        <span>Pulling...</span>
+                      </span>
+                    )}
+                  </div>
+                  <div className="h-1 w-full rounded-full bg-white/10 overflow-hidden">
+                    {liveMobileScore !== null ? (
+                      <div
+                        className="h-full rounded-full transition-all duration-700"
+                        style={{
+                          width: `${liveMobileScore}%`,
+                          backgroundColor: getLighthouseScoreColor(liveMobileScore),
+                        }}
+                      />
+                    ) : (
+                      <motion.div
+                        className="h-full w-2/5 rounded-full bg-[#D4F631]/80"
+                        animate={{ x: ['-100%', '260%'] }}
+                        transition={{ duration: 1.35, repeat: Infinity, ease: 'easeInOut', delay: 0.2 }}
+                      />
+                    )}
+                  </div>
+                  <p className="text-xs text-neutral-400">
+                    {result.telemetry.mobileMs > 0
+                      ? `${result.telemetry.mobileMs} ms response`
+                      : 'Mobile Lighthouse'}
+                  </p>
+                </div>
+
+                <div className="py-5 lg:px-6 space-y-2">
+                  <div className="flex items-center justify-between text-xs text-neutral-400">
+                    <span className="font-semibold text-neutral-200">Desktop Speed</span>
+                    <Monitor size={14} className="text-[#D4F631]" />
+                  </div>
+                  <div className="text-3xl sm:text-4xl font-extrabold text-white tabular-nums">
+                    {liveDesktopScore !== null ? (
+                      <>
+                        <AnimatedCounter value={liveDesktopScore} />
+                        <span className="text-sm font-normal text-neutral-500"> / 100</span>
+                      </>
+                    ) : (
+                      <span className="text-base font-bold text-[#D4F631] inline-flex items-center gap-2">
+                        <Loader2 size={15} className="animate-spin" />
+                        <span>Pulling...</span>
+                      </span>
+                    )}
+                  </div>
+                  <div className="h-1 w-full rounded-full bg-white/10 overflow-hidden">
+                    {liveDesktopScore !== null ? (
+                      <div
+                        className="h-full rounded-full transition-all duration-700"
+                        style={{
+                          width: `${liveDesktopScore}%`,
+                          backgroundColor: getLighthouseScoreColor(liveDesktopScore),
+                        }}
+                      />
+                    ) : (
+                      <motion.div
+                        className="h-full w-2/5 rounded-full bg-[#D4F631]/80"
+                        animate={{ x: ['-100%', '260%'] }}
+                        transition={{ duration: 1.35, repeat: Infinity, ease: 'easeInOut', delay: 0.4 }}
+                      />
+                    )}
+                  </div>
+                  <p className="text-xs text-neutral-400">
+                    {result.telemetry.desktopMs > 0
+                      ? `${result.telemetry.desktopMs} ms response`
+                      : 'Desktop Lighthouse'}
+                  </p>
+                </div>
+
+                <div className="py-5 lg:pl-6 space-y-2">
+                  <div className="flex items-center justify-between text-xs text-neutral-400">
+                    <span className="font-semibold text-neutral-200">Indexed Clues</span>
+                    <FileSearch size={14} className="text-[#D4F631]" />
+                  </div>
+                  <div className="text-3xl sm:text-4xl font-extrabold text-white tabular-nums">
+                    <AnimatedCounter value={result.telemetry.sitemapUrlCount} />
+                    <span className="text-sm font-normal text-neutral-500"> URLs</span>
+                  </div>
+                  <div className="h-1 w-full rounded-full bg-white/10 overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-[#D4F631] transition-all duration-700"
+                      style={{
+                        width: `${result.telemetry.sitemapUrlCount > 0 ? 85 : result.telemetry.schemaTypes.length > 0 ? 55 : 22}%`,
+                      }}
+                    />
+                  </div>
+                  <p className="text-xs text-neutral-400">
+                    {result.telemetry.schemaTypes.length > 0
+                      ? `Schema: ${result.telemetry.schemaTypes.slice(0, 2).join(', ')}`
+                      : 'No JSON-LD schema yet'}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <button
+                  type="button"
+                  onClick={() => setShowFullTechnical((prev) => !prev)}
+                  className="text-xs font-bold text-neutral-200 hover:text-[#D4F631] transition-colors inline-flex items-center gap-2 cursor-pointer underline underline-offset-4"
                 >
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={activeStrategy === 'mobile'}
-                    onClick={() => {
-                      setActiveStrategy('mobile');
-                      setExpandedDiagId(null);
-                    }}
-                    className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer ${
-                      activeStrategy === 'mobile'
-                        ? 'bg-[#D4F631] text-[#0A0A0A]'
-                        : 'text-neutral-300 hover:text-white'
-                    }`}
-                  >
-                    <Smartphone size={15} />
+                  <span>{showFullTechnical ? 'Hide technical audit' : 'Full technical audit'}</span>
+                  {showFullTechnical ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                </button>
+
+                <span className="text-xs text-neutral-500">
+                  Live keyword positions &amp; clicks require Google Search Console.
+                </span>
+              </div>
+
+              {showFullTechnical && (
+                <div className="space-y-8 pt-2">
+                  {/* Mobile | Desktop Switcher Bar (matching pagespeed.web.dev) */}
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div
+                      className="inline-flex p-1 rounded-xl bg-[#0A0A0A] border border-white/10 self-start"
+                      role="tablist"
+                      aria-label="Lighthouse device strategy"
+                    >
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={activeStrategy === 'mobile'}
+                        onClick={() => {
+                          setActiveStrategy('mobile');
+                          setExpandedDiagId(null);
+                        }}
+                        className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                          activeStrategy === 'mobile'
+                            ? 'bg-[#D4F631] text-[#0A0A0A]'
+                            : 'text-neutral-300 hover:text-white'
+                        }`}
+                      >
+                        <Smartphone size={15} />
                     <span>Mobile</span>
                     {result.lighthouse?.mobile.categories.performance != null && (
                       <span
@@ -1048,6 +1362,26 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
                     </div>
                   </div>
                 </div>
+              )}
+                </div>
+              )}
+
+              {lighthouseLoading && liveSeoScore === null && (
+                <div className="pt-6 border-t border-white/10 flex items-center gap-3 text-sm text-neutral-300">
+                  <Loader2 size={16} className="animate-spin text-[#D4F631] shrink-0" />
+                  <span>Pulling live speed &amp; SEO scores...</span>
+                </div>
+              )}
+
+              {(liveSeoScore !== null || !lighthouseLoading) && (
+                <SeoGrowthJourney
+                  domain={result.domain}
+                  seoScore={liveSeoScore}
+                  mobileScore={liveMobileScore}
+                  desktopScore={liveDesktopScore}
+                  sitemapCount={result.telemetry.sitemapUrlCount}
+                  hasSchema={result.telemetry.schemaTypes.length > 0}
+                />
               )}
             </div>
           )}

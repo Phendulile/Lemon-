@@ -77,7 +77,7 @@ export const Footer: React.FC<FooterProps> = ({
                   onClick={() => onNavigateSection('about')}
                   className="hover:text-[#D4F631] transition-colors cursor-pointer"
                 >
-                  About
+                  About Us
                 </button>
               </li>
               <li>

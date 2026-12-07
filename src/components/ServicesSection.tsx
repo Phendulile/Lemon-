@@ -115,22 +115,16 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
     >
       <div className="max-w-7xl mx-auto w-full">
         {/* Section Header */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
-          <div>
-            <div className="text-xs font-semibold uppercase tracking-[0.22em] text-[#D4F631] mb-3">
-              Services
-            </div>
-            <h2
-              className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight"
-              style={{ textWrap: 'balance' }}
-            >
-              Built to work. Found when it matters.
-            </h2>
+        <div className="mb-12">
+          <div className="text-xs font-semibold uppercase tracking-[0.22em] text-[#D4F631] mb-3">
+            Services
           </div>
-
-          <p className="text-sm sm:text-base text-neutral-400 max-w-md leading-relaxed">
-            Two focused services. Zero bloat.
-          </p>
+          <h2
+            className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight"
+            style={{ textWrap: 'balance' }}
+          >
+            Built to work. Found when it matters.
+          </h2>
         </div>
 
         {/* Interactive 2-Pillar Switcher Bar */}

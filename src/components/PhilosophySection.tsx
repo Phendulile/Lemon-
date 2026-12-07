@@ -4,7 +4,7 @@
  */
 
 import React, { useState } from 'react';
-import { ArrowRight, ChevronDown } from 'lucide-react';
+import { ArrowRight, ChevronDown, MessageSquare, Users, Handshake } from 'lucide-react';
 
 interface PhilosophySectionProps {
   onContactClick?: () => void;
@@ -55,7 +55,7 @@ export const PhilosophySection: React.FC<PhilosophySectionProps> = ({ onContactC
     {
       number: '04',
       title: 'Human',
-      description: 'Real conversations with the people building your site.',
+      description: 'Real conversations, face-to-face meetings, and direct collaboration.',
     },
     {
       number: '05',
@@ -79,12 +79,12 @@ export const PhilosophySection: React.FC<PhilosophySectionProps> = ({ onContactC
       className="scroll-mt-20 py-24 sm:py-32 px-6 sm:px-12 lg:px-20 border-t border-white/5 bg-[#080808]"
     >
       <div className="max-w-7xl mx-auto w-full space-y-24">
-        {/* Part A: About Us & Our Focused Approach */}
+        {/* Part A: About Us & Our Personal Approach */}
         <div>
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center pb-14 border-b border-white/5">
-            <div className="lg:col-span-6">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+            <div className="lg:col-span-5">
               <div className="text-xs font-semibold uppercase tracking-[0.22em] text-[#D4F631] mb-4">
-                About Lemon Marketing
+                About Us
               </div>
               <h2
                 className="text-4xl sm:text-6xl font-extrabold tracking-tight text-white leading-[1.05]"
@@ -95,32 +95,45 @@ export const PhilosophySection: React.FC<PhilosophySectionProps> = ({ onContactC
               </h2>
             </div>
 
-            <div className="lg:col-span-6 space-y-5">
+            <div className="lg:col-span-7 space-y-4">
               <p className="text-base sm:text-lg text-neutral-200 leading-relaxed font-medium">
-                We are a boutique digital marketing agency built on close client relationships and real, personal contact.
+                We are a boutique digital marketing agency built on close client relationships and a genuinely personal approach.
               </p>
               <p className="text-sm sm:text-base text-neutral-400 leading-relaxed">
-                While much of the industry leans on automation, our work is hands-on and human-led—every website and campaign is handled directly by real people you can talk to anytime, from our first conversation through ongoing growth.
+                While much of the industry leans on automation, we still believe great results come from people working closely together. Every website and visibility setup is shaped through real conversations, face-to-face meetings, and hands-on collaboration with the people actually doing the work.
               </p>
+            </div>
+          </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-white/10">
-                <div className="space-y-1">
-                  <div className="text-xs font-bold uppercase tracking-wider text-[#D4F631]">
-                    Personal Contact
-                  </div>
-                  <p className="text-xs text-neutral-300 leading-relaxed">
-                    Human-led, not automated—you speak directly with the people crafting your site.
-                  </p>
-                </div>
-                <div className="space-y-1">
-                  <div className="text-xs font-bold uppercase tracking-wider text-[#D4F631]">
-                    Close Client Relationship
-                  </div>
-                  <p className="text-xs text-neutral-300 leading-relaxed">
-                    Tailored work built closely alongside you, never one-size-fits-all.
-                  </p>
-                </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mt-12 pt-10 border-t border-white/10">
+            <div className="p-6 rounded-2xl border border-white/10 bg-[#0E0E0E] space-y-3 hover:border-[#D4F631]/40 transition-colors">
+              <div className="w-9 h-9 rounded-xl bg-neutral-900 border border-white/10 flex items-center justify-center text-[#D4F631]">
+                <MessageSquare size={17} />
               </div>
+              <h3 className="text-base font-bold text-white">Real Conversations</h3>
+              <p className="text-sm text-neutral-400 leading-relaxed">
+                Open, honest discussions in plain language—we listen carefully to your business before recommending a single step.
+              </p>
+            </div>
+
+            <div className="p-6 rounded-2xl border border-white/10 bg-[#0E0E0E] space-y-3 hover:border-[#D4F631]/40 transition-colors">
+              <div className="w-9 h-9 rounded-xl bg-neutral-900 border border-white/10 flex items-center justify-center text-[#D4F631]">
+                <Users size={17} />
+              </div>
+              <h3 className="text-base font-bold text-white">Face-to-Face Meetings</h3>
+              <p className="text-sm text-neutral-400 leading-relaxed">
+                Meet directly with the people crafting your site—in person or on video—so you always have a familiar face and direct contact.
+              </p>
+            </div>
+
+            <div className="p-6 rounded-2xl border border-white/10 bg-[#0E0E0E] space-y-3 hover:border-[#D4F631]/40 transition-colors">
+              <div className="w-9 h-9 rounded-xl bg-neutral-900 border border-white/10 flex items-center justify-center text-[#D4F631]">
+                <Handshake size={17} />
+              </div>
+              <h3 className="text-base font-bold text-white">Close Collaboration</h3>
+              <p className="text-sm text-neutral-400 leading-relaxed">
+                We build side by side with you from first idea through launch and ongoing updates—tailored partnership, never one-size-fits-all.
+              </p>
             </div>
           </div>
         </div>

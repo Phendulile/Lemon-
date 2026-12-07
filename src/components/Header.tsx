@@ -17,7 +17,7 @@ const NAV_ITEMS = [
   { id: 'home', label: 'Home' },
   { id: 'services', label: 'Services' },
   { id: 'work', label: 'What we do' },
-  { id: 'about', label: 'About' },
+  { id: 'about', label: 'About Us' },
   { id: 'contact', label: 'Contact' },
 ] as const;
 

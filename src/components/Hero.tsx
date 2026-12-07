@@ -3,77 +3,171 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React from 'react';
-import { ArrowRight } from 'lucide-react';
-import heroBgImage from '../assets/images/hero_coastal_twilight_1794211507956.jpg';
+import React, { useRef, useState } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+import { ArrowRight, Waves } from 'lucide-react';
+import { HeroWaterCanvas } from './HeroWaterCanvas.tsx';
 
 interface HeroProps {
   onCtaClick: () => void;
   onWorkClick: () => void;
 }
 
+const PLAYFUL_WHISPERS = [
+  'Your website called. It wants more visitors.',
+  'Still hiding on page 10?',
+  "Let's make Google notice you.",
+] as const;
+
 export const Hero: React.FC<HeroProps> = ({ onCtaClick, onWorkClick }) => {
+  const sectionRef = useRef<HTMLElement>(null);
+  const pointerTargetRef = useRef({ x: 0, y: 0, active: false });
+  const rippleTriggerRef = useRef({ x: 0.25, y: 0.15, seq: 0 });
+  const lastMoveRippleMsRef = useRef(0);
+
+  const [whisperIdx, setWhisperIdx] = useState(0);
+  const [hasInteracted, setHasInteracted] = useState(false);
+
+  const updatePointerCoordinates = (clientX: number, clientY: number) => {
+    const el = sectionRef.current;
+    if (!el) return { nx: 0, ny: 0 };
+    const rect = el.getBoundingClientRect();
+    const nx = ((clientX - rect.left) / Math.max(rect.width, 1)) * 2 - 1;
+    const ny = -(((clientY - rect.top) / Math.max(rect.height, 1)) * 2 - 1);
+    pointerTargetRef.current = { x: nx, y: ny, active: true };
+    return { nx, ny };
+  };
+
+  const triggerWaterRipple = (nx: number, ny: number, cycleWhisper: boolean) => {
+    rippleTriggerRef.current = {
+      x: nx,
+      y: ny,
+      seq: rippleTriggerRef.current.seq + 1,
+    };
+    if (cycleWhisper) {
+      setWhisperIdx((prev) => (prev + 1) % PLAYFUL_WHISPERS.length);
+      setHasInteracted(true);
+    }
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
+    const { nx, ny } = updatePointerCoordinates(e.clientX, e.clientY);
+    const now = performance.now();
+    if (now - lastMoveRippleMsRef.current > 420) {
+      lastMoveRippleMsRef.current = now;
+      triggerWaterRipple(nx, ny, false);
+    }
+  };
+
+  const handlePointerLeave = () => {
+    pointerTargetRef.current.active = false;
+  };
+
+  const handleBackgroundClick = (e: React.MouseEvent<HTMLElement>) => {
+    if ((e.target as HTMLElement).closest('button, a')) return;
+    const { nx, ny } = updatePointerCoordinates(e.clientX, e.clientY);
+    triggerWaterRipple(nx, ny, true);
+  };
+
+  const handleWhisperClick = () => {
+    triggerWaterRipple(0.45, -0.1, true);
+  };
+
   return (
     <section
+      ref={sectionRef}
       id="home"
-      className="relative min-h-[90vh] flex items-center justify-center overflow-hidden px-6 sm:px-12 lg:px-20 bg-[#0A0A0A]"
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
+      onClick={handleBackgroundClick}
+      className="relative min-h-[92vh] flex items-center justify-center overflow-hidden px-6 sm:px-12 lg:px-20 bg-[#0A0A0A]"
     >
-      {/* Full-bleed undivided 8K photographic background with continuous vignette overlay */}
-      <div className="absolute inset-0 pointer-events-none select-none overflow-hidden">
-        <img
-          src={heroBgImage}
-          alt="Coastal twilight vista overlooking the ocean horizon"
-          referrerPolicy="no-referrer"
-          fetchPriority="high"
-          decoding="async"
-          className="absolute inset-0 w-full h-full object-cover object-[68%_40%] sm:object-[72%_35%] lg:object-[75%_35%] brightness-[0.86] contrast-[1.08]"
-        />
+      {/* Realistic Three.js flowing water & moving #DFFF00 light surface */}
+      <HeroWaterCanvas
+        pointerTargetRef={pointerTargetRef}
+        rippleTriggerRef={rippleTriggerRef}
+      />
 
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            background:
-              'linear-gradient(to right, rgba(10,10,10,0.96) 0%, rgba(10,10,10,0.86) 32%, rgba(10,10,10,0.52) 58%, rgba(10,10,10,0.18) 80%, transparent 100%)',
-          }}
-        />
-
-        <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#0A0A0A] via-[#0A0A0A]/60 to-transparent pointer-events-none" />
-        <div className="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-[#0A0A0A] via-[#0A0A0A]/80 to-transparent pointer-events-none" />
-      </div>
+      {/* Soft readability vignette behind hero typography */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background:
+            'radial-gradient(ellipse 70% 80% at 22% 52%, rgba(10,10,10,0.74) 0%, rgba(10,10,10,0.32) 60%, transparent 100%)',
+        }}
+      />
 
       {/* Hero Foreground Content */}
-      <div className="relative max-w-7xl mx-auto w-full z-10 py-20 lg:py-28">
+      <div className="relative max-w-7xl mx-auto w-full z-10 py-24 lg:py-28 flex flex-col justify-between gap-12">
         <div className="max-w-2xl lg:max-w-3xl flex flex-col items-start text-left">
           <h1
             className="text-5xl sm:text-7xl lg:text-[84px] font-extrabold tracking-[-0.035em] text-white leading-[0.98]"
             style={{ textWrap: 'balance' }}
           >
             Digital <br />
-            growth <br />
-            made <span className="text-[#D4F631]">simple.</span>
+            Growth
+            <span className="block mt-2.5 text-2xl sm:text-4xl lg:text-[42px] font-bold tracking-[-0.02em] leading-[1.15] text-[#DFFF00]">
+              Human Approach.
+            </span>
           </h1>
 
           <p className="mt-7 text-base sm:text-xl text-neutral-200 leading-relaxed max-w-xl font-normal">
-            Websites and search visibility built to win customers.
+            We build websites and improve online visibility, helping businesses get noticed and grow.
           </p>
 
           <div className="mt-9 flex flex-wrap items-center gap-4">
             <button
+              type="button"
               onClick={onCtaClick}
-              className="px-8 py-4 rounded-full bg-[#D4F631] text-[#0A0A0A] font-extrabold text-sm sm:text-base tracking-tight hover:bg-[#c4e622] active:scale-[0.98] transition-all duration-150 inline-flex items-center gap-2.5 shadow-xl shadow-[#D4F631]/20 cursor-pointer whitespace-nowrap shrink-0"
+              className="px-8 py-4 rounded-full bg-[#DFFF00] text-[#0A0A0A] font-extrabold text-sm sm:text-base tracking-tight hover:bg-[#d2f200] active:scale-[0.98] transition-all duration-150 inline-flex items-center gap-2.5 shadow-xl shadow-[#DFFF00]/20 cursor-pointer whitespace-nowrap shrink-0"
             >
-              <span>Let&apos;s grow</span>
+              <span>Let&apos;s Talk</span>
               <ArrowRight size={18} className="stroke-[2.75]" />
             </button>
 
             <button
+              type="button"
               onClick={onWorkClick}
-              className="px-6 py-4 rounded-full bg-neutral-900/80 hover:bg-neutral-800 text-neutral-200 border border-white/10 text-sm font-semibold transition-all inline-flex items-center gap-2 cursor-pointer whitespace-nowrap shrink-0"
+              className="px-6 py-4 rounded-full bg-[#121212] hover:bg-[#1B1B1B] text-neutral-100 border border-white/15 text-sm font-semibold transition-all inline-flex items-center gap-2 cursor-pointer whitespace-nowrap shrink-0"
             >
               <span>Explore</span>
               <ArrowRight size={15} />
             </button>
           </div>
+        </div>
+
+        {/* Bottom Architectural Identity + Playful Interactive Ripple Micro-Interaction */}
+        <div className="pt-8 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs">
+          <div className="flex items-center gap-4 font-mono uppercase tracking-[0.18em] text-neutral-400">
+            <span className="text-white font-bold">Build</span>
+            <span className="text-neutral-600">·</span>
+            <span className="text-[#DFFF00] font-bold">Grow</span>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleWhisperClick}
+            className="group inline-flex items-center gap-2.5 text-left text-neutral-300 hover:text-[#DFFF00] transition-colors cursor-pointer self-start sm:self-auto"
+            aria-label="Send a ripple across the water and reveal a playful SEO message"
+          >
+            <Waves size={15} className="text-[#DFFF00] shrink-0 transition-transform group-hover:scale-110" />
+            <AnimatePresence mode="wait">
+              <motion.span
+                key={whisperIdx}
+                initial={{ opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.25 }}
+                className="font-medium tracking-tight"
+              >
+                {PLAYFUL_WHISPERS[whisperIdx]}
+              </motion.span>
+            </AnimatePresence>
+            <span className="text-[11px] font-mono text-neutral-500 group-hover:text-neutral-300 hidden md:inline">
+              {hasInteracted ? '· Ripple again' : '· Click water'}
+            </span>
+          </button>
         </div>
       </div>
     </section>
