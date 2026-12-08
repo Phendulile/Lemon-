@@ -7,6 +7,7 @@ import React, { useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ArrowRight, Waves } from 'lucide-react';
 import { HeroWaterCanvas } from './HeroWaterCanvas.tsx';
+import { ClientMarquee } from './ClientMarquee.tsx';
 
 interface HeroProps {
   onCtaClick: () => void;
@@ -80,7 +81,7 @@ export const Hero: React.FC<HeroProps> = ({ onCtaClick, onWorkClick }) => {
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
       onClick={handleBackgroundClick}
-      className="relative min-h-[92vh] flex items-center justify-center overflow-hidden px-6 sm:px-12 lg:px-20 bg-[#0A0A0A]"
+      className="relative min-h-[72svh] md:min-h-[720px] lg:min-h-[calc(100svh-5rem)] flex flex-col overflow-hidden px-5 sm:px-10 lg:px-20 bg-[#0A0A0A]"
     >
       {/* Realistic Three.js flowing water & moving #DFFF00 light surface */}
       <HeroWaterCanvas
@@ -94,13 +95,13 @@ export const Hero: React.FC<HeroProps> = ({ onCtaClick, onWorkClick }) => {
         className="absolute inset-0 pointer-events-none"
         style={{
           background:
-            'radial-gradient(ellipse 70% 80% at 22% 52%, rgba(10,10,10,0.74) 0%, rgba(10,10,10,0.32) 60%, transparent 100%)',
+            'radial-gradient(ellipse 68% 72% at 22% 48%, rgba(10,10,10,0.68) 0%, rgba(10,10,10,0.22) 56%, transparent 100%)',
         }}
       />
 
       {/* Hero Foreground Content */}
-      <div className="relative max-w-7xl mx-auto w-full z-10 py-24 lg:py-28 flex flex-col justify-between gap-12">
-        <div className="max-w-2xl lg:max-w-3xl flex flex-col items-start text-left">
+      <div className="relative flex-1 max-w-7xl mx-auto w-full z-10 pt-8 sm:pt-10 lg:pt-14 pb-6 sm:pb-8 lg:pb-10 flex flex-col justify-between gap-7 sm:gap-8 lg:gap-10">
+        <div className="my-auto py-2 sm:py-4 lg:py-6 max-w-2xl lg:max-w-3xl flex flex-col items-start text-left">
           <h1
             className="text-5xl sm:text-7xl lg:text-[84px] font-extrabold tracking-[-0.035em] text-white leading-[0.98]"
             style={{ textWrap: 'balance' }}
@@ -137,8 +138,11 @@ export const Hero: React.FC<HeroProps> = ({ onCtaClick, onWorkClick }) => {
           </div>
         </div>
 
+        {/* Sandweg-style moving client marquee (Soluna, ATW, Kintscher Immobilien) */}
+        <ClientMarquee />
+
         {/* Bottom Architectural Identity + Playful Interactive Ripple Micro-Interaction */}
-        <div className="pt-8 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs">
+        <div className="pt-6 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs">
           <div className="flex items-center gap-4 font-mono uppercase tracking-[0.18em] text-neutral-400">
             <span className="text-white font-bold">Build</span>
             <span className="text-neutral-600">·</span>

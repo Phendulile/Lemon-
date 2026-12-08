@@ -549,9 +549,9 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
   return (
     <section
       id="seo-check"
-      className="scroll-mt-20 py-20 sm:py-28 px-6 sm:px-12 lg:px-20 border-t border-white/5 bg-[#070707]"
+      className="scroll-mt-20 py-16 sm:py-20 lg:py-28 px-5 sm:px-10 lg:px-20 border-t border-white/5 bg-[#070707]"
     >
-      <div className="max-w-5xl mx-auto w-full space-y-8">
+      <div className="max-w-5xl mx-auto w-full space-y-7 sm:space-y-8">
         {/* Clean Centered Header matching Image 2 */}
         <div className="text-center max-w-2xl mx-auto space-y-3">
           <div className="text-xs font-semibold uppercase tracking-[0.22em] text-[#D4F631]">
@@ -588,10 +588,10 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
                 />
               </button>
 
-              <div className="relative flex-1">
+              <div className="relative flex-1 min-w-0">
                 <Globe
                   size={18}
-                  className="absolute left-4 top-1/2 -translate-y-1/2 text-neutral-500 pointer-events-none"
+                  className="absolute left-3.5 sm:left-4 top-1/2 -translate-y-1/2 text-neutral-500 pointer-events-none"
                 />
                 <input
                   type="url"
@@ -600,9 +600,9 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
                     setDomainInput(e.target.value);
                     if (errorMsg) setErrorMsg('');
                   }}
-                  placeholder="Enter a web page URL or domain (e.g. example.com)"
+                  placeholder="Enter website URL (e.g. example.com)"
                   aria-label="Enter website URL to check SEO and performance"
-                  className="w-full pl-11 pr-4 py-4 rounded-xl bg-[#0A0A0A] border border-white/15 text-sm sm:text-base text-white placeholder-neutral-500 focus:outline-none focus:border-[#D4F631] transition-colors"
+                  className="w-full pl-10 sm:pl-11 pr-3.5 sm:pr-4 py-3.5 sm:py-4 rounded-xl bg-[#0A0A0A] border border-white/15 text-sm sm:text-base text-white placeholder-neutral-500 focus:outline-none focus:border-[#D4F631] transition-colors"
                 />
               </div>
             </div>

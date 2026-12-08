@@ -97,14 +97,13 @@ export const WorkSection: React.FC<WorkSectionProps> = ({ onInquireProject }) =>
   return (
     <section
       id="work"
-      className="scroll-mt-20 py-24 sm:py-32 px-6 sm:px-12 lg:px-20 border-t border-white/5 bg-[#090909]"
+      className="scroll-mt-20 py-16 sm:py-20 lg:py-28 px-5 sm:px-10 lg:px-20 border-t border-white/5 bg-[#090909]"
     >
       <div className="max-w-7xl mx-auto w-full">
         {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-14">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 md:gap-8 mb-10 sm:mb-14">
           <h2
-            className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight"
-            style={{ textWrap: 'balance' }}
+            className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight whitespace-nowrap"
           >
             What we <span className="text-[#D4F631]">do.</span>
           </h2>
@@ -115,11 +114,13 @@ export const WorkSection: React.FC<WorkSectionProps> = ({ onInquireProject }) =>
         </div>
 
         {/* Case Study Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {PROJECTS.map((project) => (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+          {PROJECTS.map((project, idx) => (
             <article
               key={project.id}
-              className="group rounded-2xl border border-white/10 bg-[#0F0F0F] overflow-hidden flex flex-col justify-between hover:border-[#D4F631]/50 transition-all duration-300"
+              className={`group rounded-2xl border border-white/10 bg-[#0F0F0F] overflow-hidden flex flex-col justify-between hover:border-[#D4F631]/50 transition-all duration-300 ${
+                idx === 2 ? 'md:col-span-2 md:max-w-[calc(50%-0.75rem)] md:mx-auto md:w-full lg:col-span-1 lg:max-w-none' : ''
+              }`}
             >
               <div>
                 {/* Project Visual Screenshot */}

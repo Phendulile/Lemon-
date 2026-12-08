@@ -111,11 +111,11 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
   return (
     <section
       id="services"
-      className="scroll-mt-20 py-24 sm:py-32 px-6 sm:px-12 lg:px-20 border-t border-white/5 bg-[#0A0A0A]"
+      className="scroll-mt-20 py-16 sm:py-20 lg:py-28 px-5 sm:px-10 lg:px-20 border-t border-white/5 bg-[#0A0A0A]"
     >
       <div className="max-w-7xl mx-auto w-full">
         {/* Section Header */}
-        <div className="mb-12">
+        <div className="mb-8 sm:mb-12">
           <div className="text-xs font-semibold uppercase tracking-[0.22em] text-[#D4F631] mb-3">
             Services
           </div>

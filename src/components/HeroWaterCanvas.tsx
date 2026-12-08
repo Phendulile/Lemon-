@@ -108,41 +108,42 @@ const FRAGMENT_SHADER = `
       vec3 L = normalize(vec3(0.32 + lightDrift, 0.23 + uMouse.y * 0.06, -0.92));
       vec3 H = normalize(L + V);
 
-      vec3 L2 = normalize(vec3(-0.65 + uMouse.x * 0.2, 0.30, -0.72));
+      vec3 L2 = normalize(vec3(-0.35 + uMouse.x * 0.2, 0.52, -0.48));
       vec3 H2 = normalize(L2 + V);
 
       float ndotl = max(dot(N, L), 0.0);
+      float ndotl2 = max(dot(N, L2), 0.0);
       float fresnel = pow(1.0 - max(dot(N, V), 0.0), 4.2);
 
       float specCore = pow(max(dot(N, H), 0.0), 170.0);
-      float specSheen = pow(max(dot(N, H), 0.0), 32.0);
-      float specFill = pow(max(dot(N, H2), 0.0), 38.0);
+      float specSheen = pow(max(dot(N, H), 0.0), 22.0);
+      float specFill = pow(max(dot(N, H2), 0.0), 18.0);
 
       float ribbonCoord = hit.x * 0.26 + hit.z * 0.14 - uTime * 0.28 + N.x * 1.4;
-      float lightRibbon = smoothstep(0.35, 0.98, 0.5 + 0.5 * sin(ribbonCoord));
+      float lightRibbon = smoothstep(0.32, 0.98, 0.5 + 0.5 * sin(ribbonCoord));
 
-      vec3 waterBase = mix(vec3(0.022, 0.025, 0.027), vec3(0.055, 0.064, 0.062), fresnel);
+      vec3 waterBase = mix(vec3(0.025, 0.029, 0.030), vec3(0.062, 0.072, 0.068), fresnel);
       vec3 skyReflect = mix(charcoalMist, vec3(0.11, 0.13, 0.11), fresnel);
       waterBase = mix(waterBase, skyReflect, fresnel * 0.55);
 
-      float midWaterMask = smoothstep(0.08, 0.38, uv.y);
-      waterBase += vec3(0.14, 0.16, 0.14) * ndotl * 0.25;
-      waterBase += lemonGlow * specSheen * (0.24 + 0.32 * lightRibbon) * (0.45 + 0.55 * midWaterMask);
-      waterBase += mix(lemonGlow, vec3(0.97, 1.0, 0.85), 0.65) * specCore * 1.05 * (0.4 + 0.6 * midWaterMask);
-      waterBase += lemonGlow * specFill * 0.12;
-      waterBase += lemonGlow * fresnel * lightRibbon * 0.085;
+      float midWaterMask = smoothstep(0.0, 0.18, uv.y);
+      waterBase += vec3(0.14, 0.16, 0.14) * (ndotl * 0.24 + ndotl2 * 0.18);
+      waterBase += lemonGlow * specSheen * (0.24 + 0.30 * lightRibbon) * (0.55 + 0.45 * midWaterMask);
+      waterBase += mix(lemonGlow, vec3(0.97, 1.0, 0.85), 0.65) * specCore * 1.02 * (0.48 + 0.52 * midWaterMask);
+      waterBase += lemonGlow * specFill * (0.14 + 0.10 * lightRibbon);
+      waterBase += lemonGlow * fresnel * lightRibbon * 0.10;
 
       float cursorGlow = exp(-length(hit.xz * 0.62 - uRippleCenter) * 0.42);
-      waterBase += lemonGlow * cursorGlow * 0.055;
+      waterBase += lemonGlow * cursorGlow * 0.065;
 
-      col = mix(col, waterBase, clamp(hitFade * smoothstep(-0.015, -0.075, rd.y), 0.0, 1.0));
+      col = mix(col, waterBase, clamp(hitFade * (1.0 - smoothstep(-0.075, -0.015, rd.y)), 0.0, 1.0));
     }
 
-    float leftReadability = smoothstep(0.08, 0.64, uv.x);
-    col *= mix(0.34, 1.0, leftReadability);
+    float leftReadability = smoothstep(0.05, 0.58, uv.x);
+    col *= mix(0.54, 1.0, leftReadability);
 
-    float topFade = smoothstep(1.0, 0.80, uv.y);
-    float bottomFade = smoothstep(0.04, 0.28, uv.y);
+    float topFade = 1.0 - smoothstep(0.82, 1.0, uv.y);
+    float bottomFade = smoothstep(0.0, 0.08, uv.y);
     col = mix(vec3(0.039, 0.039, 0.039), col, topFade * bottomFade);
 
     gl_FragColor = vec4(col, 1.0);

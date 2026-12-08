@@ -79,7 +79,7 @@ export const Header: React.FC<HeaderProps> = ({
       ref={headerRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="sticky top-0 z-40 w-full bg-[#0A0A0A]/95 border-b border-white/10 transition-colors overflow-hidden"
+      className="sticky top-0 z-40 w-full bg-[#0A0A0A] border-b border-white/10 transition-colors overflow-hidden"
     >
       {/* Dynamic 3D Specular Rim Sheen across Header Surface */}
       <div
@@ -117,7 +117,7 @@ export const Header: React.FC<HeaderProps> = ({
 
         {/* ZONE 2: Five Main Navigation Sections with #D4F631 Scroll-Spy Highlight */}
         <nav
-          className="hidden md:flex items-center gap-8 lg:gap-10 text-sm font-medium"
+          className="hidden md:flex items-center gap-5 lg:gap-10 text-[13px] lg:text-sm font-medium"
           aria-label="Main Navigation"
         >
           {NAV_ITEMS.map((item) => {

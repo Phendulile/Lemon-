@@ -76,9 +76,9 @@ export const PhilosophySection: React.FC<PhilosophySectionProps> = ({ onContactC
   return (
     <section
       id="about"
-      className="scroll-mt-20 py-24 sm:py-32 px-6 sm:px-12 lg:px-20 border-t border-white/5 bg-[#080808]"
+      className="scroll-mt-20 py-16 sm:py-20 lg:py-28 px-5 sm:px-10 lg:px-20 border-t border-white/5 bg-[#080808]"
     >
-      <div className="max-w-7xl mx-auto w-full space-y-24">
+      <div className="max-w-7xl mx-auto w-full space-y-16 lg:space-y-24">
         {/* Part A: About Us & Our Personal Approach */}
         <div>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
@@ -105,7 +105,7 @@ export const PhilosophySection: React.FC<PhilosophySectionProps> = ({ onContactC
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mt-12 pt-10 border-t border-white/10">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mt-10 pt-8 lg:mt-12 lg:pt-10 border-t border-white/10">
             <div className="p-6 rounded-2xl border border-white/10 bg-[#0E0E0E] space-y-3 hover:border-[#D4F631]/40 transition-colors">
               <div className="w-9 h-9 rounded-xl bg-neutral-900 border border-white/10 flex items-center justify-center text-[#D4F631]">
                 <MessageSquare size={17} />
@@ -126,7 +126,7 @@ export const PhilosophySection: React.FC<PhilosophySectionProps> = ({ onContactC
               </p>
             </div>
 
-            <div className="p-6 rounded-2xl border border-white/10 bg-[#0E0E0E] space-y-3 hover:border-[#D4F631]/40 transition-colors">
+            <div className="p-6 rounded-2xl border border-white/10 bg-[#0E0E0E] space-y-3 hover:border-[#D4F631]/40 transition-colors sm:col-span-2 lg:col-span-1">
               <div className="w-9 h-9 rounded-xl bg-neutral-900 border border-white/10 flex items-center justify-center text-[#D4F631]">
                 <Handshake size={17} />
               </div>
@@ -139,8 +139,8 @@ export const PhilosophySection: React.FC<PhilosophySectionProps> = ({ onContactC
         </div>
 
         {/* Part B: Why Lemon (Simple, Smart, Fast, Human, Results-driven) */}
-        <div className="pt-16 border-t border-white/5">
-          <div className="mb-12">
+        <div className="pt-12 lg:pt-16 border-t border-white/5">
+          <div className="mb-8 sm:mb-12">
             <div className="text-xs font-semibold uppercase tracking-[0.22em] text-[#D4F631] mb-3">
               Why Lemon Marketing
             </div>
@@ -175,7 +175,7 @@ export const PhilosophySection: React.FC<PhilosophySectionProps> = ({ onContactC
         </div>
 
         {/* Part C: Common Client Questions (Plain-Language FAQ) */}
-        <div className="pt-16 border-t border-white/5">
+        <div className="pt-12 lg:pt-16 border-t border-white/5">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
             <div className="lg:col-span-4 space-y-3">
               <div className="text-xs font-semibold uppercase tracking-[0.22em] text-[#D4F631]">

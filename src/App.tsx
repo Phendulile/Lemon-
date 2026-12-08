@@ -183,20 +183,20 @@ export default function App() {
           </Suspense>
         )}
 
-        {/* Detailed Services Breakdown (BUILD & GROW) */}
+        {/* 02 Detailed Services Breakdown (BUILD & GROW) */}
         <ServicesSection
           activeServiceId={activeServiceCategory}
           onChangeActiveService={setActiveServiceCategory}
           onSelectService={handleSelectContactService}
         />
 
-        {/* Live SEO & AI Visibility Checker (Domain-Rating style) */}
+        {/* 03 Live SEO & AI Visibility Checker */}
         <SeoCheckerSection onFixWithLemon={handleFixWithLemon} />
 
-        {/* 05 Selected Work Portfolio */}
+        {/* 04 Portfolio / Selected Work */}
         <WorkSection onInquireProject={handleInquireProject} />
 
-        {/* 06 About & Why Lemon + 07 Final Contact Prompt */}
+        {/* 05 About & Why Lemon */}
         <PhilosophySection onContactClick={openProjectBriefModal} />
 
         {/* Contact Section */}

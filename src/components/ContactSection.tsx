@@ -24,11 +24,11 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
   return (
     <section
       id="contact"
-      className="scroll-mt-20 py-24 sm:py-32 px-6 sm:px-12 lg:px-20 border-t border-white/5 relative bg-[#0A0A0A]"
+      className="scroll-mt-20 py-16 sm:py-20 lg:py-28 px-5 sm:px-10 lg:px-20 border-t border-white/5 relative bg-[#0A0A0A]"
     >
       <div className="max-w-7xl mx-auto">
         {/* Section Header */}
-        <div className="text-center max-w-2xl mx-auto mb-16">
+        <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-14">
           <div className="text-xs font-semibold uppercase tracking-[0.22em] text-[#D4F631] mb-3">
             Contact
           </div>
@@ -106,7 +106,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
                 </div>
               </div>
 
-              <dl className="space-y-3 pl-14">
+              <dl className="space-y-3 pl-0 sm:pl-14">
                 {AGENCY_CONTACT.officeHours.map((row) => (
                   <div
                     key={row.days}
@@ -127,7 +127,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
           </div>
 
           {/* Right Column: Step-by-Step Project Brief Form */}
-          <div className="lg:col-span-7 bg-[#0E0E0E] border border-white/10 rounded-2xl p-8 sm:p-10 shadow-xl">
+          <div className="lg:col-span-7 bg-[#0E0E0E] border border-white/10 rounded-2xl p-6 sm:p-10 shadow-xl">
             <ProjectBriefFlow
               initialService={initialService}
               initialWebsite={initialWebsite}
