@@ -44,3 +44,25 @@
     animation: none;
   }
 }
+
+.client-logo-btn:hover .client-logo-white,
+.client-logo-btn:focus-visible .client-logo-white {
+  opacity: 0;
+}
+
+.client-logo-btn:hover .client-logo-color,
+.client-logo-btn:focus-visible .client-logo-color {
+  opacity: 1;
+}
+
+.client-logo-btn:hover .soluna-sun,
+.client-logo-btn:focus-visible .soluna-sun {
+  color: #E5C996;
+  opacity: 1;
+}
+
+.client-logo-btn:hover .soluna-brand,
+.client-logo-btn:focus-visible .soluna-brand {
+  color: #A488BA;
+}
+
