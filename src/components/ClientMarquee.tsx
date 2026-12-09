@@ -96,131 +96,21 @@ const SolunaLogo: React.FC = () => (
 );
 
 const AtwLogo: React.FC = () => (
-  <svg
-    viewBox="0 0 185 56"
-    className="h-9 sm:h-10 w-auto block"
-    fill="none"
-    aria-hidden="true"
-  >
-    <path
-      d="M22 9H167C172 9 175 13 173.5 18L168.5 34C167 38.5 163 41 158 41H14C9 41 6.5 37.5 8 33L13 17C14.5 12 17.5 9 22 9Z"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      opacity="0.85"
-    />
-    <path
-      d="M20 33C21 24 27 17.5 36.5 17.5C43 17.5 47.5 21 48 26.5"
-      stroke="currentColor"
-      strokeWidth="2.1"
-      strokeLinecap="round"
-    />
-    <path
-      d="M27.5 32.5L40 22.5"
-      stroke="currentColor"
-      strokeWidth="2.4"
-      strokeLinecap="round"
-    />
-    <text
-      x="53"
-      y="34"
-      fill="currentColor"
-      fontSize="24"
-      fontWeight="900"
-      fontStyle="italic"
-      fontFamily="system-ui, -apple-system, sans-serif"
-      letterSpacing="0.5"
-    >
-      ATW
-    </text>
-    <text
-      x="133"
-      y="37"
-      fill="currentColor"
-      fontSize="6.5"
-      fontWeight="700"
-      fontFamily="system-ui, -apple-system, sans-serif"
-    >
-      GmbH
-    </text>
-    <text
-      x="90"
-      y="51"
-      textAnchor="middle"
-      fill="currentColor"
-      fontSize="8.5"
-      fontStyle="italic"
-      fontWeight="600"
-      fontFamily="system-ui, -apple-system, sans-serif"
-      letterSpacing="0.4"
-      opacity="0.85"
-    >
-      Typenoffener Meisterbetrieb
-    </text>
-  </svg>
+  <img
+    src="/assets/aistudio/atw-logos_0847081c.png"
+    alt="ATW GmbH — Typenoffener Meisterbetrieb"
+    className="h-10 sm:h-11 w-auto object-contain block [filter:brightness(1.32)_contrast(1.02)_drop-shadow(0_0_0.6px_rgba(255,255,255,0.85))]"
+    draggable={false}
+  />
 );
 
 const KintscherLogo: React.FC = () => (
-  <svg
-    viewBox="0 0 218 56"
-    className="h-9 sm:h-10 w-auto block"
-    fill="none"
-    aria-hidden="true"
-  >
-    <path
-      d="M12 27L32 10L52 27"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-    <path
-      d="M18 22.5V43H46V22.5"
-      stroke="currentColor"
-      strokeWidth="1.9"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-    <circle
-      cx="39"
-      cy="34.5"
-      r="5.5"
-      stroke="currentColor"
-      strokeWidth="1.6"
-      fill="none"
-    />
-    <line
-      x1="39"
-      y1="36.5"
-      x2="39"
-      y2="43"
-      stroke="currentColor"
-      strokeWidth="1.6"
-      strokeLinecap="round"
-    />
-    <text
-      x="62"
-      y="30"
-      fill="currentColor"
-      fontSize="22"
-      fontWeight="500"
-      fontFamily="system-ui, -apple-system, sans-serif"
-      letterSpacing="0.3"
-    >
-      Kintscher
-    </text>
-    <text
-      x="63"
-      y="43"
-      fill="currentColor"
-      fontSize="8.6"
-      fontWeight="600"
-      fontFamily="system-ui, -apple-system, sans-serif"
-      letterSpacing="2.3"
-      opacity="0.82"
-    >
-      IMMOBILIEN GMBH
-    </text>
-  </svg>
+  <img
+    src="/assets/aistudio/Kintscher-immobilien_dc1de8fd.png"
+    alt="Kintscher Immobilien GmbH"
+    className="h-7 sm:h-[30px] w-auto object-contain block [filter:brightness(1.75)_contrast(1.05)]"
+    draggable={false}
+  />
 );
 
 const renderClientSvg = (id: ClientItem['id']) => {
