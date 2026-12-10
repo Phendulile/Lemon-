@@ -4,7 +4,6 @@
  */
 
 import React, { useRef, useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
 import { ArrowRight, Waves } from 'lucide-react';
 import { HeroWaterCanvas } from './HeroWaterCanvas.tsx';
 import { ClientMarquee } from './ClientMarquee.tsx';
@@ -83,7 +82,7 @@ export const Hero: React.FC<HeroProps> = ({ onCtaClick, onWorkClick }) => {
       onClick={handleBackgroundClick}
       className="relative min-h-[72svh] md:min-h-[720px] lg:min-h-[calc(100svh-5rem)] flex flex-col overflow-hidden px-5 sm:px-10 lg:px-20 bg-[#0A0A0A]"
     >
-      {/* Realistic Three.js flowing water & moving #DFFF00 light surface */}
+      {/* WebGL flowing water & moving #DFFF00 light surface */}
       <HeroWaterCanvas
         pointerTargetRef={pointerTargetRef}
         rippleTriggerRef={rippleTriggerRef}
@@ -153,22 +152,16 @@ export const Hero: React.FC<HeroProps> = ({ onCtaClick, onWorkClick }) => {
             type="button"
             onClick={handleWhisperClick}
             className="group inline-flex items-center gap-2.5 text-left text-neutral-300 hover:text-[#DFFF00] transition-colors cursor-pointer self-start sm:self-auto"
-            aria-label="Send a ripple across the water and reveal a playful SEO message"
+            title="Send a ripple across the water and reveal a playful SEO message"
           >
-            <Waves size={15} className="text-[#DFFF00] shrink-0 transition-transform group-hover:scale-110" />
-            <AnimatePresence mode="wait">
-              <motion.span
-                key={whisperIdx}
-                initial={{ opacity: 0, y: 4 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -4 }}
-                transition={{ duration: 0.25 }}
-                className="font-medium tracking-tight"
-              >
-                {PLAYFUL_WHISPERS[whisperIdx]}
-              </motion.span>
-            </AnimatePresence>
-            <span className="text-[11px] font-mono text-neutral-500 group-hover:text-neutral-300 hidden md:inline">
+            <Waves aria-hidden="true" size={15} className="text-[#DFFF00] shrink-0 transition-transform group-hover:scale-110" />
+            <span
+              key={whisperIdx}
+              className="font-medium tracking-tight animate-hero-whisper"
+            >
+              {PLAYFUL_WHISPERS[whisperIdx]}
+            </span>
+            <span className="text-[11px] font-mono text-neutral-400 group-hover:text-neutral-300 hidden md:inline">
               {hasInteracted ? '· Ripple again' : '· Click water'}
             </span>
           </button>

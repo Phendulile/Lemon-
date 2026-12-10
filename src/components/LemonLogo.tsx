@@ -76,8 +76,9 @@ export const LemonLogo: React.FC<LemonLogoProps> = ({
 
   return (
     <div className={`inline-flex flex-col select-none leading-none ${className}`}>
+      <span className="sr-only">Lemon Marketing</span>
       {/* Brand Name: Lemon */}
-      <div className={`flex items-baseline font-bold tracking-tight ${textSize}`}>
+      <div aria-hidden="true" className={`flex items-baseline font-bold tracking-tight ${textSize}`}>
         <span style={{ color: textColor }} className="font-extrabold">
           Lem
         </span>
@@ -107,6 +108,7 @@ export const LemonLogo: React.FC<LemonLogoProps> = ({
 
       {/* Subtitle: MARKETING with generous letter-spacing */}
       <span
+        aria-hidden="true"
         className={`font-semibold uppercase text-neutral-400 mt-1 ${subTextSize}`}
         style={{ color: inverted ? '#4B5563' : '#9CA3AF' }}
       >

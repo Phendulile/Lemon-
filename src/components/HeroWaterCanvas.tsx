@@ -4,7 +4,6 @@
  */
 
 import React, { useEffect, useRef } from 'react';
-import * as THREE from 'three';
 
 interface HeroWaterCanvasProps {
   pointerTargetRef: React.MutableRefObject<{ x: number; y: number; active: boolean }>;
@@ -12,10 +11,11 @@ interface HeroWaterCanvasProps {
 }
 
 const VERTEX_SHADER = `
+  attribute vec2 aPosition;
   varying vec2 vUv;
   void main() {
-    vUv = uv;
-    gl_Position = vec4(position.xy, 0.0, 1.0);
+    vUv = aPosition * 0.5 + 0.5;
+    gl_Position = vec4(aPosition, 0.0, 1.0);
   }
 `;
 
@@ -146,9 +146,25 @@ const FRAGMENT_SHADER = `
     float bottomFade = smoothstep(0.0, 0.08, uv.y);
     col = mix(vec3(0.039, 0.039, 0.039), col, topFade * bottomFade);
 
-    gl_FragColor = vec4(col, 1.0);
+    gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
   }
 `;
+
+function compileShader(gl: WebGLRenderingContext, type: number, source: string): WebGLShader | null {
+  const shader = gl.createShader(type);
+  if (!shader) return null;
+  gl.shaderSource(shader, source);
+  gl.compileShader(shader);
+  if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+    gl.deleteShader(shader);
+    return null;
+  }
+  return shader;
+}
+
+function damp(current: number, target: number, lambda: number, dt: number): number {
+  return current + (target - current) * (1 - Math.exp(-lambda * dt));
+}
 
 export const HeroWaterCanvas: React.FC<HeroWaterCanvasProps> = ({
   pointerTargetRef,
@@ -164,71 +180,96 @@ export const HeroWaterCanvas: React.FC<HeroWaterCanvasProps> = ({
       typeof window !== 'undefined' &&
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
+    const canvas = document.createElement('canvas');
+    canvas.style.width = '100%';
+    canvas.style.height = '100%';
+    canvas.style.display = 'block';
+
+    const glOpts: WebGLContextAttributes = {
+      antialias: false,
+      alpha: false,
+      depth: false,
+      stencil: false,
+      powerPreference: 'high-performance',
+    };
+    const gl2 = canvas.getContext('webgl2', glOpts) as WebGL2RenderingContext | null;
+    const gl: WebGLRenderingContext | null =
+      gl2 || (canvas.getContext('webgl', glOpts) as WebGLRenderingContext | null);
+    if (!gl) return;
+
     const isSoftwareGl = (() => {
       try {
-        const probe = document.createElement('canvas');
-        const gl = probe.getContext('webgl2');
-        if (!gl) return true;
         const ext = gl.getExtension('WEBGL_debug_renderer_info');
         const param = ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER;
         const gpu = String(gl.getParameter(param));
-        gl.getExtension('WEBGL_lose_context')?.loseContext();
         return /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu);
       } catch {
-        return true;
+        return false;
       }
     })();
 
-    let renderer: THREE.WebGLRenderer;
-    try {
-      renderer = new THREE.WebGLRenderer({
-        antialias: !isSoftwareGl,
-        powerPreference: 'high-performance',
-        alpha: false,
-      });
-    } catch {
+    const vertexShader = compileShader(gl, gl.VERTEX_SHADER, VERTEX_SHADER);
+    const fragmentShader = compileShader(gl, gl.FRAGMENT_SHADER, FRAGMENT_SHADER);
+    if (!vertexShader || !fragmentShader) {
+      if (vertexShader) gl.deleteShader(vertexShader);
+      if (fragmentShader) gl.deleteShader(fragmentShader);
       return;
     }
 
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.05;
-    renderer.setPixelRatio(isSoftwareGl ? 0.6 : Math.min(window.devicePixelRatio || 1, 2));
+    const program = gl.createProgram();
+    if (!program) {
+      gl.deleteShader(vertexShader);
+      gl.deleteShader(fragmentShader);
+      return;
+    }
+    gl.attachShader(program, vertexShader);
+    gl.attachShader(program, fragmentShader);
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+      gl.deleteProgram(program);
+      gl.deleteShader(vertexShader);
+      gl.deleteShader(fragmentShader);
+      return;
+    }
 
-    const width = container.clientWidth || window.innerWidth;
-    const height = container.clientHeight || window.innerHeight;
-    renderer.setSize(width, height, false);
-    renderer.domElement.style.width = '100%';
-    renderer.domElement.style.height = '100%';
-    renderer.domElement.style.display = 'block';
-    container.appendChild(renderer.domElement);
+    const buffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    gl.bufferData(
+      gl.ARRAY_BUFFER,
+      new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]),
+      gl.STATIC_DRAW
+    );
 
-    const scene = new THREE.Scene();
-    const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    const aPositionLoc = gl.getAttribLocation(program, 'aPosition');
+    gl.enableVertexAttribArray(aPositionLoc);
+    gl.vertexAttribPointer(aPositionLoc, 2, gl.FLOAT, false, 0, 0);
+    gl.useProgram(program);
 
-    const uniforms = {
-      uTime: { value: prefersReducedMotion ? 3.2 : 0 },
-      uResolution: { value: new THREE.Vector2(width, height) },
-      uMouse: { value: new THREE.Vector2(0, 0) },
-      uRippleCenter: { value: new THREE.Vector2(1.4, -3.5) },
-      uRippleAge: { value: 10.0 },
+    const uTimeLoc = gl.getUniformLocation(program, 'uTime');
+    const uResolutionLoc = gl.getUniformLocation(program, 'uResolution');
+    const uMouseLoc = gl.getUniformLocation(program, 'uMouse');
+    const uRippleCenterLoc = gl.getUniformLocation(program, 'uRippleCenter');
+    const uRippleAgeLoc = gl.getUniformLocation(program, 'uRippleAge');
+
+    const dprCap = window.innerWidth < 768 ? 1.5 : 2;
+    const pixelRatio = isSoftwareGl ? 0.55 : Math.min(window.devicePixelRatio || 1, dprCap);
+    let cssWidth = container.clientWidth || window.innerWidth;
+    let cssHeight = container.clientHeight || window.innerHeight;
+
+    const applySize = (w: number, h: number) => {
+      cssWidth = w;
+      cssHeight = h;
+      const bw = Math.max(1, Math.round(w * pixelRatio));
+      const bh = Math.max(1, Math.round(h * pixelRatio));
+      if (canvas.width !== bw || canvas.height !== bh) {
+        canvas.width = bw;
+        canvas.height = bh;
+      }
+      gl.viewport(0, 0, canvas.width, canvas.height);
     };
 
-    const geometry = new THREE.PlaneGeometry(2, 2);
-    const material = new THREE.ShaderMaterial({
-      uniforms,
-      vertexShader: VERTEX_SHADER,
-      fragmentShader: FRAGMENT_SHADER,
-      depthWrite: false,
-      depthTest: false,
-    });
-
-    const quad = new THREE.Mesh(geometry, material);
-    scene.add(quad);
-
-    if (!isSoftwareGl) {
-      renderer.compile(scene, camera);
-    }
+    applySize(cssWidth, cssHeight);
+    container.appendChild(canvas);
 
     let frameId = 0;
     let disposed = false;
@@ -237,30 +278,40 @@ export const HeroWaterCanvas: React.FC<HeroWaterCanvasProps> = ({
     let elapsed = prefersReducedMotion ? 3.2 : 0;
     let lastRippleSeq = rippleTriggerRef.current.seq;
     let rippleAge = 10.0;
+    let rippleX = 1.4;
+    let rippleY = -3.5;
     let smoothMouseX = 0;
     let smoothMouseY = 0;
 
+    const drawQuad = () => {
+      gl.uniform1f(uTimeLoc, elapsed);
+      gl.uniform2f(uResolutionLoc, cssWidth, cssHeight);
+      gl.uniform2f(uMouseLoc, smoothMouseX, smoothMouseY);
+      gl.uniform2f(uRippleCenterLoc, rippleX, rippleY);
+      gl.uniform1f(uRippleAgeLoc, rippleAge);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    };
+
     function afterDraw(cb: () => void) {
-      const gl = renderer.getContext() as WebGL2RenderingContext | null;
-      if (!gl || typeof gl.fenceSync !== 'function') {
-        frameId = window.setTimeout(cb, 110);
+      if (!gl2 || typeof gl2.fenceSync !== 'function') {
+        frameId = window.setTimeout(cb, 750);
         return;
       }
-      const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
-      gl.flush();
+      const sync = gl2.fenceSync(gl2.SYNC_GPU_COMMANDS_COMPLETE, 0);
+      gl2.flush();
       let tries = 0;
       const poll = () => {
         if (disposed || !isVisible) return;
         tries += 1;
-        const state = sync ? gl.getSyncParameter(sync, gl.SYNC_STATUS) : gl.SIGNALED;
-        if (state === gl.UNSIGNALED && tries < 25) {
-          frameId = window.setTimeout(poll, 8);
+        const state = sync ? gl2.getSyncParameter(sync, gl2.SYNC_STATUS) : gl2.SIGNALED;
+        if (state === gl2.UNSIGNALED && tries < 25) {
+          frameId = window.setTimeout(poll, 16);
         } else {
-          if (sync) gl.deleteSync(sync);
-          frameId = window.setTimeout(cb, 110);
+          if (sync) gl2.deleteSync(sync);
+          frameId = window.setTimeout(cb, 750);
         }
       };
-      frameId = window.setTimeout(poll, 8);
+      frameId = window.setTimeout(poll, 16);
     }
 
     const renderFrame = () => {
@@ -278,7 +329,8 @@ export const HeroWaterCanvas: React.FC<HeroWaterCanvasProps> = ({
         lastRippleSeq = rippleTriggerRef.current.seq;
         const rx = rippleTriggerRef.current.x;
         const ry = rippleTriggerRef.current.y;
-        uniforms.uRippleCenter.value.set(rx * 4.0, -3.8 - ry * 3.2);
+        rippleX = rx * 4.0;
+        rippleY = -3.8 - ry * 3.2;
         rippleAge = 0.0;
       }
 
@@ -286,14 +338,10 @@ export const HeroWaterCanvas: React.FC<HeroWaterCanvasProps> = ({
       const targetX = target.active ? target.x : Math.sin(elapsed * 0.25) * 0.12;
       const targetY = target.active ? target.y : 0;
 
-      smoothMouseX = THREE.MathUtils.damp(smoothMouseX, targetX, 4.5, dt);
-      smoothMouseY = THREE.MathUtils.damp(smoothMouseY, targetY, 4.5, dt);
+      smoothMouseX = damp(smoothMouseX, targetX, 4.5, dt);
+      smoothMouseY = damp(smoothMouseY, targetY, 4.5, dt);
 
-      uniforms.uTime.value = elapsed;
-      uniforms.uMouse.value.set(smoothMouseX, smoothMouseY);
-      uniforms.uRippleAge.value = rippleAge;
-
-      renderer.render(scene, camera);
+      drawQuad();
 
       if (prefersReducedMotion) return;
 
@@ -306,12 +354,12 @@ export const HeroWaterCanvas: React.FC<HeroWaterCanvasProps> = ({
 
     const handleResize = () => {
       if (disposed || !mountRef.current) return;
-      const nextW = mountRef.current.clientWidth || window.innerWidth;
-      const nextH = mountRef.current.clientHeight || window.innerHeight;
-      renderer.setSize(nextW, nextH, false);
-      uniforms.uResolution.value.set(nextW, nextH);
+      applySize(
+        mountRef.current.clientWidth || window.innerWidth,
+        mountRef.current.clientHeight || window.innerHeight
+      );
       if (prefersReducedMotion || !isVisible) {
-        renderer.render(scene, camera);
+        drawQuad();
       }
     };
 
@@ -339,7 +387,7 @@ export const HeroWaterCanvas: React.FC<HeroWaterCanvasProps> = ({
     intersectionObserver?.observe(container);
 
     if (prefersReducedMotion) {
-      renderer.render(scene, camera);
+      drawQuad();
     } else {
       renderFrame();
     }
@@ -351,11 +399,13 @@ export const HeroWaterCanvas: React.FC<HeroWaterCanvasProps> = ({
       intersectionObserver?.disconnect();
       resizeObserver?.disconnect();
       window.removeEventListener('resize', handleResize);
-      geometry.dispose();
-      material.dispose();
-      renderer.dispose();
-      if (renderer.domElement.parentNode === container) {
-        container.removeChild(renderer.domElement);
+      if (buffer) gl.deleteBuffer(buffer);
+      gl.deleteProgram(program);
+      gl.deleteShader(vertexShader);
+      gl.deleteShader(fragmentShader);
+      gl.getExtension('WEBGL_lose_context')?.loseContext();
+      if (canvas.parentNode === container) {
+        container.removeChild(canvas);
       }
     };
   }, [pointerTargetRef, rippleTriggerRef]);

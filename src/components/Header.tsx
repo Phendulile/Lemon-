@@ -99,7 +99,7 @@ export const Header: React.FC<HeaderProps> = ({
           style={{
             perspective: '600px',
           }}
-          aria-label="Lemon Marketing Home"
+          title="Lemon Marketing — Home"
         >
           <div
             className="transition-transform duration-200 ease-out"

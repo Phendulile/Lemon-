@@ -4,7 +4,6 @@
  */
 
 import React, { useEffect, useState } from 'react';
-import { motion } from 'motion/react';
 
 interface AnimatedCounterProps {
   value: number;
@@ -75,6 +74,20 @@ export const LemonProgressRing: React.FC<LemonProgressBadgeProps> = ({
   const strokeDashoffset = circumference * (1 - clamped / 100);
   const dimClass = size === 'sm' ? 'w-12 h-12' : 'w-16 h-16';
 
+  const ringClass =
+    mode === 'scanning'
+      ? 'lemon-ring-scan'
+      : mode === 'idle'
+      ? 'lemon-ring-idle'
+      : 'transition-[stroke-dashoffset] duration-700 ease-out';
+
+  const iconClass =
+    mode === 'scanning'
+      ? 'lemon-float-scan'
+      : mode === 'idle'
+      ? 'lemon-float-idle'
+      : '';
+
   return (
     <div
       className={`relative ${dimClass} shrink-0 flex items-center justify-center`}
@@ -89,7 +102,7 @@ export const LemonProgressRing: React.FC<LemonProgressBadgeProps> = ({
           stroke="rgba(255, 255, 255, 0.1)"
           strokeWidth="2.5"
         />
-        <motion.circle
+        <circle
           cx="32"
           cy="32"
           r={radius}
@@ -98,51 +111,16 @@ export const LemonProgressRing: React.FC<LemonProgressBadgeProps> = ({
           strokeWidth="2.75"
           strokeLinecap="round"
           strokeDasharray={circumference}
-          animate={
-            mode === 'scanning'
-              ? {
-                  strokeDashoffset: [
-                    circumference * 0.78,
-                    circumference * 0.16,
-                    circumference * 0.56,
-                  ],
-                  rotate: [0, 360],
-                }
-              : mode === 'idle'
-              ? {
-                  strokeDashoffset: [circumference * 0.65, circumference * 0.35, circumference * 0.65],
-                }
-              : { strokeDashoffset }
-          }
-          transition={
-            mode === 'scanning'
-              ? { duration: 1.6, repeat: Infinity, ease: 'easeInOut' }
-              : mode === 'idle'
-              ? { duration: 4, repeat: Infinity, ease: 'easeInOut' }
-              : { duration: 0.75, ease: [0.22, 1, 0.36, 1] }
-          }
+          strokeDashoffset={mode === 'ready' ? strokeDashoffset : circumference * 0.65}
+          className={ringClass}
           style={{ transformOrigin: '32px 32px' }}
         />
       </svg>
 
       {/* Geometric lemon character emblem */}
-      <motion.svg
+      <svg
         viewBox="0 0 32 32"
-        className={size === 'sm' ? 'w-6 h-6 absolute' : 'w-8 h-8 absolute'}
-        animate={
-          mode === 'scanning'
-            ? { y: [0, -2, 0], rotate: [-4, 4, -4] }
-            : mode === 'idle'
-            ? { y: [0, -1.5, 0] }
-            : { y: 0, rotate: 0 }
-        }
-        transition={
-          mode === 'scanning'
-            ? { duration: 0.9, repeat: Infinity, ease: 'easeInOut' }
-            : mode === 'idle'
-            ? { duration: 3.2, repeat: Infinity, ease: 'easeInOut' }
-            : { duration: 0.3 }
-        }
+        className={`${size === 'sm' ? 'w-6 h-6' : 'w-8 h-8'} absolute ${iconClass}`}
       >
         {/* Minimalist leaf */}
         <path
@@ -168,7 +146,7 @@ export const LemonProgressRing: React.FC<LemonProgressBadgeProps> = ({
           strokeLinecap="round"
           fill="none"
         />
-      </motion.svg>
+      </svg>
     </div>
   );
 };

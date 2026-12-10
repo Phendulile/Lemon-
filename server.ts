@@ -1847,9 +1847,122 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     const distPath = path.resolve(__dirname, 'dist');
-    app.use(express.static(distPath, { maxAge: '7d' }));
-    app.get('*', (_req, res) => {
-      res.sendFile(path.join(distPath, 'index.html'));
+    const MIME_TYPES: Record<string, string> = {
+      '.html': 'text/html; charset=utf-8',
+      '.js': 'application/javascript; charset=utf-8',
+      '.mjs': 'application/javascript; charset=utf-8',
+      '.css': 'text/css; charset=utf-8',
+      '.svg': 'image/svg+xml',
+      '.json': 'application/json; charset=utf-8',
+      '.xml': 'application/xml; charset=utf-8',
+      '.txt': 'text/plain; charset=utf-8',
+      '.webp': 'image/webp',
+      '.png': 'image/png',
+      '.jpg': 'image/jpeg',
+      '.jpeg': 'image/jpeg',
+      '.woff2': 'font/woff2',
+    };
+    const COMPRESSIBLE_EXTS = new Set(['.html', '.js', '.mjs', '.css', '.svg', '.json', '.xml', '.txt']);
+    interface CachedAsset {
+      raw: Buffer;
+      br?: Buffer;
+      gzip?: Buffer;
+      contentType: string;
+      cacheControl: string;
+    }
+    const assetCache = new Map<string, CachedAsset>();
+
+    const getCacheControl = (relPath: string): string => {
+      if (relPath.startsWith('/assets/')) return 'public, max-age=31536000, immutable';
+      if (relPath === '/index.html') return 'public, max-age=0, must-revalidate';
+      if (relPath === '/robots.txt' || relPath === '/sitemap.xml' || relPath === '/favicon.svg') {
+        return 'public, max-age=3600';
+      }
+      return 'public, max-age=604800';
+    };
+
+    const loadStaticAsset = async (absPath: string, relPath: string): Promise<CachedAsset | null> => {
+      const existing = assetCache.get(relPath);
+      if (existing) return existing;
+      try {
+        const stat = await fs.stat(absPath);
+        if (!stat.isFile()) return null;
+        const raw = await fs.readFile(absPath);
+        const ext = path.extname(absPath).toLowerCase();
+        const contentType = MIME_TYPES[ext] || 'application/octet-stream';
+        const entry: CachedAsset = {
+          raw,
+          contentType,
+          cacheControl: getCacheControl(relPath),
+        };
+        if (COMPRESSIBLE_EXTS.has(ext) && raw.length > 512) {
+          const [brBuf, gzBuf] = await Promise.all([
+            new Promise<Buffer>((resolve) =>
+              zlib.brotliCompress(
+                raw,
+                { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 5 } },
+                (_e, out) => resolve(out || raw)
+              )
+            ),
+            new Promise<Buffer>((resolve) =>
+              zlib.gzip(raw, { level: 6 }, (_e, out) => resolve(out || raw))
+            ),
+          ]);
+          if (brBuf.length < raw.length) entry.br = brBuf;
+          if (gzBuf.length < raw.length) entry.gzip = gzBuf;
+        }
+        assetCache.set(relPath, entry);
+        return entry;
+      } catch {
+        return null;
+      }
+    };
+
+    const sendAsset = (req: express.Request, res: express.Response, asset: CachedAsset) => {
+      res.setHeader('Content-Type', asset.contentType);
+      res.setHeader('Cache-Control', asset.cacheControl);
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+      res.setHeader('Vary', 'Accept-Encoding');
+
+      const ae = String(req.headers['accept-encoding'] || '');
+      if (asset.br && /\bbr\b/i.test(ae)) {
+        res.setHeader('Content-Encoding', 'br');
+        res.setHeader('Content-Length', String(asset.br.length));
+        res.end(asset.br);
+        return;
+      }
+      if (asset.gzip && /\bgzip\b/i.test(ae)) {
+        res.setHeader('Content-Encoding', 'gzip');
+        res.setHeader('Content-Length', String(asset.gzip.length));
+        res.end(asset.gzip);
+        return;
+      }
+      res.setHeader('Content-Length', String(asset.raw.length));
+      res.end(asset.raw);
+    };
+
+    app.use(async (req, res, next) => {
+      if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+      if (req.path.startsWith('/api/')) return next();
+
+      const reqPath = req.path === '/' ? '/index.html' : req.path;
+      const safeRel = path.posix.normalize(reqPath).replace(/^(\.\.(\/|\\|$))+/, '');
+      const candidatePath = path.join(distPath, safeRel);
+      if (candidatePath.startsWith(distPath)) {
+        const asset = await loadStaticAsset(candidatePath, safeRel.startsWith('/') ? safeRel : `/${safeRel}`);
+        if (asset) {
+          sendAsset(req, res, asset);
+          return;
+        }
+      }
+
+      const fallbackHtml = await loadStaticAsset(path.join(distPath, 'index.html'), '/index.html');
+      if (fallbackHtml) {
+        sendAsset(req, res, fallbackHtml);
+        return;
+      }
+      next();
     });
   }
 

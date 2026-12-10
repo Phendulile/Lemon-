@@ -3,10 +3,14 @@ import react from '@vitejs/plugin-react';
 import path from 'path';
 import { defineConfig } from 'vite';
 
-export default defineConfig(() => {
+export default defineConfig(({ mode }) => {
   return {
     base: '/',
     plugins: [react(), tailwindcss()],
+    define:
+      mode === 'production'
+        ? { 'process.env.NODE_ENV': JSON.stringify('production') }
+        : undefined,
     resolve: {
       alias: {
         '@': path.resolve(import.meta.dirname ?? '.', '.'),
@@ -21,14 +25,8 @@ export default defineConfig(() => {
       watch: process.env.DISABLE_HMR === 'true' ? null : {},
     },
     build: {
-      rollupOptions: {
-        output: {
-          manualChunks(id: string) {
-            if (id.includes('node_modules/lucide-react')) return 'icons-vendor';
-            if (id.includes('node_modules/react')) return 'react-vendor';
-          },
-        },
-      },
+      target: 'es2022',
+      cssCodeSplit: true,
     },
     preview: {
       allowedHosts: true as const,

@@ -2,7 +2,7 @@
 
 @layer base {
   :root {
-    --font-sans: 'Outfit', 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-sans: 'Outfit', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   }
 
   html {
@@ -26,6 +26,21 @@
   }
 }
 
+@keyframes hero-whisper-in {
+  0% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-hero-whisper {
+  animation: hero-whisper-in 0.25s ease-out both;
+}
+
 @keyframes client-marquee {
   0% {
     transform: translate3d(0, 0, 0);
@@ -39,8 +54,130 @@
   animation: client-marquee 26s linear infinite;
 }
 
+@keyframes lemon-ring-idle {
+  0%, 100% {
+    stroke-dashoffset: 106;
+  }
+  50% {
+    stroke-dashoffset: 57;
+  }
+}
+
+@keyframes lemon-ring-scan {
+  0% {
+    stroke-dashoffset: 127;
+    transform: rotate(0deg);
+  }
+  50% {
+    stroke-dashoffset: 26;
+    transform: rotate(180deg);
+  }
+  100% {
+    stroke-dashoffset: 127;
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes lemon-float-idle {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -1.5px, 0);
+  }
+}
+
+@keyframes lemon-float-scan {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(-4deg);
+  }
+  50% {
+    transform: translate3d(0, -2px, 0) rotate(4deg);
+  }
+}
+
+.lemon-ring-idle {
+  animation: lemon-ring-idle 4s ease-in-out infinite;
+}
+
+.lemon-ring-scan {
+  animation: lemon-ring-scan 1.6s linear infinite;
+  transform-origin: 32px 32px;
+}
+
+.lemon-float-idle {
+  animation: lemon-float-idle 3.2s ease-in-out infinite;
+}
+
+.lemon-float-scan {
+  animation: lemon-float-scan 0.9s ease-in-out infinite;
+}
+
+@keyframes panel-reveal {
+  0% {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-panel-in {
+  animation: panel-reveal 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes scan-bar-slide {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(260%);
+  }
+}
+
+.animate-scan-bar {
+  animation: scan-bar-slide 1.35s ease-in-out infinite;
+}
+
+@keyframes orbit-ring-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes orbit-ring-reverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+.animate-orbit-ring {
+  animation: orbit-ring-spin 24s linear infinite;
+}
+
+.animate-orbit-ring-slow {
+  animation: orbit-ring-reverse 42s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .animate-client-marquee {
+  .animate-client-marquee,
+  .animate-hero-whisper,
+  .lemon-ring-idle,
+  .lemon-ring-scan,
+  .lemon-float-idle,
+  .lemon-float-scan,
+  .animate-panel-in,
+  .animate-scan-bar,
+  .animate-orbit-ring,
+  .animate-orbit-ring-slow {
     animation: none;
   }
 }

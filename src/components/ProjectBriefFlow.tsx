@@ -4,7 +4,6 @@
  */
 
 import React, { useState, useEffect, useRef, useId } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
 import {
   ArrowRight,
   Check,
@@ -303,11 +302,7 @@ export const ProjectBriefFlow: React.FC<ProjectBriefFlowProps> = ({
 
   if (submitted) {
     return (
-      <motion.div
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="py-4 flex flex-col items-start text-left space-y-5"
-      >
+      <div className="py-4 flex flex-col items-start text-left space-y-5 animate-panel-in">
         <div className="flex items-center gap-3">
           <div className="w-11 h-11 rounded-full bg-[#D4F631]/15 text-[#D4F631] flex items-center justify-center shrink-0">
             <CheckCircle2 size={24} />
@@ -323,29 +318,29 @@ export const ProjectBriefFlow: React.FC<ProjectBriefFlowProps> = ({
 
         <div className="w-full p-4 rounded-xl bg-[#0A0A0A] border border-white/10 text-xs text-neutral-300 space-y-2">
           <div>
-            <span className="text-neutral-500">Email:</span>{' '}
+            <span className="text-neutral-400">Email:</span>{' '}
             <span className="text-white font-medium">{formData.email}</span>
           </div>
           {formData.phone && (
             <div>
-              <span className="text-neutral-500">Phone:</span> {formData.phone}
+              <span className="text-neutral-400">Phone:</span> {formData.phone}
             </div>
           )}
           {formData.websiteType && (
             <div>
-              <span className="text-neutral-500">Website type:</span>{' '}
+              <span className="text-neutral-400">Website type:</span>{' '}
               <span className="text-[#D4F631] font-semibold">{formData.websiteType}</span>
             </div>
           )}
           {formData.purpose && (
             <div>
-              <span className="text-neutral-500">Main goal:</span>{' '}
+              <span className="text-neutral-400">Main goal:</span>{' '}
               <span className="text-white">{formData.purpose}</span>
             </div>
           )}
           {formData.features.length > 0 && (
             <div>
-              <span className="text-neutral-500">Included:</span>{' '}
+              <span className="text-neutral-400">Included:</span>{' '}
               <span className="text-neutral-200">{formData.features.join(', ')}</span>
             </div>
           )}
@@ -375,7 +370,7 @@ export const ProjectBriefFlow: React.FC<ProjectBriefFlowProps> = ({
             </button>
           )}
         </div>
-      </motion.div>
+      </div>
     );
   }
 
@@ -413,11 +408,9 @@ export const ProjectBriefFlow: React.FC<ProjectBriefFlowProps> = ({
 
         {/* Animated Progress Track */}
         <div className="h-1 w-full rounded-full bg-white/10 overflow-hidden">
-          <motion.div
-            className="h-full bg-[#D4F631] rounded-full"
-            initial={false}
-            animate={{ width: `${progressPct}%` }}
-            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+          <div
+            className="h-full bg-[#D4F631] rounded-full transition-[width] duration-300 ease-out"
+            style={{ width: `${progressPct}%` }}
           />
         </div>
       </div>
@@ -498,17 +491,8 @@ export const ProjectBriefFlow: React.FC<ProjectBriefFlowProps> = ({
           </div>
 
           {/* STEP 2: Main Goal */}
-          <AnimatePresence initial={false}>
-            {unlockedStep >= 2 && (
-              <motion.div
-                ref={step2Ref}
-                key="brief-step-2"
-                initial={{ opacity: 0, height: 0, y: 8 }}
-                animate={{ opacity: 1, height: 'auto', y: 0 }}
-                exit={{ opacity: 0, height: 0 }}
-                transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                className="overflow-hidden"
-              >
+          {unlockedStep >= 2 && (
+            <div ref={step2Ref} className="overflow-hidden animate-panel-in">
                 <div className="pt-5 border-t border-white/10 space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2.5">
@@ -560,22 +544,12 @@ export const ProjectBriefFlow: React.FC<ProjectBriefFlowProps> = ({
                     })}
                   </div>
                 </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
+            </div>
+          )}
 
           {/* STEP 3: What would you like included? */}
-          <AnimatePresence initial={false}>
-            {unlockedStep >= 3 && (
-              <motion.div
-                ref={step3Ref}
-                key="brief-step-3"
-                initial={{ opacity: 0, height: 0, y: 8 }}
-                animate={{ opacity: 1, height: 'auto', y: 0 }}
-                exit={{ opacity: 0, height: 0 }}
-                transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                className="overflow-hidden"
-              >
+          {unlockedStep >= 3 && (
+            <div ref={step3Ref} className="overflow-hidden animate-panel-in">
                 <div className="pt-5 border-t border-white/10 space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2.5">
@@ -632,24 +606,14 @@ export const ProjectBriefFlow: React.FC<ProjectBriefFlowProps> = ({
                     </div>
                   )}
                 </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
+            </div>
+          )}
         </div>
       )}
 
       {/* STEP 4: Direct Contact Details & Send */}
-      <AnimatePresence initial={false}>
-        {(unlockedStep >= 4 || skippedToEmail) && (
-          <motion.div
-            ref={step4Ref}
-            key="brief-step-4"
-            initial={{ opacity: 0, height: 0, y: 8 }}
-            animate={{ opacity: 1, height: 'auto', y: 0 }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-            className="overflow-hidden"
-          >
+      {(unlockedStep >= 4 || skippedToEmail) && (
+        <div ref={step4Ref} className="overflow-hidden animate-panel-in">
             <div
               className={`${
                 skippedToEmail ? '' : 'pt-5 border-t border-white/10'
@@ -737,9 +701,8 @@ export const ProjectBriefFlow: React.FC<ProjectBriefFlowProps> = ({
                 )}
               </button>
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+        </div>
+      )}
     </form>
   );
 };

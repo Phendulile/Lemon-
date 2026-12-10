@@ -242,12 +242,12 @@ export const SeoGrowthJourney: React.FC<SeoGrowthJourneyProps> = ({
               <div className="flex items-center justify-between gap-2 mb-0.5">
                 <span
                   className={`font-mono text-xs font-bold tracking-wider ${
-                    isActive ? 'text-[#D4F631]' : 'text-neutral-500'
+                    isActive ? 'text-[#D4F631]' : 'text-neutral-400'
                   }`}
                 >
                   {stage.badge}
                 </span>
-                <span className="text-[11px] text-neutral-500">
+                <span className="text-[11px] text-neutral-400">
                   {stage.isProjection ? 'Illustrative' : 'Live'}
                 </span>
               </div>
@@ -267,7 +267,7 @@ export const SeoGrowthJourney: React.FC<SeoGrowthJourneyProps> = ({
               <TrendingUp size={14} className="text-[#D4F631]" />
               <span>Visibility Trajectory</span>
             </span>
-            <span className="text-neutral-500 font-mono text-[11px]">
+            <span className="text-neutral-400 font-mono text-[11px]">
               {currentStage.isProjection
                 ? `${currentStage.badge} · Illustrative`
                 : hasLiveAudit
@@ -443,14 +443,14 @@ export const SeoGrowthJourney: React.FC<SeoGrowthJourneyProps> = ({
       {/* Compact Comparison Strip */}
       <div className="pt-5 border-t border-white/10 grid grid-cols-2 lg:grid-cols-4 gap-6">
         <div>
-          <div className="text-[11px] uppercase tracking-wider text-neutral-500">Baseline</div>
+          <div className="text-[11px] uppercase tracking-wider text-neutral-400">Baseline</div>
           <div className="text-xl font-extrabold text-white tabular-nums mt-0.5">
             <AnimatedCounter value={baselineIndex} suffix="/100" />
           </div>
         </div>
 
         <div>
-          <div className="text-[11px] uppercase tracking-wider text-neutral-500">
+          <div className="text-[11px] uppercase tracking-wider text-neutral-400">
             {selectedStage === 'now' ? 'Current' : 'Projected'}
           </div>
           <div className="text-xl font-extrabold text-[#D4F631] tabular-nums mt-0.5">
@@ -459,14 +459,14 @@ export const SeoGrowthJourney: React.FC<SeoGrowthJourneyProps> = ({
         </div>
 
         <div>
-          <div className="text-[11px] uppercase tracking-wider text-neutral-500">Impressions</div>
+          <div className="text-[11px] uppercase tracking-wider text-neutral-400">Impressions</div>
           <div className="text-base font-bold text-white mt-0.5">
             {currentStage.comparison.impressionsLabel}
           </div>
         </div>
 
         <div>
-          <div className="text-[11px] uppercase tracking-wider text-neutral-500">Organic Clicks</div>
+          <div className="text-[11px] uppercase tracking-wider text-neutral-400">Organic Clicks</div>
           <div className="text-base font-bold text-white mt-0.5">
             {currentStage.comparison.clicksLabel}
           </div>

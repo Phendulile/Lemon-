@@ -13,8 +13,10 @@ import { WorkSection } from './components/WorkSection.tsx';
 import { PhilosophySection } from './components/PhilosophySection.tsx';
 import { ContactSection } from './components/ContactSection.tsx';
 import { Footer } from './components/Footer.tsx';
-import { ProjectBriefModal } from './components/ProjectBriefModal.tsx';
 
+const ProjectBriefModal = lazy(() =>
+  import('./components/ProjectBriefModal.tsx').then((m) => ({ default: m.ProjectBriefModal }))
+);
 const BlankToBuiltSection = lazy(() =>
   import('./components/BlankToBuiltSection.tsx').then((m) => ({ default: m.BlankToBuiltSection }))
 );
@@ -42,6 +44,11 @@ export default function App() {
     const sectionIds = ['contact', 'about', 'work', 'services', 'home'];
 
     const handleScroll = () => {
+      if (window.scrollY <= 4) {
+        setActiveSection('home');
+        return;
+      }
+
       const scrollPosition = window.scrollY + 150;
 
       if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 70) {
@@ -59,9 +66,13 @@ export default function App() {
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll();
+    if (window.scrollY > 4) {
+      handleScroll();
+    }
 
-    return () => window.removeEventListener('scroll', handleScroll);
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+    };
   }, []);
 
   const scrollToSection = (sectionId: string) => {
@@ -214,14 +225,18 @@ export default function App() {
         onSelectServiceCategory={handleLearnMoreService}
       />
 
-      <ProjectBriefModal
-        isOpen={isBriefModalOpen}
-        onClose={() => setIsBriefModalOpen(false)}
-        initialService={selectedContactService}
-        initialWebsite={prefilledWebsite}
-        initialCompany={prefilledCompany}
-        initialMessage={prefilledMessage}
-      />
+      {isBriefModalOpen && (
+        <Suspense fallback={null}>
+          <ProjectBriefModal
+            isOpen={isBriefModalOpen}
+            onClose={() => setIsBriefModalOpen(false)}
+            initialService={selectedContactService}
+            initialWebsite={prefilledWebsite}
+            initialCompany={prefilledCompany}
+            initialMessage={prefilledMessage}
+          />
+        </Suspense>
+      )}
 
       {legalModalType && (
         <Suspense fallback={null}>

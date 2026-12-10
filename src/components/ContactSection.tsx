@@ -56,7 +56,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
                 <Mail size={17} />
               </div>
               <div className="min-w-0">
-                <div className="text-[11px] uppercase tracking-wider text-neutral-500 font-semibold">
+                <div className="text-[11px] uppercase tracking-wider text-neutral-400 font-semibold">
                   Email
                 </div>
                 <div className="text-sm sm:text-base font-semibold text-white group-hover:text-[#D4F631] transition-colors truncate mt-0.5">
@@ -73,7 +73,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
                 <Phone size={17} />
               </div>
               <div className="min-w-0">
-                <div className="text-[11px] uppercase tracking-wider text-neutral-500 font-semibold">
+                <div className="text-[11px] uppercase tracking-wider text-neutral-400 font-semibold">
                   Phone
                 </div>
                 <div className="text-sm sm:text-base font-semibold text-white group-hover:text-[#D4F631] transition-colors font-mono tabular-nums mt-0.5">
@@ -87,7 +87,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
                 <MapPin size={17} />
               </div>
               <div className="min-w-0">
-                <div className="text-[11px] uppercase tracking-wider text-neutral-500 font-semibold">
+                <div className="text-[11px] uppercase tracking-wider text-neutral-400 font-semibold">
                   Location
                 </div>
                 <div className="text-sm sm:text-base font-semibold text-white mt-0.5">
@@ -101,7 +101,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
                 <div className="w-10 h-10 rounded-xl bg-neutral-900 border border-white/10 flex items-center justify-center text-[#D4F631] shrink-0">
                   <Clock size={17} />
                 </div>
-                <div className="text-[11px] uppercase tracking-wider text-neutral-500 font-semibold">
+                <div className="text-[11px] uppercase tracking-wider text-neutral-400 font-semibold">
                   Office Hours
                 </div>
               </div>
@@ -115,7 +115,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
                     <dt className="text-neutral-400">{row.days}</dt>
                     <dd
                       className={`font-semibold tabular-nums ${
-                        row.hours === 'Closed' ? 'text-neutral-500' : 'text-white'
+                        row.hours === 'Closed' ? 'text-neutral-400' : 'text-white'
                       }`}
                     >
                       {row.hours}

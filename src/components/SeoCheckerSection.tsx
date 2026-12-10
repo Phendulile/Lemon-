@@ -3,8 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useEffect, useState } from 'react';
-import { motion } from 'motion/react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import {
   Search,
   Globe,
@@ -29,7 +28,10 @@ import {
   type LighthouseStrategyReport,
 } from '../lib/lighthouseMapper.ts';
 import { AnimatedCounter, LemonProgressRing } from './LemonProgress.tsx';
-import { SeoGrowthJourney } from './SeoGrowthJourney.tsx';
+
+const SeoGrowthJourney = lazy(() =>
+  import('./SeoGrowthJourney.tsx').then((m) => ({ default: m.SeoGrowthJourney }))
+);
 
 interface SeoAuditResult {
   domain: string;
@@ -689,14 +691,16 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
                   Your website might look amazing, but can people actually find it on Google? Let&apos;s find out!
                 </p>
               </div>
-              <SeoGrowthJourney
-                domain={null}
-                seoScore={null}
-                mobileScore={null}
-                desktopScore={null}
-                sitemapCount={0}
-                hasSchema={false}
-              />
+              <Suspense fallback={null}>
+                <SeoGrowthJourney
+                  domain={null}
+                  seoScore={null}
+                  mobileScore={null}
+                  desktopScore={null}
+                  sitemapCount={0}
+                  hasSchema={false}
+                />
+              </Suspense>
             </div>
           )}
 
@@ -736,7 +740,7 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
                     {liveSeoScore !== null ? (
                       <>
                         <AnimatedCounter value={liveSeoScore} />
-                        <span className="text-sm font-normal text-neutral-500"> / 100</span>
+                        <span className="text-sm font-normal text-neutral-400"> / 100</span>
                       </>
                     ) : (
                       <span className="text-base font-bold text-[#D4F631] inline-flex items-center gap-2">
@@ -752,11 +756,7 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
                         style={{ width: `${liveSeoScore}%` }}
                       />
                     ) : (
-                      <motion.div
-                        className="h-full w-2/5 rounded-full bg-[#D4F631]/80"
-                        animate={{ x: ['-100%', '260%'] }}
-                        transition={{ duration: 1.35, repeat: Infinity, ease: 'easeInOut' }}
-                      />
+                      <div className="h-full w-2/5 rounded-full bg-[#D4F631]/80 animate-scan-bar" />
                     )}
                   </div>
                   <p className="text-xs text-neutral-400">
@@ -773,7 +773,7 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
                     {liveMobileScore !== null ? (
                       <>
                         <AnimatedCounter value={liveMobileScore} />
-                        <span className="text-sm font-normal text-neutral-500"> / 100</span>
+                        <span className="text-sm font-normal text-neutral-400"> / 100</span>
                       </>
                     ) : (
                       <span className="text-base font-bold text-[#D4F631] inline-flex items-center gap-2">
@@ -792,10 +792,9 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
                         }}
                       />
                     ) : (
-                      <motion.div
-                        className="h-full w-2/5 rounded-full bg-[#D4F631]/80"
-                        animate={{ x: ['-100%', '260%'] }}
-                        transition={{ duration: 1.35, repeat: Infinity, ease: 'easeInOut', delay: 0.2 }}
+                      <div
+                        className="h-full w-2/5 rounded-full bg-[#D4F631]/80 animate-scan-bar"
+                        style={{ animationDelay: '0.2s' }}
                       />
                     )}
                   </div>
@@ -815,7 +814,7 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
                     {liveDesktopScore !== null ? (
                       <>
                         <AnimatedCounter value={liveDesktopScore} />
-                        <span className="text-sm font-normal text-neutral-500"> / 100</span>
+                        <span className="text-sm font-normal text-neutral-400"> / 100</span>
                       </>
                     ) : (
                       <span className="text-base font-bold text-[#D4F631] inline-flex items-center gap-2">
@@ -834,10 +833,9 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
                         }}
                       />
                     ) : (
-                      <motion.div
-                        className="h-full w-2/5 rounded-full bg-[#D4F631]/80"
-                        animate={{ x: ['-100%', '260%'] }}
-                        transition={{ duration: 1.35, repeat: Infinity, ease: 'easeInOut', delay: 0.4 }}
+                      <div
+                        className="h-full w-2/5 rounded-full bg-[#D4F631]/80 animate-scan-bar"
+                        style={{ animationDelay: '0.4s' }}
                       />
                     )}
                   </div>
@@ -855,7 +853,7 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
                   </div>
                   <div className="text-3xl sm:text-4xl font-extrabold text-white tabular-nums">
                     <AnimatedCounter value={result.telemetry.sitemapUrlCount} />
-                    <span className="text-sm font-normal text-neutral-500"> URLs</span>
+                    <span className="text-sm font-normal text-neutral-400"> URLs</span>
                   </div>
                   <div className="h-1 w-full rounded-full bg-white/10 overflow-hidden">
                     <div
@@ -883,7 +881,7 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
                   {showFullTechnical ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
                 </button>
 
-                <span className="text-xs text-neutral-500">
+                <span className="text-xs text-neutral-400">
                   Live keyword positions &amp; clicks require Google Search Console.
                 </span>
               </div>
@@ -971,7 +969,7 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
                     <Loader2 size={14} className="animate-spin text-[#D4F631] shrink-0" />
                     <span>Measuring Mobile &amp; Desktop Google Lighthouse Core Web Vitals...</span>
                   </div>
-                  <span className="font-mono text-[11px] text-neutral-500 hidden sm:inline">Live Chromium</span>
+                  <span className="font-mono text-[11px] text-neutral-400 hidden sm:inline">Live Chromium</span>
                 </div>
               )}
 
@@ -1095,7 +1093,7 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
                       <span className="text-xs font-bold uppercase tracking-wider text-[#D4F631]">
                         Metrics ({activeStrategy === 'mobile' ? 'Mobile' : 'Desktop'} Lighthouse)
                       </span>
-                      <span className="text-[11px] font-mono text-neutral-500">
+                      <span className="text-[11px] font-mono text-neutral-400">
                         {activeReport.passedAuditsCount} passed · {activeReport.failedAuditsCount}{' '}
                         flagged audits
                       </span>
@@ -1119,7 +1117,7 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
                           >
                             {m.displayValue}
                           </div>
-                          <div className="text-[11px] font-mono text-neutral-500 flex items-center justify-between">
+                          <div className="text-[11px] font-mono text-neutral-400 flex items-center justify-between">
                             <span>{m.acronym}</span>
                             <span>Target {m.target}</span>
                           </div>
@@ -1134,7 +1132,7 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
                       <span className="text-xs font-bold uppercase tracking-wider text-neutral-300">
                         Rendered View
                       </span>
-                      <span className="text-[11px] font-mono text-neutral-500">
+                      <span className="text-[11px] font-mono text-neutral-400">
                         {activeStrategy === 'mobile' ? '412×823' : '1350×940'}
                       </span>
                     </div>
@@ -1150,7 +1148,7 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
                         />
                       </div>
                     ) : (
-                      <div className="flex-1 flex items-center justify-center rounded-lg bg-[#121212] border border-white/10 p-4 text-xs text-neutral-500 font-mono">
+                      <div className="flex-1 flex items-center justify-center rounded-lg bg-[#121212] border border-white/10 p-4 text-xs text-neutral-400 font-mono">
                         Screenshot unavailable
                       </div>
                     )}
@@ -1206,7 +1204,7 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
                       Diagnostics &amp; Insights (
                       {activeStrategy === 'mobile' ? 'Mobile' : 'Desktop'})
                     </span>
-                    <span className="text-[11px] font-mono text-neutral-500">
+                    <span className="text-[11px] font-mono text-neutral-400">
                       {activeReport.diagnostics.length} actionable item
                       {activeReport.diagnostics.length === 1 ? '' : 's'}
                     </span>
@@ -1231,7 +1229,7 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
                               <span className="font-semibold text-neutral-100 truncate">
                                 {diag.title}
                               </span>
-                              <span className="hidden sm:inline text-[10px] font-mono text-neutral-500 uppercase shrink-0">
+                              <span className="hidden sm:inline text-[10px] font-mono text-neutral-400 uppercase shrink-0">
                                 {CATEGORY_LABEL[diag.category]}
                               </span>
                             </div>
@@ -1248,9 +1246,9 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
                                 </span>
                               )}
                               {isOpen ? (
-                                <ChevronUp size={14} className="text-neutral-500" />
+                                <ChevronUp size={14} className="text-neutral-400" />
                               ) : (
-                                <ChevronDown size={14} className="text-neutral-500" />
+                                <ChevronDown size={14} className="text-neutral-400" />
                               )}
                             </div>
                           </button>
@@ -1275,7 +1273,7 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
                       <span className="text-xs font-bold uppercase tracking-wider text-[#D4F631]">
                         Real Google Search Snippet Read From Live HTML
                       </span>
-                      <span className="text-[11px] font-mono text-neutral-500">
+                      <span className="text-[11px] font-mono text-neutral-400">
                         Title: {result.detectedTitle ? `${result.detectedTitle.length} chars` : 'Missing'}
                         {result.telemetry.detectedLang ? ` · lang="${result.telemetry.detectedLang}"` : ''}
                       </span>
@@ -1296,7 +1294,7 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
 
                     {result.telemetry.h2Sample && result.telemetry.h2Sample.length > 0 && (
                       <div className="p-3 rounded-lg bg-[#121212] border border-white/5 text-[11px] space-y-1">
-                        <span className="text-neutral-500 font-mono block">
+                        <span className="text-neutral-400 font-mono block">
                           Extracted Live H2 Headings ({result.telemetry.h2Count} total):
                         </span>
                         <div className="text-neutral-300 leading-relaxed">
@@ -1313,7 +1311,7 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
 
                     <div className="space-y-2.5 text-xs">
                       <div className="p-3 rounded-lg bg-[#121212] border border-white/5">
-                        <span className="text-neutral-500 font-mono block mb-0.5">Detected H1 Heading</span>
+                        <span className="text-neutral-400 font-mono block mb-0.5">Detected H1 Heading</span>
                         <span className="text-neutral-200 font-medium break-words">
                           {result.detectedH1 || 'None found in raw HTML'}
                         </span>
@@ -1321,7 +1319,7 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
 
                       <div className="grid grid-cols-2 gap-2.5">
                         <div className="p-3 rounded-lg bg-[#121212] border border-white/5">
-                          <span className="text-neutral-500 font-mono block mb-0.5">Sitemap &amp; Schema</span>
+                          <span className="text-neutral-400 font-mono block mb-0.5">Sitemap &amp; Schema</span>
                           <span className="text-neutral-200 font-bold block truncate">
                             {result.telemetry.sitemapUrlCount} URLs ·{' '}
                             {result.telemetry.schemaTypes.length > 0
@@ -1330,7 +1328,7 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
                           </span>
                         </div>
                         <div className="p-3 rounded-lg bg-[#121212] border border-white/5">
-                          <span className="text-neutral-500 font-mono block mb-0.5">SSL Certificate</span>
+                          <span className="text-neutral-400 font-mono block mb-0.5">SSL Certificate</span>
                           <span className="text-neutral-200 font-bold truncate block">
                             {result.telemetry.sslIssuer || 'No SSL'}
                             {result.telemetry.sslDaysLeft != null
@@ -1342,7 +1340,7 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
 
                       <div className="grid grid-cols-2 gap-2.5">
                         <div className="p-3 rounded-lg bg-[#121212] border border-white/5">
-                          <span className="text-neutral-500 font-mono block mb-0.5">Unsized Images (CLS)</span>
+                          <span className="text-neutral-400 font-mono block mb-0.5">Unsized Images (CLS)</span>
                           <span className="text-neutral-200 font-bold tabular-nums">
                             {result.telemetry.imgTotal > 0
                               ? `${result.telemetry.imgMissingDims ?? 0} of ${result.telemetry.imgTotal} lack W/H`
@@ -1350,7 +1348,7 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
                           </span>
                         </div>
                         <div className="p-3 rounded-lg bg-[#121212] border border-white/5">
-                          <span className="text-neutral-500 font-mono block mb-0.5">DNS / Email Auth</span>
+                          <span className="text-neutral-400 font-mono block mb-0.5">DNS / Email Auth</span>
                           <span className="text-neutral-200 font-bold block truncate">
                             {[
                               result.telemetry.hasEmailAuth ? 'SPF/DMARC' : 'No Email Auth',
@@ -1374,14 +1372,16 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
               )}
 
               {(liveSeoScore !== null || !lighthouseLoading) && (
-                <SeoGrowthJourney
-                  domain={result.domain}
-                  seoScore={liveSeoScore}
-                  mobileScore={liveMobileScore}
-                  desktopScore={liveDesktopScore}
-                  sitemapCount={result.telemetry.sitemapUrlCount}
-                  hasSchema={result.telemetry.schemaTypes.length > 0}
-                />
+                <Suspense fallback={null}>
+                  <SeoGrowthJourney
+                    domain={result.domain}
+                    seoScore={liveSeoScore}
+                    mobileScore={liveMobileScore}
+                    desktopScore={liveDesktopScore}
+                    sitemapCount={result.telemetry.sitemapUrlCount}
+                    hasSchema={result.telemetry.schemaTypes.length > 0}
+                  />
+                </Suspense>
               )}
             </div>
           )}

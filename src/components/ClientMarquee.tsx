@@ -222,12 +222,12 @@ export const ClientMarquee: React.FC = () => {
               onClick={(e) => e.stopPropagation()}
             >
               {/* Minimalist Close Handle Bar Only */}
-              <div className="h-10 sm:h-11 px-3 sm:px-4 bg-[#0B0B0B] border-b border-white/10 flex items-center justify-end shrink-0">
+              <div className="h-11 px-3 sm:px-4 bg-[#0B0B0B] border-b border-white/10 flex items-center justify-end shrink-0">
                 <button
                   type="button"
                   onClick={() => setActiveClient(null)}
                   aria-label="Close client preview"
-                  className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
+                  className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
                 >
                   <X size={16} />
                 </button>
@@ -277,9 +277,9 @@ export const ClientMarquee: React.FC = () => {
             <feColorMatrix
               type="matrix"
               values="
-                1.15 0.35 0.58 0 0
-                1.15 0.35 0.58 0 0
-                1.15 0.35 0.58 0 0
+                1.20 0.45 0.22 0 0
+                1.20 0.45 0.22 0 0
+                1.20 0.45 0.22 0 0
                 0    0    0    1 0"
             />
           </filter>

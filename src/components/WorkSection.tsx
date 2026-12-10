@@ -3,8 +3,20 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect } from 'react';
-import { ArrowUpRight, ExternalLink, X, Check } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Pause,
+  Play,
+  Sparkles,
+  X,
+} from 'lucide-react';
 import veloPreview from '../assets/images/work_vanguard_web_1794559737325.jpg';
 import axonixPreview from '../assets/images/work_aethel_geo_1794559737895.jpg';
 import obsidianPreview from '../assets/images/work_krona_arch_1794559737910.jpg';
@@ -15,6 +27,7 @@ interface WorkSectionProps {
 
 interface CaseStudyProject {
   id: string;
+  indexLabel: string;
   projectName: string;
   client: string;
   industry: string;
@@ -28,7 +41,26 @@ interface CaseStudyProject {
 
 const PROJECTS: CaseStudyProject[] = [
   {
+    id: 'obsidian',
+    indexLabel: '01',
+    projectName: 'Studio Redesign & Local SEO',
+    client: 'Studio Obsidian',
+    industry: 'Architecture',
+    pillarTag: 'BUILD · LOCAL SEO',
+    serviceOption: 'Website + Visibility Package',
+    image: obsidianPreview,
+    challenge:
+      'Slow portfolio site and incomplete Maps profile limited local leads.',
+    ourWork: [
+      'Fast responsive portfolio redesign',
+      'Google Business Profile setup',
+      'Ongoing maintenance & updates',
+    ],
+    evidence: '3x session dwell time & verified Maps presence',
+  },
+  {
     id: 'velo',
+    indexLabel: '02',
     projectName: 'B2B Website & Technical SEO',
     client: 'Velo Mobility',
     industry: 'Fleet Mobility',
@@ -46,6 +78,7 @@ const PROJECTS: CaseStudyProject[] = [
   },
   {
     id: 'axonix',
+    indexLabel: '03',
     projectName: 'Search Clarity & AI Readiness',
     client: 'Axonix Precision',
     industry: 'Engineering',
@@ -61,264 +94,745 @@ const PROJECTS: CaseStudyProject[] = [
     ],
     evidence: 'Accurate summaries across Google & AI search',
   },
-  {
-    id: 'obsidian',
-    projectName: 'Studio Redesign & Local SEO',
-    client: 'Studio Obsidian',
-    industry: 'Architecture',
-    pillarTag: 'BUILD · LOCAL SEO',
-    serviceOption: 'Website + Visibility Package',
-    image: obsidianPreview,
-    challenge:
-      'Slow portfolio site and incomplete Maps profile limited local leads.',
-    ourWork: [
-      'Fast responsive portfolio redesign',
-      'Google Business Profile setup',
-      'Ongoing maintenance & updates',
-    ],
-    evidence: '3x session dwell time & verified Maps presence',
-  },
 ];
 
-export const WorkSection: React.FC<WorkSectionProps> = ({ onInquireProject }) => {
-  const [previewProject, setPreviewProject] = useState<CaseStudyProject | null>(null);
+interface StageGeometry {
+  rx: number;
+  ry: number;
+  nodeW: number;
+  hubSize: number;
+  stageH: number;
+  isMobile: boolean;
+}
 
+function computeGeometry(width: number): StageGeometry {
+  if (width >= 960) {
+    const rx = Math.min(320, width * 0.29);
+    return { rx, ry: 240, nodeW: 226, hubSize: 160, stageH: 730, isMobile: false };
+  }
+  if (width >= 600) {
+    const nodeW = 174;
+    const rx = Math.min(228, (width - nodeW) * 0.48);
+    return { rx, ry: 200, nodeW, hubSize: 132, stageH: 600, isMobile: false };
+  }
+  const nodeW = 108;
+  const rx = Math.max(88, Math.min(115, (width - nodeW) * 0.48));
+  return { rx, ry: 148, nodeW, hubSize: 92, stageH: 436, isMobile: true };
+}
+
+export const WorkSection: React.FC<WorkSectionProps> = ({ onInquireProject }) => {
+  const prefersReducedMotion = Boolean(useReducedMotion());
+
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [isUserPaused, setIsUserPaused] = useState<boolean>(false);
+  const [lightboxOpen, setLightboxOpen] = useState<boolean>(false);
+  const [stageWidth, setStageWidth] = useState<number>(1120);
+
+  const containerRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const nodeRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const angleRef = useRef<number>(-0.35);
+  const speedRef = useRef<number>(1);
+  const isInViewRef = useRef<boolean>(true);
+  const hoveredIdRef = useRef<string | null>(null);
+  const pausedStateRef = useRef<boolean>(false);
+
+  hoveredIdRef.current = hoveredId;
+  pausedStateRef.current =
+    isUserPaused || prefersReducedMotion || selectedIndex !== null || hoveredId !== null;
+
+  const geometry = computeGeometry(stageWidth);
+  const geometryRef = useRef<StageGeometry>(geometry);
+  geometryRef.current = geometry;
+
+  // Responsive container measurement (persists cleanly across stage switches & resizes)
   useEffect(() => {
-    if (!previewProject) return;
+    const el = containerRef.current;
+    if (!el) return;
+
+    const updateWidth = () => {
+      if (!containerRef.current) return;
+      const w = containerRef.current.clientWidth;
+      if (w > 0) setStageWidth(w);
+    };
+
+    updateWidth();
+
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(updateWidth) : null;
+    ro?.observe(el);
+    window.addEventListener('resize', updateWidth);
+
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener('resize', updateWidth);
+    };
+  }, []);
+
+  // Pause RAF when scrolled off-screen
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        isInViewRef.current = entries[0]?.isIntersecting ?? true;
+      },
+      { threshold: 0.05 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  // Smooth orbital RAF physics (zero React re-renders per frame)
+  useEffect(() => {
+    if (selectedIndex !== null) return;
+
+    let rafId = 0;
+    let lastMs = performance.now();
+    let elapsed = 0;
+
+    const applyPositions = (t: number) => {
+      const { rx, ry, isMobile } = geometryRef.current;
+      const baseAngle = angleRef.current;
+
+      for (let i = 0; i < PROJECTS.length; i += 1) {
+        const nodeEl = nodeRefs.current[i];
+        if (!nodeEl) continue;
+
+        const theta = baseAngle + (i * Math.PI * 2) / PROJECTS.length;
+        const x = Math.sin(theta) * rx;
+        const y = -Math.cos(theta) * ry;
+
+        const bob =
+          prefersReducedMotion || isUserPaused
+            ? 0
+            : Math.sin(t * 1.45 + i * 2.094) * (isMobile ? 3 : 5.5);
+
+        // Dimensional depth scale: subtle foreground lift when swinging forward
+        const depth = (Math.cos(theta - Math.PI) + 1) * 0.5;
+        const isHovered = hoveredIdRef.current === PROJECTS[i].id;
+        const depthScale = isHovered ? 1.0 : 0.92 + depth * 0.12;
+
+        nodeEl.style.transform = `translate3d(calc(-50% + ${x.toFixed(2)}px), calc(-50% + ${(y + bob).toFixed(2)}px), 0) scale(${depthScale.toFixed(4)})`;
+        nodeEl.style.zIndex = String(isHovered ? 35 : Math.round(10 + depth * 12));
+      }
+    };
+
+    if (prefersReducedMotion) {
+      angleRef.current = 0;
+      applyPositions(0);
+      const id = requestAnimationFrame(() => applyPositions(0));
+      return () => cancelAnimationFrame(id);
+    }
+
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastMs) / 1000));
+      lastMs = now;
+
+      if (isInViewRef.current) {
+        const targetSpeed = pausedStateRef.current ? 0 : 1;
+        speedRef.current += (targetSpeed - speedRef.current) * Math.min(1, dt * 8);
+
+        if (speedRef.current > 0.001) {
+          // ~0.18 rad/s -> calm ~35s cinematic full rotation
+          angleRef.current += dt * 0.18 * speedRef.current;
+        }
+        if (!isUserPaused) {
+          elapsed += dt;
+        }
+        applyPositions(elapsed);
+      }
+
+      rafId = requestAnimationFrame(tick);
+    };
+
+    applyPositions(0);
+    rafId = requestAnimationFrame(tick);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+    };
+  }, [selectedIndex, prefersReducedMotion, isUserPaused, stageWidth]);
+
+  // Keyboard navigation in Exploration View & Lightbox
+  useEffect(() => {
+    if (selectedIndex === null && !lightboxOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        setPreviewProject(null);
+        if (lightboxOpen) {
+          setLightboxOpen(false);
+        } else {
+          setSelectedIndex(null);
+        }
+      } else if (selectedIndex !== null && !lightboxOpen) {
+        if (e.key === 'ArrowRight') {
+          setSelectedIndex((prev) =>
+            prev === null ? 0 : (prev + 1) % PROJECTS.length
+          );
+        } else if (e.key === 'ArrowLeft') {
+          setSelectedIndex((prev) =>
+            prev === null ? 0 : (prev - 1 + PROJECTS.length) % PROJECTS.length
+          );
+        }
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [previewProject]);
+  }, [selectedIndex, lightboxOpen]);
+
+  const activeProject = selectedIndex !== null ? PROJECTS[selectedIndex] : null;
+  const isRotationEffectivelyPaused =
+    isUserPaused || prefersReducedMotion || hoveredId !== null || selectedIndex !== null;
+
+  const openProject = (index: number) => {
+    setHoveredId(null);
+    setSelectedIndex(index);
+  };
+
+  const handleStepProject = (delta: number) => {
+    setSelectedIndex((prev) => {
+      if (prev === null) return 0;
+      return (prev + delta + PROJECTS.length) % PROJECTS.length;
+    });
+  };
 
   return (
     <section
       id="work"
-      className="scroll-mt-20 py-16 sm:py-20 lg:py-28 px-5 sm:px-10 lg:px-20 border-t border-white/5 bg-[#090909]"
+      className="scroll-mt-20 py-16 sm:py-20 lg:py-28 px-5 sm:px-10 lg:px-20 border-t border-white/5 bg-[#090909] overflow-hidden"
     >
-      <div className="max-w-7xl mx-auto w-full">
-        {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 md:gap-8 mb-10 sm:mb-14">
-          <h2
-            className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight whitespace-nowrap"
-          >
-            What we <span className="text-[#D4F631]">do.</span>
-          </h2>
+      <div ref={containerRef} className="max-w-7xl mx-auto w-full">
+        {/* Section Header + Animation Control */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 md:gap-8 mb-8 sm:mb-12">
+          <div className="space-y-2">
+            <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight whitespace-nowrap">
+              What we <span className="text-[#DFFF00]">do.</span>
+            </h2>
+            <p className="text-neutral-400 text-sm sm:text-base max-w-md leading-relaxed">
+              Example website, SEO, and local visibility setups we craft for your business.
+            </p>
+          </div>
 
-          <p className="text-neutral-400 text-sm sm:text-base max-w-md leading-relaxed">
-            Example website, SEO, and local visibility setups we craft for your business.
-          </p>
+          {selectedIndex === null && !prefersReducedMotion && (
+            <div className="flex items-center gap-3 self-start md:self-auto">
+              <button
+                type="button"
+                onClick={() => setIsUserPaused((prev) => !prev)}
+                aria-pressed={isUserPaused}
+                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full border border-white/15 bg-[#101010] hover:border-[#DFFF00]/60 text-xs font-semibold text-neutral-300 hover:text-white transition-colors cursor-pointer"
+              >
+                {isUserPaused ? (
+                  <>
+                    <Play size={13} className="text-[#DFFF00]" />
+                    <span>Resume orbit</span>
+                  </>
+                ) : (
+                  <>
+                    <Pause size={13} className="text-[#DFFF00]" />
+                    <span>Pause orbit</span>
+                  </>
+                )}
+              </button>
+            </div>
+          )}
         </div>
 
-        {/* Case Study Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
-          {PROJECTS.map((project, idx) => (
-            <article
-              key={project.id}
-              className={`group rounded-2xl border border-white/10 bg-[#0F0F0F] overflow-hidden flex flex-col justify-between hover:border-[#D4F631]/50 transition-all duration-300 ${
-                idx === 2 ? 'md:col-span-2 md:max-w-[calc(50%-0.75rem)] md:mx-auto md:w-full lg:col-span-1 lg:max-w-none' : ''
-              }`}
+        <AnimatePresence mode="wait">
+          {selectedIndex === null ? (
+            /* =========================================================
+             * STAGE 1: CIRCULAR ROTATING PROJECT SHOWCASE
+             * ========================================================= */
+            <motion.div
+              key="orbital-stage"
+              initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, scale: 0.98 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.97 }}
+              transition={{ duration: prefersReducedMotion ? 0 : 0.28, ease: [0.22, 1, 0.36, 1] }}
+              className="space-y-6"
             >
-              <div>
-                {/* Project Visual Screenshot */}
-                <button
-                  type="button"
-                  onClick={() => setPreviewProject(project)}
-                  className="relative w-full aspect-[4/3] overflow-hidden bg-neutral-900 border-b border-white/10 block cursor-pointer text-left"
-                  aria-label={`Inspect ${project.client} case study`}
+              <div
+                ref={stageRef}
+                className="relative w-full mx-auto select-none"
+                style={{ height: `${geometry.stageH}px` }}
+                aria-label="Interactive circular project showcase"
+              >
+                {/* Ambient Electric Lemon Stage Glow */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full transition-opacity duration-500"
+                  style={{
+                    width: `${geometry.rx * 2.15}px`,
+                    height: `${geometry.ry * 2.15}px`,
+                    background:
+                      'radial-gradient(circle, rgba(223,255,0,0.12) 0%, rgba(223,255,0,0.03) 42%, transparent 72%)',
+                  }}
+                />
+
+                {/* Outer Glowing Orbital Path */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#DFFF00]/30 shadow-[0_0_55px_rgba(223,255,0,0.08)]"
+                  style={{
+                    width: `${geometry.rx * 2}px`,
+                    height: `${geometry.ry * 2}px`,
+                  }}
+                />
+
+                {/* Secondary Inner Concentric Dashed Track */}
+                <div
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-white/10 ${
+                    isRotationEffectivelyPaused ? '' : 'animate-orbit-ring-slow'
+                  }`}
+                  style={{
+                    width: `${Math.round(geometry.rx * 1.38)}px`,
+                    height: `${Math.round(geometry.ry * 1.38)}px`,
+                  }}
+                />
+
+                {/* Central Prominent Button: "CLICK ME / TO SEE WHAT WE DO" */}
+                <div
+                  className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-25"
+                  style={{
+                    width: `${geometry.hubSize + (geometry.isMobile ? 28 : 42)}px`,
+                    height: `${geometry.hubSize + (geometry.isMobile ? 28 : 42)}px`,
+                  }}
                 >
-                  <img
-                    src={project.image}
-                    alt={`${project.client} — ${project.projectName}`}
-                    referrerPolicy="no-referrer"
-                    loading="lazy"
-                    decoding="async"
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-end p-5">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#D4F631]">
-                      <span>Explore setup</span>
-                      <ArrowUpRight size={14} />
+                  {/* Orbiting Circular Text Ring */}
+                  <svg
+                    viewBox="0 0 220 220"
+                    aria-hidden="true"
+                    className={`pointer-events-none absolute inset-0 w-full h-full ${
+                      isRotationEffectivelyPaused ? '' : 'animate-orbit-ring'
+                    }`}
+                    style={{
+                      animationPlayState: isRotationEffectivelyPaused ? 'paused' : 'running',
+                    }}
+                  >
+                    <defs>
+                      <path
+                        id="lemonOrbitTextPath"
+                        d="M 110, 110 m -92, 0 a 92,92 0 1,1 184,0 a 92,92 0 1,1 -184,0"
+                      />
+                    </defs>
+                    <circle
+                      cx="110"
+                      cy="110"
+                      r="98"
+                      fill="none"
+                      stroke="rgba(223,255,0,0.22)"
+                      strokeWidth="1"
+                      strokeDasharray="4 6"
+                    />
+                    <text
+                      fill="rgba(223,255,0,0.72)"
+                      fontSize="9.5"
+                      fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
+                      fontWeight="600"
+                      letterSpacing="2.8"
+                    >
+                      <textPath href="#lemonOrbitTextPath">
+                        BUILD · SEO · GEO · VISIBILITY · INTERACTIVE SHOWCASE ·
+                      </textPath>
+                    </text>
+                  </svg>
+
+                  {/* Center Hub CTA */}
+                  <button
+                    type="button"
+                    onClick={() => openProject(0)}
+                    className="group absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#0C0C0C] border-2 border-[#DFFF00] flex flex-col items-center justify-center text-center px-3 shadow-[0_0_40px_rgba(223,255,0,0.22)] hover:shadow-[0_0_62px_rgba(223,255,0,0.45)] hover:scale-[1.06] active:scale-[0.97] transition-all duration-300 cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#DFFF00]/45"
+                    style={{
+                      width: `${geometry.hubSize}px`,
+                      height: `${geometry.hubSize}px`,
+                    }}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-1.5 rounded-full border border-[#DFFF00]/25 group-hover:border-[#DFFF00]/55 transition-colors"
+                    />
+                    <span className="relative text-[#DFFF00] font-extrabold uppercase tracking-[0.16em] text-[10px] sm:text-xs lg:text-sm leading-tight">
+                      CLICK ME
                     </span>
-                  </div>
-                </button>
+                    <span className="relative mt-1 sm:mt-1.5 text-white font-bold uppercase tracking-[0.08em] text-[8px] sm:text-[10px] lg:text-[11px] leading-snug max-w-[88%]">
+                      TO SEE WHAT WE DO
+                    </span>
+                  </button>
+                </div>
 
-                {/* Structured Case Study Content */}
-                <div className="p-7 sm:p-8 space-y-5">
-                  {/* Project Meta */}
-                  <div>
-                    <div className="flex items-center flex-wrap gap-x-2 gap-y-1 text-xs text-neutral-400 mb-2">
-                      <span className="font-bold text-white">{project.client}</span>
-                      <span aria-hidden="true" className="text-neutral-600">·</span>
-                      <span>{project.industry}</span>
-                      <span aria-hidden="true" className="text-neutral-600">·</span>
-                      <span className="text-[#D4F631] font-mono text-[11px]">{project.pillarTag}</span>
-                    </div>
-                    <h3 className="text-xl font-bold text-white tracking-tight">
-                      {project.projectName}
-                    </h3>
-                  </div>
+                {/* 3 Orbiting Project Previews */}
+                {PROJECTS.map((project, idx) => {
+                  const isHovered = hoveredId === project.id;
+                  const isAnotherHovered = hoveredId !== null && !isHovered;
 
-                  {/* Challenge */}
-                  <div className="space-y-1">
-                    <div className="text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
-                      Challenge
-                    </div>
-                    <p className="text-sm text-neutral-400 leading-relaxed">
-                      {project.challenge}
-                    </p>
-                  </div>
+                  return (
+                    <div
+                      key={project.id}
+                      ref={(el) => {
+                        nodeRefs.current[idx] = el;
+                      }}
+                      className="absolute left-1/2 top-1/2 will-change-transform"
+                    >
+                      <div style={{ width: `${geometry.nodeW}px` }}>
+                      <button
+                        type="button"
+                        onClick={() => openProject(idx)}
+                        onMouseEnter={() => setHoveredId(project.id)}
+                        onMouseLeave={() => setHoveredId((prev) => (prev === project.id ? null : prev))}
+                        onFocus={() => setHoveredId(project.id)}
+                        onBlur={() => setHoveredId((prev) => (prev === project.id ? null : prev))}
+                        aria-label={`Explore ${project.client} — ${project.projectName}`}
+                        className={`w-full text-left rounded-2xl overflow-hidden border bg-[#0F0F0F] transition-all duration-300 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DFFF00] ${
+                          isHovered
+                            ? 'scale-[1.08] border-[#DFFF00] shadow-[0_18px_48px_rgba(0,0,0,0.8),0_0_32px_rgba(223,255,0,0.28)]'
+                            : isAnotherHovered
+                            ? 'scale-[0.96] border-white/10 opacity-60 shadow-xl'
+                            : 'border-white/15 hover:border-[#DFFF00]/75 shadow-[0_14px_34px_rgba(0,0,0,0.72)]'
+                        }`}
+                      >
+                        {/* Project Thumbnail Frame */}
+                        <div className="relative aspect-[4/3] w-full bg-neutral-900 overflow-hidden border-b border-white/10">
+                          <img
+                            src={project.image}
+                            alt={`${project.client} — ${project.projectName}`}
+                            loading="eager"
+                            decoding="async"
+                            referrerPolicy="no-referrer"
+                            className={`w-full h-full object-cover transition-transform duration-500 ${
+                              isHovered ? 'scale-[1.06]' : 'scale-100'
+                            }`}
+                          />
+                          <div
+                            aria-hidden="true"
+                            className={`pointer-events-none absolute inset-0 transition-opacity duration-300 ${
+                              isHovered
+                                ? 'bg-gradient-to-t from-black/80 via-black/15 to-transparent opacity-100'
+                                : 'bg-gradient-to-t from-black/55 via-transparent to-transparent opacity-80'
+                            }`}
+                          />
 
-                  {/* Scope Included */}
-                  <div className="pt-4 border-t border-white/5 space-y-2">
-                    <div className="text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
-                      What We Build
-                    </div>
-                    <ul className="space-y-1.5">
-                      {project.ourWork.map((item, idx) => (
-                        <li key={idx} className="flex items-start gap-2 text-xs text-neutral-300">
-                          <Check size={13} className="text-[#D4F631] shrink-0 mt-0.5" />
-                          <span>{item}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
+                          {/* Project Index + Hover Pill Indicator */}
+                          <div className="absolute top-2 left-2 right-2 flex items-center justify-between gap-1 pointer-events-none">
+                            <span className="px-1.5 py-0.5 rounded bg-black/75 border border-white/15 font-mono text-[9px] sm:text-[10px] font-bold text-[#DFFF00]">
+                              {project.indexLabel}
+                            </span>
+                            {isHovered && !geometry.isMobile && (
+                              <span className="px-2 py-0.5 rounded bg-[#DFFF00] text-[#0A0A0A] font-bold text-[10px] inline-flex items-center gap-1 shadow-md">
+                                <span>Explore Project</span>
+                                <ArrowRight size={10} className="stroke-[2.75]" />
+                              </span>
+                            )}
+                          </div>
+                        </div>
 
-                  {/* Evidence */}
-                  <div className="pt-4 border-t border-white/5 space-y-1">
-                    <div className="text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
-                      Evidence
+                        {/* Node Label — Always Recognizable; Richer Details on Hover */}
+                        <div className="px-2.5 py-2 sm:px-3.5 sm:py-3 bg-[#0E0E0E]">
+                          <div className="flex items-center justify-between gap-1.5">
+                            <span className="text-[11px] sm:text-xs font-bold text-white truncate">
+                              {project.client}
+                            </span>
+                            <span className="hidden sm:inline-block font-mono text-[9px] font-semibold text-[#DFFF00] shrink-0">
+                              {project.pillarTag}
+                            </span>
+                          </div>
+
+                          <div
+                            className={`overflow-hidden transition-all duration-300 ${
+                              isHovered && !geometry.isMobile
+                                ? 'max-h-14 opacity-100 mt-1'
+                                : 'max-h-0 sm:max-h-6 opacity-80 mt-0.5'
+                            }`}
+                          >
+                            <div className="text-[10px] sm:text-[11px] font-medium text-neutral-300 truncate">
+                              {project.projectName}
+                            </div>
+                          </div>
+                        </div>
+                      </button>
+                      </div>
                     </div>
-                    <p className="text-xs font-medium text-neutral-200 leading-relaxed">
-                      {project.evidence}
-                    </p>
-                  </div>
+                  );
+                })}
+              </div>
+
+              {/* Direct Project Navigation Bar Underneath Orbit (Accessible on Mobile & Desktop) */}
+              <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-white/10">
+                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 w-full sm:w-auto">
+                  {PROJECTS.map((project, idx) => (
+                    <button
+                      key={project.id}
+                      type="button"
+                      onClick={() => openProject(idx)}
+                      onMouseEnter={() => setHoveredId(project.id)}
+                      onMouseLeave={() => setHoveredId(null)}
+                      className={`px-3.5 py-2 rounded-xl border text-left transition-all cursor-pointer inline-flex items-center gap-2 text-xs ${
+                        hoveredId === project.id
+                          ? 'border-[#DFFF00] bg-[#161616] text-white'
+                          : 'border-white/10 bg-[#0E0E0E] text-neutral-300 hover:border-[#DFFF00]/50 hover:text-white'
+                      }`}
+                    >
+                      <span className="font-mono text-[10px] font-bold text-[#DFFF00]">
+                        {project.indexLabel}
+                      </span>
+                      <span className="font-semibold">{project.client}</span>
+                    </button>
+                  ))}
+                </div>
+
+                <div className="text-[11px] font-mono text-neutral-500 hidden md:flex items-center gap-2 shrink-0">
+                  <Sparkles size={12} className="text-[#DFFF00]" />
+                  <span>Hover any preview to pause · Click to explore</span>
                 </div>
               </div>
+            </motion.div>
+          ) : (
+            /* =========================================================
+             * STAGE 2: EXPANDED INTERACTIVE PORTFOLIO EXPLORATION VIEW
+             * ========================================================= */
+            activeProject && (
+              <motion.div
+                key="exploration-view"
+                initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -10 }}
+                transition={{ duration: prefersReducedMotion ? 0 : 0.3, ease: [0.22, 1, 0.36, 1] }}
+                className="space-y-6"
+              >
+                {/* Exploration Navigation Bar */}
+                <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-white/10">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedIndex(null)}
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full border border-white/15 bg-[#111111] hover:border-[#DFFF00] text-xs font-bold text-white hover:text-[#DFFF00] transition-colors cursor-pointer"
+                  >
+                    <ArrowLeft size={14} />
+                    <span>Back to Orbit</span>
+                  </button>
 
-              {/* Next Step Footer */}
-              <div className="px-7 sm:px-8 pb-7 pt-4 border-t border-white/5 flex items-center justify-between gap-4">
-                <button
-                  onClick={() => setPreviewProject(project)}
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-white hover:text-[#D4F631] transition-colors cursor-pointer"
-                >
-                  <span>View details</span>
-                  <ExternalLink size={13} />
-                </button>
+                  {/* Project Selector Strip */}
+                  <div
+                    className="flex flex-wrap items-center gap-2"
+                    role="tablist"
+                    aria-label="Select portfolio project"
+                  >
+                    {PROJECTS.map((project, idx) => {
+                      const active = idx === selectedIndex;
+                      return (
+                        <button
+                          key={project.id}
+                          type="button"
+                          role="tab"
+                          aria-selected={active}
+                          onClick={() => setSelectedIndex(idx)}
+                          className={`px-3.5 py-2 rounded-full text-xs font-bold transition-all cursor-pointer inline-flex items-center gap-1.5 ${
+                            active
+                              ? 'bg-[#DFFF00] text-[#0A0A0A] shadow-md shadow-[#DFFF00]/20'
+                              : 'bg-[#111111] border border-white/10 text-neutral-300 hover:border-white/30 hover:text-white'
+                          }`}
+                        >
+                          <span
+                            className={`font-mono text-[10px] ${
+                              active ? 'text-[#0A0A0A]/80' : 'text-[#DFFF00]'
+                            }`}
+                          >
+                            {project.indexLabel}
+                          </span>
+                          <span>{project.client}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
 
-                <button
-                  onClick={() => onInquireProject(project.serviceOption)}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#D4F631] hover:underline transition-colors cursor-pointer"
-                >
-                  <span>Discuss a similar project</span>
-                  <ArrowUpRight size={13} />
-                </button>
-              </div>
-            </article>
-          ))}
-        </div>
+                  {/* Prev / Next + Close */}
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleStepProject(-1)}
+                      aria-label="Previous project"
+                      className="w-9 h-9 rounded-full border border-white/15 bg-[#111111] hover:border-[#DFFF00] text-neutral-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+                    >
+                      <ChevronLeft size={16} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleStepProject(1)}
+                      aria-label="Next project"
+                      className="w-9 h-9 rounded-full border border-white/15 bg-[#111111] hover:border-[#DFFF00] text-neutral-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+                    >
+                      <ChevronRight size={16} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedIndex(null)}
+                      aria-label="Close project exploration"
+                      className="w-9 h-9 rounded-full border border-white/15 bg-[#111111] hover:border-white/40 text-neutral-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+                    >
+                      <X size={15} />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Animated Project Spotlight Card */}
+                <AnimatePresence mode="wait">
+                  <motion.article
+                    key={activeProject.id}
+                    initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, x: 16 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, x: -16 }}
+                    transition={{
+                      duration: prefersReducedMotion ? 0 : 0.24,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                    className="rounded-2xl border border-[#DFFF00]/30 bg-[#0F0F0F] overflow-hidden shadow-[0_24px_64px_rgba(0,0,0,0.75)]"
+                  >
+                    <div className="grid grid-cols-1 lg:grid-cols-12">
+                      {/* Left Visual Preview Stage */}
+                      <div className="lg:col-span-6 p-5 sm:p-8 bg-[#0A0A0A] border-b lg:border-b-0 lg:border-r border-white/10 flex flex-col justify-between gap-4">
+                        <button
+                          type="button"
+                          onClick={() => setLightboxOpen(true)}
+                          className="group relative w-full aspect-[4/3] rounded-xl overflow-hidden bg-neutral-900 border border-white/15 hover:border-[#DFFF00]/60 transition-colors cursor-pointer block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DFFF00]"
+                          aria-label={`View larger preview of ${activeProject.client}`}
+                        >
+                          <img
+                            src={activeProject.image}
+                            alt={`${activeProject.client} — ${activeProject.projectName}`}
+                            loading="eager"
+                            decoding="async"
+                            referrerPolicy="no-referrer"
+                            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                          />
+                        </button>
+
+                        <div className="flex items-center justify-between gap-3 text-xs text-neutral-400">
+                          <span className="font-mono text-[#D4F631]">
+                            {activeProject.indexLabel} / 0{PROJECTS.length} · {activeProject.industry}
+                          </span>
+                          <span className="font-mono text-[11px] text-neutral-500">
+                            Click preview to enlarge
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Right Structured Case Details */}
+                      <div className="lg:col-span-6 p-6 sm:p-8 lg:p-10 flex flex-col justify-between gap-6">
+                        <div className="space-y-6">
+                          <div>
+                            <div className="flex items-center flex-wrap gap-x-2 gap-y-1 text-xs text-neutral-400 mb-2">
+                              <span className="font-bold text-white">{activeProject.client}</span>
+                              <span aria-hidden="true" className="text-neutral-600">·</span>
+                              <span>{activeProject.industry}</span>
+                              <span aria-hidden="true" className="text-neutral-600">·</span>
+                              <span className="text-[#DFFF00] font-mono text-[11px]">
+                                {activeProject.pillarTag}
+                              </span>
+                            </div>
+                            <h3 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight leading-snug">
+                              {activeProject.projectName}
+                            </h3>
+                          </div>
+
+                          {/* Challenge */}
+                          <div className="space-y-1.5">
+                            <div className="text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
+                              Challenge
+                            </div>
+                            <p className="text-sm sm:text-base text-neutral-300 leading-relaxed">
+                              {activeProject.challenge}
+                            </p>
+                          </div>
+
+                          {/* What We Build */}
+                          <div className="pt-4 border-t border-white/10 space-y-2.5">
+                            <div className="text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
+                              What We Build
+                            </div>
+                            <ul className="space-y-2">
+                              {activeProject.ourWork.map((item, iIdx) => (
+                                <li
+                                  key={iIdx}
+                                  className="flex items-start gap-2.5 text-sm text-neutral-200"
+                                >
+                                  <Check
+                                    size={15}
+                                    className="text-[#DFFF00] shrink-0 mt-0.5"
+                                  />
+                                  <span>{item}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+
+                          {/* Outcome */}
+                          <div className="pt-4 border-t border-white/10 space-y-1.5">
+                            <div className="text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
+                              Outcome
+                            </div>
+                            <p className="text-sm font-semibold text-white leading-relaxed">
+                              {activeProject.evidence}
+                            </p>
+                          </div>
+                        </div>
+
+                        {/* Actions Footer */}
+                        <div className="pt-5 border-t border-white/10 flex flex-wrap items-center justify-between gap-4">
+                          <button
+                            type="button"
+                            onClick={() => onInquireProject(activeProject.serviceOption)}
+                            className="px-6 py-3 rounded-full bg-[#DFFF00] text-[#0A0A0A] font-extrabold text-xs sm:text-sm tracking-tight hover:bg-[#d2f200] active:scale-[0.98] transition-all inline-flex items-center gap-2 cursor-pointer whitespace-nowrap shadow-lg shadow-[#DFFF00]/15"
+                          >
+                            <span>Discuss a similar project</span>
+                            <ArrowUpRight size={15} className="stroke-[2.5]" />
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => handleStepProject(1)}
+                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-neutral-300 hover:text-[#DFFF00] transition-colors cursor-pointer"
+                          >
+                            <span>Next project</span>
+                            <ArrowRight size={14} />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </motion.article>
+                </AnimatePresence>
+              </motion.div>
+            )
+          )}
+        </AnimatePresence>
       </div>
 
-      {/* Case Study Detail Modal */}
-      {previewProject && (
+      {/* Image Preview Lightbox */}
+      {lightboxOpen && activeProject && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/90"
-          onClick={() => setPreviewProject(null)}
+          onClick={() => setLightboxOpen(false)}
           role="dialog"
           aria-modal="true"
-          aria-label={previewProject.projectName}
+          aria-label={`${activeProject.client} preview`}
         >
           <div
-            className="relative w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl border border-white/15 bg-[#0E0E0E] shadow-2xl"
+            className="relative w-full max-w-4xl rounded-2xl border border-white/15 bg-[#0E0E0E] overflow-hidden shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <button
-              onClick={() => setPreviewProject(null)}
-              className="absolute top-4 right-4 z-10 p-2 rounded-full bg-black/80 text-neutral-300 hover:text-white border border-white/15 transition-colors cursor-pointer"
-              aria-label="Close case study"
+              type="button"
+              onClick={() => setLightboxOpen(false)}
+              className="absolute top-3 right-3 z-10 w-10 h-10 rounded-full bg-black/80 text-neutral-300 hover:text-white border border-white/15 flex items-center justify-center transition-colors cursor-pointer"
+              aria-label="Close preview"
             >
               <X size={18} />
             </button>
 
-            <div className="aspect-[16/9] w-full bg-neutral-900 border-b border-white/10 overflow-hidden">
+            <div className="aspect-[16/9] w-full bg-neutral-900 overflow-hidden">
               <img
-                src={previewProject.image}
-                alt={`${previewProject.client} preview`}
+                src={activeProject.image}
+                alt={`${activeProject.client} — ${activeProject.projectName}`}
                 referrerPolicy="no-referrer"
-                className="w-full h-full object-cover"
+                className="w-full h-full object-contain bg-[#0A0A0A]"
               />
-            </div>
-
-            <div className="p-7 sm:p-10 space-y-6">
-              <div>
-                <div className="flex items-center gap-2 text-xs text-neutral-400 mb-1.5">
-                  <span className="font-bold text-white">{previewProject.client}</span>
-                  <span aria-hidden="true">·</span>
-                  <span>{previewProject.industry}</span>
-                  <span aria-hidden="true">·</span>
-                  <span className="text-[#D4F631] font-mono">{previewProject.pillarTag}</span>
-                </div>
-                <h3 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-                  {previewProject.projectName}
-                </h3>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="p-5 rounded-xl bg-[#141414] border border-white/10 space-y-2">
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-[#D4F631]">
-                    Challenge
-                  </div>
-                  <p className="text-sm text-neutral-300 leading-relaxed">
-                    {previewProject.challenge}
-                  </p>
-                </div>
-
-                <div className="p-5 rounded-xl bg-[#141414] border border-white/10 space-y-2">
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-[#D4F631]">
-                    Evidence
-                  </div>
-                  <p className="text-sm text-white font-medium leading-relaxed">
-                    {previewProject.evidence}
-                  </p>
-                </div>
-              </div>
-
-              <div className="space-y-3">
-                <div className="text-xs font-bold uppercase tracking-wider text-neutral-400">
-                  What We Build
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  {previewProject.ourWork.map((item, idx) => (
-                    <div
-                      key={idx}
-                      className="p-3.5 rounded-lg bg-[#121212] border border-white/5 flex items-start gap-2 text-xs text-neutral-200"
-                    >
-                      <Check size={14} className="text-[#D4F631] shrink-0 mt-0.5" />
-                      <span>{item}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-white/10">
-                <span className="text-xs text-neutral-400">
-                  Apply a similar scope to your business
-                </span>
-                <button
-                  onClick={() => {
-                    const option = previewProject.serviceOption;
-                    setPreviewProject(null);
-                    onInquireProject(option);
-                  }}
-                  className="px-6 py-3 rounded-full bg-[#D4F631] text-[#0A0A0A] font-bold text-xs tracking-wide hover:bg-[#c4e622] transition-colors inline-flex items-center gap-2 cursor-pointer whitespace-nowrap"
-                >
-                  <span>Discuss a similar project</span>
-                  <ArrowUpRight size={14} />
-                </button>
-              </div>
             </div>
           </div>
         </div>

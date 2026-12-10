@@ -4,7 +4,6 @@
  */
 
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
 import {
   ArrowRight,
   Check,
@@ -17,6 +16,8 @@ import {
   Globe,
 } from 'lucide-react';
 import studioPreviewImg from '../assets/images/coastal_timber_studio_1794989977015.jpg';
+import studioPreviewWebp from '../assets/images/coastal_timber_studio_1794989977015.webp';
+import studioPreviewWebpSmall from '../assets/images/coastal_timber_studio_1794989977015-480w.webp';
 
 export type ServiceId = 'build' | 'grow';
 
@@ -147,7 +148,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
             <div className="flex items-center justify-between w-full mb-2">
               <span
                 className={`font-mono text-xs font-bold tabular-nums ${
-                  activeServiceId === 'build' ? 'text-[#0A0A0A]/75' : 'text-neutral-500'
+                  activeServiceId === 'build' ? 'text-[#0A0A0A]/80' : 'text-neutral-400'
                 }`}
               >
                 01 / BUILD
@@ -185,7 +186,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
             <div className="flex items-center justify-between w-full mb-2">
               <span
                 className={`font-mono text-xs font-bold tabular-nums ${
-                  activeServiceId === 'grow' ? 'text-[#0A0A0A]/75' : 'text-neutral-500'
+                  activeServiceId === 'grow' ? 'text-[#0A0A0A]/80' : 'text-neutral-400'
                 }`}
               >
                 02 / GROW
@@ -210,17 +211,9 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
           </button>
         </div>
 
-        <AnimatePresence mode="wait" initial={false}>
         {/* SERVICE 01: BUILD */}
         {activeServiceId === 'build' && (
-          <motion.div
-            key="service-panel-build"
-            initial={{ opacity: 0, height: 0, marginTop: 0 }}
-            animate={{ opacity: 1, height: 'auto', marginTop: 32 }}
-            exit={{ opacity: 0, height: 0, marginTop: 0 }}
-            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-            className="overflow-hidden"
-          >
+          <div className="mt-8 overflow-hidden animate-panel-in">
           <div
             role="tabpanel"
             className="rounded-2xl border border-white/10 bg-[#0F0F0F] p-7 sm:p-11 lg:p-12 space-y-12"
@@ -289,12 +282,23 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
 
                   <div className="p-5 sm:p-6 space-y-4">
                     <div className="aspect-[16/10] rounded-lg overflow-hidden bg-neutral-900 border border-white/10">
-                      <img
-                        src={studioPreviewImg}
-                        alt="Architectural house by water designed for responsive web presentation"
-                        referrerPolicy="no-referrer"
-                        className="w-full h-full object-cover"
-                      />
+                      <picture>
+                        <source
+                          type="image/webp"
+                          srcSet={`${studioPreviewWebpSmall} 480w, ${studioPreviewWebp} 800w`}
+                          sizes="(max-width: 1024px) 92vw, 560px"
+                        />
+                        <img
+                          src={studioPreviewImg}
+                          alt="Architectural house by water designed for responsive web presentation"
+                          width={800}
+                          height={597}
+                          loading="lazy"
+                          decoding="async"
+                          referrerPolicy="no-referrer"
+                          className="w-full h-full object-cover"
+                        />
+                      </picture>
                     </div>
 
                     <div className="space-y-1.5">
@@ -360,19 +364,12 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
               </div>
             </div>
           </div>
-          </motion.div>
+          </div>
         )}
 
         {/* SERVICE 02: GROW */}
         {activeServiceId === 'grow' && (
-          <motion.div
-            key="service-panel-grow"
-            initial={{ opacity: 0, height: 0, marginTop: 0 }}
-            animate={{ opacity: 1, height: 'auto', marginTop: 32 }}
-            exit={{ opacity: 0, height: 0, marginTop: 0 }}
-            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-            className="overflow-hidden"
-          >
+          <div className="mt-8 overflow-hidden animate-panel-in">
           <div
             role="tabpanel"
             className="rounded-2xl border border-white/10 bg-[#0F0F0F] p-7 sm:p-11 lg:p-12 space-y-12"
@@ -582,9 +579,8 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
               ))}
             </div>
           </div>
-          </motion.div>
+          </div>
         )}
-        </AnimatePresence>
       </div>
     </section>
   );

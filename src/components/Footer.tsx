@@ -33,9 +33,10 @@ export const Footer: React.FC<FooterProps> = ({
             <button
               onClick={scrollToTop}
               className="text-left cursor-pointer"
-              aria-label="Back to top"
+              title="Back to top"
             >
               <LemonLogo size="sm" />
+              <span className="sr-only"> — Back to top</span>
             </button>
             <p className="text-xs sm:text-sm text-neutral-400 max-w-xs leading-relaxed">
               Websites &amp; search visibility. Digital growth made simple.
@@ -44,9 +45,9 @@ export const Footer: React.FC<FooterProps> = ({
 
           {/* Main Navigation Links */}
           <div className="lg:col-span-2 space-y-4">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-white">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-white">
               Navigation
-            </h4>
+            </h3>
             <ul className="space-y-2.5 text-xs text-neutral-400">
               <li>
                 <button
@@ -93,9 +94,9 @@ export const Footer: React.FC<FooterProps> = ({
 
           {/* Services Links */}
           <div className="lg:col-span-3 space-y-4">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-white">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-white">
               Services
-            </h4>
+            </h3>
             <ul className="space-y-2.5 text-xs text-neutral-400">
               <li>
                 <button
@@ -118,9 +119,9 @@ export const Footer: React.FC<FooterProps> = ({
 
           {/* Contact Information */}
           <div className="lg:col-span-3 space-y-4">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-white">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-white">
               Contact
-            </h4>
+            </h3>
             <ul className="space-y-3 text-xs text-neutral-400">
               <li>
                 <a
@@ -149,7 +150,7 @@ export const Footer: React.FC<FooterProps> = ({
         </div>
 
         {/* Bottom Legal & Copyright Bar */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-neutral-500">
+        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-neutral-400">
           <div>
             © {new Date().getFullYear()} {AGENCY_CONTACT.company} · All rights reserved.
           </div>
