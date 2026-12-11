@@ -40,7 +40,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
             <span className="text-[#D4F631]">Let&apos;s talk.</span>
           </h2>
           <p className="text-neutral-300 text-sm sm:text-base mt-4 leading-relaxed">
-            Pick what fits your project step by step, or skip straight ahead with just your email.
+            Start step by step, or skip straight to email.
           </p>
         </div>
 

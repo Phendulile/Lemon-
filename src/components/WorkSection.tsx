@@ -14,7 +14,6 @@ import {
   ChevronRight,
   Pause,
   Play,
-  Sparkles,
   X,
 } from 'lucide-react';
 import veloPreview from '../assets/images/work_vanguard_web_1794559737325.jpg';
@@ -115,9 +114,9 @@ function computeGeometry(width: number): StageGeometry {
     const rx = Math.min(228, (width - nodeW) * 0.48);
     return { rx, ry: 200, nodeW, hubSize: 132, stageH: 600, isMobile: false };
   }
-  const nodeW = 108;
-  const rx = Math.max(88, Math.min(115, (width - nodeW) * 0.48));
-  return { rx, ry: 148, nodeW, hubSize: 92, stageH: 436, isMobile: true };
+  const nodeW = 104;
+  const rx = Math.max(90, Math.min(118, (width - nodeW) * 0.48));
+  return { rx, ry: 156, nodeW, hubSize: 100, stageH: 452, isMobile: true };
 }
 
 export const WorkSection: React.FC<WorkSectionProps> = ({ onInquireProject }) => {
@@ -309,7 +308,7 @@ export const WorkSection: React.FC<WorkSectionProps> = ({ onInquireProject }) =>
               What we <span className="text-[#DFFF00]">do.</span>
             </h2>
             <p className="text-neutral-400 text-sm sm:text-base max-w-md leading-relaxed">
-              Example website, SEO, and local visibility setups we craft for your business.
+              Websites, SEO, and local visibility.
             </p>
           </div>
 
@@ -390,15 +389,15 @@ export const WorkSection: React.FC<WorkSectionProps> = ({ onInquireProject }) =>
                   }}
                 />
 
-                {/* Central Prominent Button: "CLICK ME / TO SEE WHAT WE DO" */}
+                {/* Central Prominent Button: "Discover" */}
                 <div
                   className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-25"
                   style={{
-                    width: `${geometry.hubSize + (geometry.isMobile ? 28 : 42)}px`,
-                    height: `${geometry.hubSize + (geometry.isMobile ? 28 : 42)}px`,
+                    width: `${geometry.hubSize + (geometry.isMobile ? 22 : 34)}px`,
+                    height: `${geometry.hubSize + (geometry.isMobile ? 22 : 34)}px`,
                   }}
                 >
-                  {/* Orbiting Circular Text Ring */}
+                  {/* Subtle Rotating Circular Dashed Border */}
                   <svg
                     viewBox="0 0 220 220"
                     aria-hidden="true"
@@ -409,39 +408,24 @@ export const WorkSection: React.FC<WorkSectionProps> = ({ onInquireProject }) =>
                       animationPlayState: isRotationEffectivelyPaused ? 'paused' : 'running',
                     }}
                   >
-                    <defs>
-                      <path
-                        id="lemonOrbitTextPath"
-                        d="M 110, 110 m -92, 0 a 92,92 0 1,1 184,0 a 92,92 0 1,1 -184,0"
-                      />
-                    </defs>
                     <circle
                       cx="110"
                       cy="110"
-                      r="98"
+                      r="102"
                       fill="none"
-                      stroke="rgba(223,255,0,0.22)"
-                      strokeWidth="1"
-                      strokeDasharray="4 6"
+                      stroke="rgba(223,255,0,0.34)"
+                      strokeWidth="1.25"
+                      strokeDasharray="6 8"
                     />
-                    <text
-                      fill="rgba(223,255,0,0.72)"
-                      fontSize="9.5"
-                      fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
-                      fontWeight="600"
-                      letterSpacing="2.8"
-                    >
-                      <textPath href="#lemonOrbitTextPath">
-                        BUILD · SEO · GEO · VISIBILITY · INTERACTIVE SHOWCASE ·
-                      </textPath>
-                    </text>
+                    <circle cx="110" cy="8" r="3" fill="#DFFF00" />
                   </svg>
 
                   {/* Center Hub CTA */}
                   <button
                     type="button"
                     onClick={() => openProject(0)}
-                    className="group absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#0C0C0C] border-2 border-[#DFFF00] flex flex-col items-center justify-center text-center px-3 shadow-[0_0_40px_rgba(223,255,0,0.22)] hover:shadow-[0_0_62px_rgba(223,255,0,0.45)] hover:scale-[1.06] active:scale-[0.97] transition-all duration-300 cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#DFFF00]/45"
+                    aria-label="Discover portfolio projects"
+                    className="group absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#0C0C0C] border-2 border-[#DFFF00] flex items-center justify-center text-center px-3 shadow-[0_0_36px_rgba(223,255,0,0.22)] hover:shadow-[0_0_58px_rgba(223,255,0,0.45)] hover:scale-[1.06] active:scale-[0.97] transition-all duration-300 cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#DFFF00]/45"
                     style={{
                       width: `${geometry.hubSize}px`,
                       height: `${geometry.hubSize}px`,
@@ -449,13 +433,10 @@ export const WorkSection: React.FC<WorkSectionProps> = ({ onInquireProject }) =>
                   >
                     <span
                       aria-hidden="true"
-                      className="pointer-events-none absolute inset-1.5 rounded-full border border-[#DFFF00]/25 group-hover:border-[#DFFF00]/55 transition-colors"
+                      className="pointer-events-none absolute inset-1.5 rounded-full border border-[#DFFF00]/25 group-hover:border-[#DFFF00]/60 transition-colors"
                     />
-                    <span className="relative text-[#DFFF00] font-extrabold uppercase tracking-[0.16em] text-[10px] sm:text-xs lg:text-sm leading-tight">
-                      CLICK ME
-                    </span>
-                    <span className="relative mt-1 sm:mt-1.5 text-white font-bold uppercase tracking-[0.08em] text-[8px] sm:text-[10px] lg:text-[11px] leading-snug max-w-[88%]">
-                      TO SEE WHAT WE DO
+                    <span className="relative text-[#DFFF00] font-extrabold uppercase tracking-[0.08em] sm:tracking-[0.14em] text-[11px] sm:text-sm lg:text-base leading-none">
+                      Discover
                     </span>
                   </button>
                 </div>
@@ -578,11 +559,6 @@ export const WorkSection: React.FC<WorkSectionProps> = ({ onInquireProject }) =>
                     </button>
                   ))}
                 </div>
-
-                <div className="text-[11px] font-mono text-neutral-500 hidden md:flex items-center gap-2 shrink-0">
-                  <Sparkles size={12} className="text-[#DFFF00]" />
-                  <span>Hover any preview to pause · Click to explore</span>
-                </div>
               </div>
             </motion.div>
           ) : (
@@ -704,13 +680,8 @@ export const WorkSection: React.FC<WorkSectionProps> = ({ onInquireProject }) =>
                           />
                         </button>
 
-                        <div className="flex items-center justify-between gap-3 text-xs text-neutral-400">
-                          <span className="font-mono text-[#D4F631]">
-                            {activeProject.indexLabel} / 0{PROJECTS.length} · {activeProject.industry}
-                          </span>
-                          <span className="font-mono text-[11px] text-neutral-500">
-                            Click preview to enlarge
-                          </span>
+                        <div className="text-xs font-mono text-[#D4F631]">
+                          {activeProject.indexLabel} / 0{PROJECTS.length} · {activeProject.industry}
                         </div>
                       </div>
 

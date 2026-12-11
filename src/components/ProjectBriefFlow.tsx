@@ -8,16 +8,7 @@ import {
   ArrowRight,
   Check,
   CheckCircle2,
-  Compass,
-  Globe,
   Loader2,
-  MapPin,
-  RefreshCw,
-  Rocket,
-  ShieldCheck,
-  ShoppingBag,
-  Sparkles,
-  Target,
 } from 'lucide-react';
 import { AGENCY_CONTACT } from '../config/contact.ts';
 
@@ -35,31 +26,26 @@ const BUILD_OPTIONS = [
     id: 'Business website',
     title: 'Business website',
     hint: 'Full company site built to win clients',
-    icon: Globe,
   },
   {
     id: 'Landing page',
     title: 'Landing page',
     hint: 'Focused page for a campaign or offer',
-    icon: Rocket,
   },
   {
     id: 'Website redesign',
     title: 'Website redesign',
     hint: 'Upgrade look, speed & search rankings',
-    icon: RefreshCw,
   },
   {
     id: 'Online shop / booking',
     title: 'Online shop / booking',
     hint: 'Sell products or take direct bookings',
-    icon: ShoppingBag,
   },
   {
     id: 'Not sure yet',
     title: 'Not sure yet',
     hint: 'Help us recommend the right setup',
-    icon: Compass,
   },
 ] as const;
 
@@ -67,22 +53,18 @@ const GOAL_OPTIONS = [
   {
     id: 'Generate enquiries & leads',
     title: 'Generate enquiries & leads',
-    icon: Target,
   },
   {
     id: 'Present business & build trust',
     title: 'Present business & build trust',
-    icon: ShieldCheck,
   },
   {
     id: 'Get found on Google & Maps',
     title: 'Get found on Google & Maps',
-    icon: MapPin,
   },
   {
     id: 'Launch a new offer',
     title: 'Launch a new offer',
-    icon: Sparkles,
   },
 ] as const;
 
@@ -447,7 +429,6 @@ export const ProjectBriefFlow: React.FC<ProjectBriefFlowProps> = ({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {BUILD_OPTIONS.map((option, idx) => {
-                const Icon = option.icon;
                 const isSelected = formData.websiteType === option.id;
                 const isLastOdd = idx === BUILD_OPTIONS.length - 1;
                 return (
@@ -456,7 +437,7 @@ export const ProjectBriefFlow: React.FC<ProjectBriefFlowProps> = ({
                     type="button"
                     aria-pressed={isSelected}
                     onClick={() => handleSelectWebsiteType(option.id)}
-                    className={`group p-3.5 rounded-xl border text-left transition-all duration-200 cursor-pointer flex items-start gap-3 ${
+                    className={`group p-4 rounded-xl border text-left transition-all duration-200 cursor-pointer flex items-start justify-between gap-3 ${
                       isLastOdd ? 'sm:col-span-2' : ''
                     } ${
                       isSelected
@@ -464,26 +445,15 @@ export const ProjectBriefFlow: React.FC<ProjectBriefFlowProps> = ({
                         : 'bg-neutral-900/70 border-white/10 hover:border-white/25 hover:bg-neutral-900'
                     }`}
                   >
-                    <div
-                      className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
-                        isSelected
-                          ? 'bg-[#D4F631] text-[#0A0A0A]'
-                          : 'bg-neutral-800 text-neutral-300 group-hover:text-[#D4F631]'
-                      }`}
-                    >
-                      <Icon size={17} />
-                    </div>
                     <div className="min-w-0 flex-1">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs sm:text-sm font-bold text-white">
-                          {option.title}
-                        </span>
-                        {isSelected && <Check size={14} className="text-[#D4F631] shrink-0" />}
+                      <div className="text-xs sm:text-sm font-bold text-white">
+                        {option.title}
                       </div>
-                      <p className="text-[11px] text-neutral-400 mt-0.5 leading-snug">
+                      <p className="text-[11px] text-neutral-400 mt-1 leading-snug">
                         {option.hint}
                       </p>
                     </div>
+                    {isSelected && <Check size={15} className="text-[#D4F631] shrink-0 mt-0.5" />}
                   </button>
                 );
               })}
@@ -512,7 +482,6 @@ export const ProjectBriefFlow: React.FC<ProjectBriefFlowProps> = ({
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     {GOAL_OPTIONS.map((goal) => {
-                      const Icon = goal.icon;
                       const isSelected = formData.purpose === goal.id;
                       return (
                         <button
@@ -520,25 +489,16 @@ export const ProjectBriefFlow: React.FC<ProjectBriefFlowProps> = ({
                           type="button"
                           aria-pressed={isSelected}
                           onClick={() => handleSelectPurpose(goal.id)}
-                          className={`p-3 rounded-xl border text-left transition-all duration-200 cursor-pointer flex items-center gap-3 ${
+                          className={`p-3.5 rounded-xl border text-left transition-all duration-200 cursor-pointer flex items-center justify-between gap-3 ${
                             isSelected
                               ? 'bg-[#D4F631]/12 border-[#D4F631] shadow-[0_0_20px_rgba(212,246,49,0.1)]'
                               : 'bg-neutral-900/70 border-white/10 hover:border-white/25 hover:bg-neutral-900'
                           }`}
                         >
-                          <div
-                            className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
-                              isSelected
-                                ? 'bg-[#D4F631] text-[#0A0A0A]'
-                                : 'bg-neutral-800 text-neutral-300'
-                            }`}
-                          >
-                            <Icon size={15} />
-                          </div>
-                          <span className="text-xs font-semibold text-white flex-1 leading-snug">
+                          <span className="text-xs sm:text-sm font-semibold text-white leading-snug">
                             {goal.title}
                           </span>
-                          {isSelected && <Check size={14} className="text-[#D4F631] shrink-0" />}
+                          {isSelected && <Check size={15} className="text-[#D4F631] shrink-0" />}
                         </button>
                       );
                     })}

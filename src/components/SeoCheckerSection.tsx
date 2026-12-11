@@ -19,6 +19,7 @@ import {
   AlertTriangle,
   FileSearch,
   ArrowRight,
+  Check,
 } from 'lucide-react';
 import {
   buildEmptyStrategyReport,
@@ -1387,12 +1388,31 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
           )}
         </div>
 
-        <p className="text-center text-sm sm:text-base text-neutral-300 leading-relaxed max-w-2xl mx-auto">
-          Runs real <strong className="text-white">Google Lighthouse</strong> across{' '}
-          <strong className="text-white">Mobile</strong> &amp;{' '}
-          <strong className="text-white">Desktop</strong> (Performance, Accessibility, Best
-          Practices, SEO &amp; Core Web Vitals).
-        </p>
+        <div className="space-y-4">
+          <p className="text-center text-sm sm:text-base text-neutral-300 leading-relaxed max-w-2xl mx-auto">
+            Runs real <strong className="text-white">Google Lighthouse</strong> across{' '}
+            <strong className="text-white">Mobile</strong> &amp;{' '}
+            <strong className="text-white">Desktop</strong> (Performance, Accessibility, Best
+            Practices, SEO &amp; Core Web Vitals).
+          </p>
+
+          <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1">
+            {[
+              'SEO audits & keyword mapping',
+              'Crawlability & indexing fixes',
+              'Titles, headings & internal links',
+              'Speed & Search Console tracking',
+            ].map((point) => (
+              <li
+                key={point}
+                className="flex items-center gap-2.5 px-4 py-3 rounded-xl border border-white/10 bg-[#0F0F0F] text-xs sm:text-sm text-neutral-200"
+              >
+                <Check size={14} className="text-[#D4F631] shrink-0" />
+                <span>{point}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </section>
   );

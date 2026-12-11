@@ -159,14 +159,9 @@ export default function App() {
     scrollToSection('services');
   };
 
-  const handleSelectContactService = (serviceOption: string) => {
-    setSelectedContactService(serviceOption);
-    scrollToContact();
-  };
-
   const handleInquireProject = (serviceOption: string) => {
     setSelectedContactService(serviceOption);
-    scrollToContact();
+    setIsBriefModalOpen(true);
   };
 
   return (
@@ -198,7 +193,6 @@ export default function App() {
         <ServicesSection
           activeServiceId={activeServiceCategory}
           onChangeActiveService={setActiveServiceCategory}
-          onSelectService={handleSelectContactService}
         />
 
         {/* 03 Live SEO & AI Visibility Checker */}
@@ -207,8 +201,8 @@ export default function App() {
         {/* 04 Portfolio / Selected Work */}
         <WorkSection onInquireProject={handleInquireProject} />
 
-        {/* 05 About & Why Lemon */}
-        <PhilosophySection onContactClick={openProjectBriefModal} />
+        {/* 05 About */}
+        <PhilosophySection />
 
         {/* Contact Section */}
         <ContactSection
