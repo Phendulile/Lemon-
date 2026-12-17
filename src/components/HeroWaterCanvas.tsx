@@ -27,124 +27,267 @@ const FRAGMENT_SHADER = `
   uniform float uTime;
   uniform vec2 uResolution;
   uniform vec2 uMouse;
-  uniform vec2 uRippleCenter;
-  uniform float uRippleAge;
+  uniform float uMouseActive;
+  uniform vec3 uRipple0; // xy = uv (0..1), z = age
+  uniform vec3 uRipple1;
+  uniform vec3 uRipple2;
 
-  float hash(vec2 p) {
-    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+  mat2 rot2(float a) {
+    float c = cos(a);
+    float s = sin(a);
+    return mat2(c, -s, s, c);
   }
 
-  float noise(vec2 p) {
-    vec2 i = floor(p);
-    vec2 f = fract(p);
-    vec2 u = f * f * (3.0 - 2.0 * f);
-    return mix(
-      mix(hash(i + vec2(0.0, 0.0)), hash(i + vec2(1.0, 0.0)), u.x),
-      mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),
-      u.y
-    );
+  // Smooth C-infinity radial traveling pulse with zero center singularity
+  float rippleWave(vec2 uv, vec3 rip, float aspect) {
+    if (rip.z >= 3.4) return 0.0;
+    vec2 d = (uv - rip.xy) * vec2(aspect, 1.0);
+    float dist = length(d);
+    float front = rip.z * 0.46;
+    float centerSmooth = smoothstep(0.0, 0.09, dist);
+    float envelope = exp(-pow((dist - front) * 5.6, 2.0));
+    float decay = exp(-rip.z * 1.12) * exp(-dist * 1.25);
+    return sin((dist - front) * 20.0) * envelope * centerSmooth * decay;
   }
 
-  // Smooth layered ocean & capillary wave field
-  float waveHeight(vec2 p, float t) {
-    float h = 0.0;
+  // Smooth analytical curve profile for a single sculptural obsidian ribbon layer
+  void evaluateRibbon(
+    float x,
+    float fi,
+    float t,
+    float isMobile,
+    float mouseX,
+    float mouseY,
+    out float y,
+    out float dy
+  ) {
+    // Back-to-front depth factor (0 = farthest, 1 = nearest foreground sheet)
+    float depth = fi / 9.0;
+    float phase = fi * 0.56;
 
-    h += sin(dot(p, vec2(0.75, 0.52)) + t * 0.82) * 0.14;
-    h += sin(dot(p, vec2(-0.55, 0.82)) + t * 0.64) * 0.11;
-    h += sin(dot(p, vec2(1.45, -0.95)) + t * 1.12) * 0.055;
-    h += sin(dot(p, vec2(-1.35, -1.15)) + t * 1.32) * 0.042;
+    // Gentle grand diagonal S-curve ascending from lower-center toward upper-right
+    float slope = mix(0.32, 0.24, isMobile);
+    float sAmp = mix(0.115, 0.068, isMobile);
+    float sweep = slope * x + sAmp * sin(x * 1.55 - 0.65 + depth * 0.36);
+    float dSweep = slope + sAmp * 1.55 * cos(x * 1.55 - 0.65 + depth * 0.36);
 
-    float n1 = noise(p * 1.35 + vec2(t * 0.26, -t * 0.18));
-    float n2 = noise(p * 2.85 - vec2(t * 0.38, t * 0.28));
-    h += (n1 - 0.5) * 0.085 + (n2 - 0.5) * 0.036;
+    // Wide, graceful fanning separation (prevents pinching/blowout at the right edge)
+    float baseSpread = mix(0.56, 0.28, isMobile);
+    float fanMod = 0.09 * sin(x * 1.10 - 0.25 + t * 0.16);
+    float dFanMod = 0.09 * 1.10 * cos(x * 1.10 - 0.25 + t * 0.16);
+    float fan = (depth - 0.5) * (baseSpread + fanMod);
+    float dFan = (depth - 0.5) * dFanMod;
 
-    // Interactive cursor ripple expanding across surface
-    vec2 wakeDelta = p - uRippleCenter;
-    float dist = length(wakeDelta);
-    if (uRippleAge < 4.5) {
-      float ring = sin(dist * 5.5 - uRippleAge * 6.4);
-      float env = exp(-dist * 0.38) * exp(-uRippleAge * 0.92);
-      h += ring * env * 0.09;
-    }
+    // Two calm, harmonic flowing undulations (slow, confident studio motion)
+    float k1 = 2.25 + depth * 0.42;
+    float a1 = mix(0.082, 0.042, isMobile) * (0.85 + 0.18 * sin(fi * 1.15));
+    float w1 = a1 * sin(x * k1 - t * (0.30 + depth * 0.08) + phase);
+    float dw1 = a1 * k1 * cos(x * k1 - t * (0.30 + depth * 0.08) + phase);
 
-    return h;
+    float k2 = 4.15 - depth * 0.32;
+    float a2 = mix(0.019, 0.010, isMobile) * (0.72 + 0.28 * cos(fi * 1.7));
+    float w2 = a2 * sin(x * k2 + t * (0.20 - depth * 0.05) - phase * 1.25);
+    float dw2 = a2 * k2 * cos(x * k2 + t * (0.20 - depth * 0.05) - phase * 1.25);
+
+    // True depth-based pointer parallax + gentle curve lift
+    float px = mouseX * (0.035 + depth * 0.095);
+    float py = mouseY * (0.022 + depth * 0.065);
+    float tilt = mouseX * 0.030 * (depth - 0.35) * x;
+    float dTilt = mouseX * 0.030 * (depth - 0.35);
+
+    y = sweep - fan + w1 + w2 + py + tilt + 0.012 * sin(px * 2.8 + fi);
+    dy = dSweep - dFan + dw1 + dw2 + dTilt;
   }
 
-  vec3 computeNormal(vec2 p, float t) {
-    float eps = 0.035;
-    float hC = waveHeight(p, t);
-    float hX = waveHeight(p + vec2(eps, 0.0), t);
-    float hZ = waveHeight(p + vec2(0.0, eps), t);
-    return normalize(vec3(hC - hX, eps * 1.65, hC - hZ));
+  // Static subtle micro-dither to eliminate 8-bit gradient banding on deep obsidian
+  float ditherNoise(vec2 fragCoord) {
+    vec3 p3 = fract(vec3(fragCoord.xyx) * 0.1031);
+    p3 += dot(p3, p3.yzx + 33.33);
+    return (fract((p3.x + p3.y) * p3.z) - 0.5) / 225.0;
   }
 
   void main() {
     vec2 uv = vUv;
-    float aspect = max(uResolution.x / max(uResolution.y, 1.0), 0.5);
-    vec2 screen = (uv - 0.5) * vec2(aspect, 1.0);
+    float aspect = uResolution.x / max(uResolution.y, 1.0);
+    float isMobile = 1.0 - smoothstep(0.68, 1.18, aspect);
 
-    vec3 ro = vec3(uMouse.x * 0.42, 1.35 + uMouse.y * 0.16, 4.2);
-    vec3 rd = normalize(vec3(screen.x * 0.95 + uMouse.x * 0.14, screen.y * 0.72 - 0.24 + uMouse.y * 0.08, -1.0));
+    // Screen-space pixel scale in rotated coordinate units for crisp anti-aliased rims
+    float px = 1.35 / max(min(uResolution.x, uResolution.y), 320.0);
 
-    vec3 deepVoid = vec3(0.035, 0.038, 0.040);
-    vec3 charcoalMist = vec3(0.068, 0.075, 0.072);
-    vec3 lemonGlow = vec3(0.875, 1.0, 0.0); // #DFFF00
+    // Calm offset so frame 0 lands on an iconic, balanced architectural silhouette
+    float t = uTime * 0.52 + 2.25;
 
-    vec3 col = mix(charcoalMist, deepVoid, smoothstep(-0.08, 0.45, rd.y));
+    // Combine 3 overlapping interactive ripple pulses
+    float rip = 0.0;
+    rip += rippleWave(uv, uRipple0, aspect);
+    rip += rippleWave(uv, uRipple1, aspect);
+    rip += rippleWave(uv, uRipple2, aspect);
 
-    float horizonSweep = exp(-abs(rd.y + 0.02) * 14.0);
-    float sweepPhase = 0.5 + 0.5 * sin(rd.x * 2.2 - uTime * 0.35 + uMouse.x * 1.2);
-    col += lemonGlow * horizonSweep * (0.045 + 0.065 * sweepPhase);
+    // Coordinate space for the sweeping sculpted wave field
+    // Desktop: arches gracefully across the right half (x ~ 0.69, y ~ 0.52) to balance left-aligned headline
+    // Mobile: arcs cleanly across the lower third (below the buttons) rising toward the right edge
+    vec2 center = mix(vec2(0.69, 0.52), vec2(0.50, 0.21), isMobile);
+    float sx = mix(min(aspect, 1.85), aspect * 1.45, isMobile);
+    float sy = mix(1.0, 0.96, isMobile);
+    vec2 p = (uv - center) * vec2(sx, sy);
 
-    if (rd.y < -0.015) {
-      float tPlane = -ro.y / rd.y;
-      float hitFade = exp(-tPlane * 0.032);
-      vec3 hit = ro + rd * tPlane;
+    float angle = mix(0.22, 0.20, isMobile);
+    vec2 q = rot2(-angle) * p;
 
-      vec3 N = computeNormal(hit.xz * 0.62, uTime);
-      vec3 V = -rd;
+    // Subtle localized silk deflection right under active pointer & click ripple
+    vec2 mouseUv = uMouse * 0.5 + 0.5;
+    vec2 mDelta = (uv - mouseUv) * vec2(aspect, 1.0);
+    float mDistSq = dot(mDelta, mDelta);
+    float mField = exp(-mDistSq * 7.2) * uMouseActive;
+    q.y += rip * 0.015 + mField * 0.014 * (uMouse.y >= 0.0 ? 1.0 : -1.0);
 
-      float lightDrift = sin(uTime * 0.26) * 0.34 + uMouse.x * 0.38;
-      vec3 L = normalize(vec3(0.32 + lightDrift, 0.23 + uMouse.y * 0.06, -0.92));
-      vec3 H = normalize(L + V);
+    // Brand studio palette (strictly clean neutral obsidian/graphite + vivid #DFFF00 on crisp energy)
+    vec3 obsidian   = vec3(0.0392, 0.0392, 0.0392); // #0A0A0A
+    vec3 graphite   = vec3(0.088, 0.095, 0.092);    // neutral cool-charcoal (never olive)
+    vec3 slateSheen = vec3(0.175, 0.190, 0.184);
+    vec3 platinum   = vec3(0.84, 0.88, 0.85);
+    vec3 lemon      = vec3(0.875, 1.0, 0.0);        // #DFFF00
+    vec3 lemonHot   = vec3(0.95, 1.0, 0.62);
 
-      vec3 L2 = normalize(vec3(-0.35 + uMouse.x * 0.2, 0.52, -0.48));
-      vec3 H2 = normalize(L2 + V);
+    // Restrained studio backdrop gradient (deep obsidian with quiet cool-slate atmospheric depth behind waves)
+    vec2 bgFocus = (uv - mix(vec2(0.76, 0.54), vec2(0.56, 0.22), isMobile)) * vec2(aspect * 0.82, 1.0);
+    float bgLift = exp(-dot(bgFocus, bgFocus) * 2.25);
+    vec2 bgUpper = (uv - mix(vec2(0.88, 0.82), vec2(0.84, 0.86), isMobile)) * vec2(aspect, 1.0);
+    float bgRim = exp(-dot(bgUpper, bgUpper) * 3.1);
 
-      float ndotl = max(dot(N, L), 0.0);
-      float ndotl2 = max(dot(N, L2), 0.0);
-      float fresnel = pow(1.0 - max(dot(N, V), 0.0), 4.2);
+    vec3 col = obsidian;
+    col = mix(col, vec3(0.064, 0.070, 0.068), bgLift * 0.78);
+    col += vec3(0.075, 0.095, 0.025) * bgRim * mix(0.28, 0.42, isMobile);
 
-      float specCore = pow(max(dot(N, H), 0.0), 170.0);
-      float specSheen = pow(max(dot(N, H), 0.0), 22.0);
-      float specFill = pow(max(dot(N, H2), 0.0), 18.0);
+    // Subtle secondary studio light shaft sweeping diagonally behind the focal ribbon fan
+    float shaft = exp(-pow(q.y - 0.04 + q.x * 0.08, 2.0) * 12.0) * exp(-pow(q.x - 0.08, 2.0) * 1.9);
+    col += mix(vec3(0.10, 0.115, 0.11), vec3(0.32, 0.38, 0.04), shaft * 0.65) * shaft * mix(0.32, 0.22, isMobile);
 
-      float ribbonCoord = hit.x * 0.26 + hit.z * 0.14 - uTime * 0.28 + N.x * 1.4;
-      float lightRibbon = smoothstep(0.32, 0.98, 0.5 + 0.5 * sin(ribbonCoord));
+    // Moving key-light longitude anchored cleanly inside the frame so the right edge breathes without blowout
+    float keyX = mix(0.08, 0.06, isMobile) + uMouse.x * 0.28 + sin(t * 0.30) * 0.12;
+    float rightBreath = 1.0 - mix(0.22, 0.10, isMobile) * smoothstep(0.86, 1.0, uv.x);
+    float mobileIntensity = mix(1.0, 0.78, isMobile);
 
-      vec3 waterBase = mix(vec3(0.025, 0.029, 0.030), vec3(0.062, 0.072, 0.068), fresnel);
-      vec3 skyReflect = mix(charcoalMist, vec3(0.11, 0.13, 0.11), fresnel);
-      waterBase = mix(waterBase, skyReflect, fresnel * 0.55);
+    // Render 10 back-to-front overlapping sculpted dark-obsidian glass/silk sheets
+    for (int i = 0; i < 10; i++) {
+      float fi = float(i);
+      float depth = fi / 9.0;
 
-      float midWaterMask = smoothstep(0.0, 0.18, uv.y);
-      waterBase += vec3(0.14, 0.16, 0.14) * (ndotl * 0.24 + ndotl2 * 0.18);
-      waterBase += lemonGlow * specSheen * (0.24 + 0.30 * lightRibbon) * (0.55 + 0.45 * midWaterMask);
-      waterBase += mix(lemonGlow, vec3(0.97, 1.0, 0.85), 0.65) * specCore * 1.02 * (0.48 + 0.52 * midWaterMask);
-      waterBase += lemonGlow * specFill * (0.14 + 0.10 * lightRibbon);
-      waterBase += lemonGlow * fresnel * lightRibbon * 0.10;
+      float ry;
+      float rdy;
+      evaluateRibbon(q.x, fi, t, isMobile, uMouse.x, uMouse.y, ry, rdy);
 
-      float cursorGlow = exp(-length(hit.xz * 0.62 - uRippleCenter) * 0.42);
-      waterBase += lemonGlow * cursorGlow * 0.065;
+      // True perpendicular signed distance to the curved ribbon crest
+      float invNorm = inversesqrt(1.0 + rdy * rdy);
+      float sd = (q.y - ry) * invNorm;
+      float absSd = abs(sd);
 
-      col = mix(col, waterBase, clamp(hitFade * (1.0 - smoothstep(-0.075, -0.015, rd.y)), 0.0, 1.0));
+      // Soft physical mask of the curved sheet body (below the crest: sd < 0)
+      float sheetAlpha = smoothstep(px * 1.4, -px * 1.8, sd);
+
+      // Directional falloff along x so ribbons enter quietly from left and ignite smoothly across the right
+      float alongEnv = smoothstep(-mix(0.88, 0.42, isMobile), mix(0.06, -0.02, isMobile), q.x)
+                     * (0.62 + 0.38 * exp(-pow(q.x - keyX * 0.75, 2.0) * 1.25));
+
+      // Per-layer studio highlight focus shifting smoothly across the fan
+      float layerKeyX = keyX + (depth - 0.50) * 0.32 + sin(fi * 0.9 + t * 0.20) * 0.055;
+      float glint = exp(-pow(q.x - layerKeyX, 2.0) * 3.4);
+      float glintWide = exp(-pow(q.x - layerKeyX + 0.06, 2.0) * 1.15);
+
+      // Add subtle highlight bloom where interactive cursor or click ripple passes
+      float rippleBoost = clamp(abs(rip) * 1.5, 0.0, 1.0) * 0.42;
+      float hoverBoost = mField * (0.38 + 0.52 * depth);
+      float energy = clamp((glint * 0.84 + glintWide * 0.24 + rippleBoost + hoverBoost * 0.45) * alongEnv, 0.0, 1.18);
+
+      // Body shading of the obsidian-glass sheet: velvety dark core with sculpted satin-graphite sheen right under the crest
+      float bodyFalloff = exp(min(sd, 0.0) * mix(16.5, 12.0, depth));
+      float bodyDeep = exp(min(sd, 0.0) * 5.4);
+      // Soft cast ambient-occlusion shadow onto the sheet right behind this one
+      float belowShadow = exp(-max(-sd, 0.0) * 19.0) * 0.56;
+      col *= (1.0 - belowShadow * sheetAlpha * alongEnv * 0.68);
+
+      vec3 sheetColor = mix(obsidian, graphite, bodyDeep * (0.32 + 0.36 * glintWide) * alongEnv);
+      sheetColor = mix(sheetColor, slateSheen, bodyFalloff * (0.26 + 0.40 * glint) * alongEnv);
+
+      // Delicate internal satin caustics band tucked cleanly beneath the crest (no muddy olive)
+      float underBand = exp(-pow((sd + 0.022 + 0.008 * depth) * 48.0, 2.0)) * sheetAlpha;
+      vec3 bandTint = mix(vec3(0.22, 0.25, 0.24), vec3(0.56, 0.66, 0.08), smoothstep(0.30, 0.92, energy));
+      sheetColor += bandTint * underBand * (0.11 + 0.16 * depth) * alongEnv;
+
+      // Blend translucent smoked-obsidian body over deeper layers for crisp layered 3D depth
+      float bodyOpacity = sheetAlpha * mix(0.60, 0.88, bodyFalloff) * (0.42 + 0.58 * alongEnv);
+      col = mix(col, sheetColor, bodyOpacity);
+
+      // Classify which layers catch electric lemon vs. cool architectural platinum
+      float lemonWeight = smoothstep(0.18, 0.68, depth) * (1.0 - 0.50 * smoothstep(0.84, 1.0, depth));
+      float heroLayer = exp(-pow((depth - 0.54) * 3.0, 2.0));
+      float isLemon = clamp(lemonWeight * 0.58 + heroLayer * 0.88, 0.0, 1.0);
+
+      // Multi-scale anti-aliased specular crest rim: razor core + crisp inner halo + restrained silky aura
+      float rimCore = 1.0 - smoothstep(px * 0.32, px * mix(1.25, 1.85, heroLayer), absSd);
+      float rimGlow = exp(-pow(absSd / (px * mix(6.5, 11.5, heroLayer)), 2.0));
+      float rimAura = exp(-pow(absSd / (px * mix(22.0, 34.0, heroLayer)), 2.0));
+
+      // Color-science transition: keep low-energy shadows cool neutral slate/platinum, ramp into crisp vivid #DFFF00
+      vec3 neutralRim = mix(vec3(0.26, 0.29, 0.28), platinum, smoothstep(0.18, 0.88, glintWide));
+      vec3 activeLemon = mix(lemon, lemonHot, smoothstep(0.68, 1.25, energy) * 0.42);
+      vec3 rimColor = mix(neutralRim, activeLemon, isLemon * smoothstep(0.12, 0.66, energy + heroLayer * 0.28));
+
+      float layerStrength = mix(0.38, 0.94, depth) * (0.64 + 0.46 * heroLayer) * rightBreath * mobileIntensity;
+      col += rimColor * rimCore * (0.16 + 0.78 * energy) * layerStrength * alongEnv;
+      col += rimColor * rimGlow * (0.04 + 0.21 * energy) * layerStrength * alongEnv;
+      vec3 auraColor = mix(vec3(0.15, 0.17, 0.16), vec3(0.48, 0.58, 0.05), isLemon * smoothstep(0.34, 0.92, energy));
+      col += auraColor * rimAura * (0.02 + 0.075 * energy * energy) * layerStrength * alongEnv;
     }
 
-    float leftReadability = smoothstep(0.05, 0.58, uv.x);
-    col *= mix(0.54, 1.0, leftReadability);
+    // Subtle airy upper-right harmonic accent filaments on portrait mobile so the top third feels composed
+    if (isMobile > 0.02) {
+      vec2 mq = rot2(0.18) * ((uv - vec2(0.76, 0.85)) * vec2(aspect * 1.4, 1.0));
+      for (int j = 0; j < 3; j++) {
+        float fj = float(j);
+        float my = -0.18 * mq.x + 0.032 * sin(mq.x * 2.8 - t * 0.26 + fj * 0.9) + (fj - 1.0) * 0.046;
+        float mdy = -0.18 + 0.032 * 2.8 * cos(mq.x * 2.8 - t * 0.26 + fj * 0.9);
+        float msd = abs((mq.y - my) * inversesqrt(1.0 + mdy * mdy));
+        float mEnv = smoothstep(-0.34, 0.16, mq.x) * exp(-pow(mq.x - 0.10, 2.0) * 3.8);
+        float mCore = 1.0 - smoothstep(px * 0.3, px * 1.35, msd);
+        float mGlow = exp(-pow(msd / (px * 7.5), 2.0));
+        vec3 mCol = mix(platinum, lemon, fj == 1.0 ? 0.68 : 0.22);
+        col += mCol * (mCore * 0.32 + mGlow * 0.07) * mEnv * isMobile;
+      }
+    }
 
-    float topFade = 1.0 - smoothstep(0.82, 1.0, uv.y);
-    float bottomFade = smoothstep(0.0, 0.08, uv.y);
-    col = mix(vec3(0.039, 0.039, 0.039), col, topFade * bottomFade);
+    // Whisper-fine architectural hairline grid echoing precision web craft (right focal zone only)
+    vec2 gridUv = (uv - mix(vec2(0.74, 0.52), vec2(0.68, 0.80), isMobile)) * vec2(aspect, 1.0);
+    float gridMask = exp(-dot(gridUv, gridUv) * mix(3.6, 5.2, isMobile)) * smoothstep(mix(0.36, 0.18, isMobile), mix(0.66, 0.55, isMobile), uv.x);
+    float gStep = 0.068;
+    vec2 gFrac = abs(fract(uv * vec2(aspect, 1.0) / gStep + 0.5) - 0.5) * gStep;
+    float gLine = 1.0 - smoothstep(0.0, px * 0.85, min(gFrac.x, gFrac.y));
+    col += platinum * gLine * gridMask * 0.026;
+
+    // Gentle cursor-reactive studio shimmer right around the pointer on the right side
+    col += mix(platinum, lemon, 0.55) * mField * (0.016 + 0.024 * bgLift) * smoothstep(0.28, 0.62, uv.x);
+
+    // Whisper-soft shimmer along the traveling click ripple (no hard circular coin halo)
+    col += mix(platinum, lemon, 0.72) * smoothstep(0.25, 0.92, abs(rip)) * 0.028;
+
+    // Dedicated calm readability pocket behind the left-aligned headline, subtitle, and buttons
+    vec2 textCenter = mix(vec2(0.23, 0.49), vec2(0.46, 0.52), isMobile);
+    vec2 textRadii  = mix(vec2(0.34, 0.52), vec2(0.78, 0.25), isMobile);
+    vec2 td = (uv - textCenter) / textRadii;
+    float textCalm = 1.0 - exp(-dot(td, td) * 2.1);
+    float calmFloor = mix(0.10, 0.08, isMobile);
+    col = mix(obsidian, col, mix(calmFloor, 1.0, smoothstep(0.04, 0.88, textCalm)));
+
+    // Gentle filmic highlight roll-off so brightest #DFFF00 hairlines stay vivid without clipping to flat white
+    col = col / (1.0 + col * 0.28);
+
+    // Seamless blend into #0A0A0A sticky header above and Services section below
+    float topFade = 1.0 - smoothstep(mix(0.86, 0.92, isMobile), 1.0, uv.y);
+    float bottomFade = smoothstep(0.0, mix(0.14, 0.11, isMobile), uv.y);
+    col = mix(obsidian, col, topFade * bottomFade);
+
+    // Micro-dither eliminates 8-bit dark-gradient staircase banding
+    col += ditherNoise(gl_FragCoord.xy);
 
     gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
   }
@@ -181,9 +324,7 @@ export const HeroWaterCanvas: React.FC<HeroWaterCanvasProps> = ({
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
     const canvas = document.createElement('canvas');
-    canvas.style.width = '100%';
-    canvas.style.height = '100%';
-    canvas.style.display = 'block';
+    canvas.className = 'block w-full h-full';
 
     const glOpts: WebGLContextAttributes = {
       antialias: false,
@@ -248,11 +389,15 @@ export const HeroWaterCanvas: React.FC<HeroWaterCanvasProps> = ({
     const uTimeLoc = gl.getUniformLocation(program, 'uTime');
     const uResolutionLoc = gl.getUniformLocation(program, 'uResolution');
     const uMouseLoc = gl.getUniformLocation(program, 'uMouse');
-    const uRippleCenterLoc = gl.getUniformLocation(program, 'uRippleCenter');
-    const uRippleAgeLoc = gl.getUniformLocation(program, 'uRippleAge');
+    const uMouseActiveLoc = gl.getUniformLocation(program, 'uMouseActive');
+    const uRippleLocs = [
+      gl.getUniformLocation(program, 'uRipple0'),
+      gl.getUniformLocation(program, 'uRipple1'),
+      gl.getUniformLocation(program, 'uRipple2'),
+    ];
 
-    const dprCap = window.innerWidth < 768 ? 1.5 : 2;
-    const pixelRatio = isSoftwareGl ? 0.55 : Math.min(window.devicePixelRatio || 1, dprCap);
+    const dprCap = window.innerWidth < 768 ? 1.75 : 2;
+    const pixelRatio = isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, dprCap);
     let cssWidth = container.clientWidth || window.innerWidth;
     let cssHeight = container.clientHeight || window.innerHeight;
 
@@ -261,11 +406,13 @@ export const HeroWaterCanvas: React.FC<HeroWaterCanvasProps> = ({
       cssHeight = h;
       const bw = Math.max(1, Math.round(w * pixelRatio));
       const bh = Math.max(1, Math.round(h * pixelRatio));
-      if (canvas.width !== bw || canvas.height !== bh) {
+      const changed = canvas.width !== bw || canvas.height !== bh;
+      if (changed) {
         canvas.width = bw;
         canvas.height = bh;
       }
       gl.viewport(0, 0, canvas.width, canvas.height);
+      return changed;
     };
 
     applySize(cssWidth, cssHeight);
@@ -275,26 +422,35 @@ export const HeroWaterCanvas: React.FC<HeroWaterCanvasProps> = ({
     let disposed = false;
     let isVisible = true;
     let lastTimeMs = performance.now();
-    let elapsed = prefersReducedMotion ? 3.2 : 0;
+    let elapsed = 0;
     let lastRippleSeq = rippleTriggerRef.current.seq;
-    let rippleAge = 10.0;
-    let rippleX = 1.4;
-    let rippleY = -3.5;
+    let nextRippleIdx = 0;
+    const ripples = [
+      { x: 0.72, y: 0.5, age: 10 },
+      { x: 0.72, y: 0.5, age: 10 },
+      { x: 0.72, y: 0.5, age: 10 },
+    ];
     let smoothMouseX = 0;
     let smoothMouseY = 0;
+    let smoothMouseActive = 0;
 
     const drawQuad = () => {
       gl.uniform1f(uTimeLoc, elapsed);
       gl.uniform2f(uResolutionLoc, cssWidth, cssHeight);
       gl.uniform2f(uMouseLoc, smoothMouseX, smoothMouseY);
-      gl.uniform2f(uRippleCenterLoc, rippleX, rippleY);
-      gl.uniform1f(uRippleAgeLoc, rippleAge);
+      gl.uniform1f(uMouseActiveLoc, smoothMouseActive);
+      for (let i = 0; i < 3; i += 1) {
+        const loc = uRippleLocs[i];
+        if (loc) {
+          gl.uniform3f(loc, ripples[i].x, ripples[i].y, ripples[i].age);
+        }
+      }
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     };
 
     function afterDraw(cb: () => void) {
       if (!gl2 || typeof gl2.fenceSync !== 'function') {
-        frameId = window.setTimeout(cb, 750);
+        frameId = window.setTimeout(cb, 650);
         return;
       }
       const sync = gl2.fenceSync(gl2.SYNC_GPU_COMMANDS_COMPLETE, 0);
@@ -308,7 +464,7 @@ export const HeroWaterCanvas: React.FC<HeroWaterCanvasProps> = ({
           frameId = window.setTimeout(poll, 16);
         } else {
           if (sync) gl2.deleteSync(sync);
-          frameId = window.setTimeout(cb, 750);
+          frameId = window.setTimeout(cb, 650);
         }
       };
       frameId = window.setTimeout(poll, 16);
@@ -322,24 +478,27 @@ export const HeroWaterCanvas: React.FC<HeroWaterCanvasProps> = ({
 
       if (!prefersReducedMotion) {
         elapsed += dt;
-        rippleAge = Math.min(10.0, rippleAge + dt);
+        for (let i = 0; i < 3; i += 1) {
+          ripples[i].age = Math.min(10, ripples[i].age + dt);
+        }
       }
 
       if (rippleTriggerRef.current.seq !== lastRippleSeq) {
         lastRippleSeq = rippleTriggerRef.current.seq;
-        const rx = rippleTriggerRef.current.x;
-        const ry = rippleTriggerRef.current.y;
-        rippleX = rx * 4.0;
-        rippleY = -3.8 - ry * 3.2;
-        rippleAge = 0.0;
+        const slot = ripples[nextRippleIdx];
+        slot.x = rippleTriggerRef.current.x * 0.5 + 0.5;
+        slot.y = rippleTriggerRef.current.y * 0.5 + 0.5;
+        slot.age = 0;
+        nextRippleIdx = (nextRippleIdx + 1) % 3;
       }
 
       const target = pointerTargetRef.current;
-      const targetX = target.active ? target.x : Math.sin(elapsed * 0.25) * 0.12;
-      const targetY = target.active ? target.y : 0;
+      const targetX = target.active ? target.x : Math.sin(elapsed * 0.22) * 0.08;
+      const targetY = target.active ? target.y : Math.cos(elapsed * 0.16) * 0.05;
 
-      smoothMouseX = damp(smoothMouseX, targetX, 4.5, dt);
-      smoothMouseY = damp(smoothMouseY, targetY, 4.5, dt);
+      smoothMouseX = damp(smoothMouseX, targetX, 3.6, dt);
+      smoothMouseY = damp(smoothMouseY, targetY, 3.6, dt);
+      smoothMouseActive = damp(smoothMouseActive, target.active ? 1 : 0, 4.0, dt);
 
       drawQuad();
 
@@ -354,11 +513,11 @@ export const HeroWaterCanvas: React.FC<HeroWaterCanvasProps> = ({
 
     const handleResize = () => {
       if (disposed || !mountRef.current) return;
-      applySize(
+      const changed = applySize(
         mountRef.current.clientWidth || window.innerWidth,
         mountRef.current.clientHeight || window.innerHeight
       );
-      if (prefersReducedMotion || !isVisible) {
+      if (changed || prefersReducedMotion || !isVisible) {
         drawQuad();
       }
     };
@@ -414,7 +573,7 @@ export const HeroWaterCanvas: React.FC<HeroWaterCanvasProps> = ({
     <div
       ref={mountRef}
       aria-hidden="true"
-      className="absolute inset-0 w-full h-full pointer-events-none select-none"
+      className="absolute inset-0 w-full h-full pointer-events-none select-none bg-[#0A0A0A] [background-image:radial-gradient(ellipse_52%_48%_at_76%_48%,rgba(223,255,0,0.12)_0%,rgba(34,38,36,0.32)_36%,transparent_72%),radial-gradient(ellipse_38%_36%_at_86%_22%,rgba(218,228,221,0.07)_0%,transparent_68%)]"
     />
   );
 };
