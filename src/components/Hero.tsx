@@ -72,17 +72,17 @@ export const Hero: React.FC<HeroProps> = ({ onCtaClick, onWorkClick }) => {
         rippleTriggerRef={rippleTriggerRef}
       />
 
-      {/* Soft readability vignette behind left-aligned hero typography */}
+      {/* Soft readability vignette behind hero typography */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 pointer-events-none [background:radial-gradient(ellipse_96%_44%_at_44%_48%,rgba(10,10,10,0.82)_0%,rgba(10,10,10,0.44)_56%,transparent_90%)] sm:[background:radial-gradient(ellipse_62%_78%_at_20%_50%,rgba(10,10,10,0.78)_0%,rgba(10,10,10,0.28)_52%,transparent_82%)]"
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background:
+            'radial-gradient(ellipse 85% 70% at 24% 46%, rgba(10,10,10,0.78) 0%, rgba(10,10,10,0.34) 58%, transparent 100%)',
+        }}
       />
 
-      {/* Seamless fade into the header above and Services section below */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-x-0 top-0 h-20 pointer-events-none bg-gradient-to-b from-[#0A0A0A]/80 to-transparent"
-      />
+      {/* Seamless fade into the section below */}
       <div
         aria-hidden="true"
         className="absolute inset-x-0 bottom-0 h-28 sm:h-36 pointer-events-none bg-gradient-to-t from-[#0A0A0A] via-[#0A0A0A]/55 to-transparent"
