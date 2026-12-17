@@ -11,6 +11,7 @@ import {
   Loader2,
 } from 'lucide-react';
 import { AGENCY_CONTACT } from '../config/contact.ts';
+import { useLanguage, type Language } from '../i18n/LanguageContext.tsx';
 
 export interface ProjectBriefFlowProps {
   initialService?: string;
@@ -21,59 +22,119 @@ export interface ProjectBriefFlowProps {
   onSuccessClose?: () => void;
 }
 
-const BUILD_OPTIONS = [
-  {
-    id: 'Business website',
-    title: 'Business website',
-    hint: 'Full company site built to win clients',
-  },
-  {
-    id: 'Landing page',
-    title: 'Landing page',
-    hint: 'Focused page for a campaign or offer',
-  },
-  {
-    id: 'Website redesign',
-    title: 'Website redesign',
-    hint: 'Upgrade look, speed & search rankings',
-  },
-  {
-    id: 'Online shop / booking',
-    title: 'Online shop / booking',
-    hint: 'Sell products or take direct bookings',
-  },
-  {
-    id: 'Not sure yet',
-    title: 'Not sure yet',
-    hint: 'Help us recommend the right setup',
-  },
-] as const;
+const BUILD_OPTIONS_BY_LANG: Record<
+  Language,
+  Array<{ id: string; title: string; hint: string }>
+> = {
+  en: [
+    {
+      id: 'Business website',
+      title: 'Business website',
+      hint: 'Full company site built to win clients',
+    },
+    {
+      id: 'Landing page',
+      title: 'Landing page',
+      hint: 'Focused page for a campaign or offer',
+    },
+    {
+      id: 'Website redesign',
+      title: 'Website redesign',
+      hint: 'Upgrade look, speed & search rankings',
+    },
+    {
+      id: 'Online shop / booking',
+      title: 'Online shop / booking',
+      hint: 'Sell products or take direct bookings',
+    },
+    {
+      id: 'Not sure yet',
+      title: 'Not sure yet',
+      hint: 'Help us recommend the right setup',
+    },
+  ],
+  de: [
+    {
+      id: 'Unternehmenswebsite',
+      title: 'Unternehmenswebsite',
+      hint: 'Professioneller Auftritt, der neue Kunden überzeugt',
+    },
+    {
+      id: 'Landingpage',
+      title: 'Landingpage',
+      hint: 'Gezielte Seite für ein Angebot oder eine Kampagne',
+    },
+    {
+      id: 'Website-Relaunch',
+      title: 'Website-Relaunch',
+      hint: 'Design, Ladezeit und Sichtbarkeit modernisieren',
+    },
+    {
+      id: 'Onlineshop / Buchung',
+      title: 'Onlineshop / Buchung',
+      hint: 'Produkte verkaufen oder Termine direkt buchen lassen',
+    },
+    {
+      id: 'Noch unsicher',
+      title: 'Noch unsicher',
+      hint: 'Wir finden gemeinsam die passende Lösung',
+    },
+  ],
+};
 
-const GOAL_OPTIONS = [
-  {
-    id: 'Generate enquiries & leads',
-    title: 'Generate enquiries & leads',
-  },
-  {
-    id: 'Present business & build trust',
-    title: 'Present business & build trust',
-  },
-  {
-    id: 'Get found on Google & Maps',
-    title: 'Get found on Google & Maps',
-  },
-  {
-    id: 'Launch a new offer',
-    title: 'Launch a new offer',
-  },
-] as const;
+const GOAL_OPTIONS_BY_LANG: Record<Language, Array<{ id: string; title: string }>> = {
+  en: [
+    {
+      id: 'Generate enquiries & leads',
+      title: 'Generate enquiries & leads',
+    },
+    {
+      id: 'Present business & build trust',
+      title: 'Present business & build trust',
+    },
+    {
+      id: 'Get found on Google & Maps',
+      title: 'Get found on Google & Maps',
+    },
+    {
+      id: 'Launch a new offer',
+      title: 'Launch a new offer',
+    },
+  ],
+  de: [
+    {
+      id: 'Mehr Anfragen & Kunden gewinnen',
+      title: 'Mehr Anfragen & Kunden gewinnen',
+    },
+    {
+      id: 'Professionell auftreten & Vertrauen schaffen',
+      title: 'Professionell auftreten & Vertrauen schaffen',
+    },
+    {
+      id: 'Bei Google & Maps gefunden werden',
+      title: 'Bei Google & Maps gefunden werden',
+    },
+    {
+      id: 'Neues Angebot starten',
+      title: 'Neues Angebot starten',
+    },
+  ],
+};
 
-const FEATURE_OPTIONS = [
-  'Mobile-first design',
-  'SEO & Maps visibility',
-  'Contact or booking form',
-  'Hosting & ongoing care',
-] as const;
+const FEATURE_OPTIONS_BY_LANG: Record<Language, readonly string[]> = {
+  en: [
+    'Mobile-first design',
+    'SEO & Maps visibility',
+    'Contact or booking form',
+    'Hosting & ongoing care',
+  ],
+  de: [
+    'Optimiert für alle Endgeräte',
+    'SEO & Maps-Sichtbarkeit',
+    'Kontakt- oder Buchungsformular',
+    'Hosting & laufende Betreuung',
+  ],
+};
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -85,6 +146,11 @@ export const ProjectBriefFlow: React.FC<ProjectBriefFlowProps> = ({
   autoFocus = false,
   onSuccessClose,
 }) => {
+  const { lang } = useLanguage();
+  const buildOptions = BUILD_OPTIONS_BY_LANG[lang];
+  const goalOptions = GOAL_OPTIONS_BY_LANG[lang];
+  const featureOptions = FEATURE_OPTIONS_BY_LANG[lang];
+
   const [formData, setFormData] = useState({
     websiteType: '',
     purpose: '',
@@ -209,7 +275,11 @@ export const ProjectBriefFlow: React.FC<ProjectBriefFlowProps> = ({
 
     const trimmedEmail = formData.email.trim();
     if (!EMAIL_PATTERN.test(trimmedEmail)) {
-      setErrorMessage('Please enter a valid email address (for example, name@company.com).');
+      setErrorMessage(
+        lang === 'de'
+          ? 'Bitte geben Sie eine gültige E-Mail-Adresse ein (z. B. name@firma.de).'
+          : 'Please enter a valid email address (for example, name@company.com).'
+      );
       emailInputRef.current?.focus();
       return;
     }
@@ -240,7 +310,10 @@ export const ProjectBriefFlow: React.FC<ProjectBriefFlowProps> = ({
 
       if (!response.ok || !result.ok) {
         setErrorMessage(
-          result.error || 'Could not send your enquiry right now. Please try again shortly.'
+          result.error ||
+            (lang === 'de'
+              ? 'Ihre Anfrage konnte leider nicht gesendet werden. Bitte versuchen Sie es in einem Moment erneut.'
+              : 'Could not send your enquiry right now. Please try again shortly.')
         );
         return;
       }
@@ -248,7 +321,9 @@ export const ProjectBriefFlow: React.FC<ProjectBriefFlowProps> = ({
       setSubmitted(true);
     } catch {
       setErrorMessage(
-        'Network error while sending your enquiry. Please check your connection and try again.'
+        lang === 'de'
+          ? 'Es gab einen Verbindungsfehler. Bitte prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut.'
+          : 'Network error while sending your enquiry. Please check your connection and try again.'
       );
     } finally {
       setIsSubmitting(false);
@@ -290,39 +365,47 @@ export const ProjectBriefFlow: React.FC<ProjectBriefFlowProps> = ({
             <CheckCircle2 size={24} />
           </div>
           <div>
-            <h3 className="text-xl font-bold text-white">Enquiry Sent</h3>
+            <h3 className="text-xl font-bold text-white">
+              {lang === 'de' ? 'Vielen Dank – Ihre Anfrage ist raus' : 'Enquiry Sent'}
+            </h3>
             <p className="text-xs text-neutral-400 mt-0.5">
-              Sent directly to{' '}
-              <span className="text-[#D4F631] font-medium">{AGENCY_CONTACT.email}</span> — a real person on our team will read this and reply personally.
+              {lang === 'de' ? 'Ihre Nachricht ging direkt an ' : 'Sent directly to '}
+              <span className="text-[#D4F631] font-medium">{AGENCY_CONTACT.email}</span>
+              {lang === 'de'
+                ? ' – jemand aus unserem Team meldet sich persönlich bei Ihnen.'
+                : ' — a real person on our team will read this and reply personally.'}
             </p>
           </div>
         </div>
 
         <div className="w-full p-4 rounded-xl bg-[#0A0A0A] border border-white/10 text-xs text-neutral-300 space-y-2">
           <div>
-            <span className="text-neutral-400">Email:</span>{' '}
+            <span className="text-neutral-400">{lang === 'de' ? 'E-Mail:' : 'Email:'}</span>{' '}
             <span className="text-white font-medium">{formData.email}</span>
           </div>
           {formData.phone && (
             <div>
-              <span className="text-neutral-400">Phone:</span> {formData.phone}
+              <span className="text-neutral-400">{lang === 'de' ? 'Telefon:' : 'Phone:'}</span>{' '}
+              {formData.phone}
             </div>
           )}
           {formData.websiteType && (
             <div>
-              <span className="text-neutral-400">Website type:</span>{' '}
+              <span className="text-neutral-400">
+                {lang === 'de' ? 'Website-Typ:' : 'Website type:'}
+              </span>{' '}
               <span className="text-[#D4F631] font-semibold">{formData.websiteType}</span>
             </div>
           )}
           {formData.purpose && (
             <div>
-              <span className="text-neutral-400">Main goal:</span>{' '}
+              <span className="text-neutral-400">{lang === 'de' ? 'Hauptziel:' : 'Main goal:'}</span>{' '}
               <span className="text-white">{formData.purpose}</span>
             </div>
           )}
           {formData.features.length > 0 && (
             <div>
-              <span className="text-neutral-400">Included:</span>{' '}
+              <span className="text-neutral-400">{lang === 'de' ? 'Enthalten:' : 'Included:'}</span>{' '}
               <span className="text-neutral-200">{formData.features.join(', ')}</span>
             </div>
           )}
@@ -339,7 +422,7 @@ export const ProjectBriefFlow: React.FC<ProjectBriefFlowProps> = ({
             onClick={handleReset}
             className="px-5 py-2.5 rounded-full bg-neutral-900 hover:bg-neutral-800 border border-white/10 text-neutral-200 text-xs font-semibold transition-colors cursor-pointer"
           >
-            Send another enquiry
+            {lang === 'de' ? 'Weitere Anfrage senden' : 'Send another enquiry'}
           </button>
 
           {onSuccessClose && (
@@ -348,7 +431,7 @@ export const ProjectBriefFlow: React.FC<ProjectBriefFlowProps> = ({
               onClick={onSuccessClose}
               className="px-5 py-2.5 rounded-full bg-[#D4F631] text-[#0A0A0A] text-xs font-extrabold hover:bg-[#c4e622] transition-colors cursor-pointer"
             >
-              Done
+              {lang === 'de' ? 'Fertig' : 'Done'}
             </button>
           )}
         </div>
@@ -373,9 +456,13 @@ export const ProjectBriefFlow: React.FC<ProjectBriefFlowProps> = ({
       <div className="space-y-3">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h3 className="text-xl font-bold text-white">Start your project brief</h3>
+            <h3 className="text-xl font-bold text-white">
+              {lang === 'de' ? 'Projektanfrage starten' : 'Start your project brief'}
+            </h3>
             <p className="text-xs text-neutral-400 mt-1">
-              Answer step by step — a real person reviews every brief personally. Only email is required.
+              {lang === 'de'
+                ? 'Beantworten Sie die kurzen Schritte – wir lesen jede Anfrage persönlich. Nur Ihre E-Mail-Adresse ist erforderlich.'
+                : 'Answer step by step — a real person reviews every brief personally. Only email is required.'}
             </p>
           </div>
 
@@ -384,7 +471,13 @@ export const ProjectBriefFlow: React.FC<ProjectBriefFlowProps> = ({
             onClick={handleToggleSkip}
             className="px-3 py-1.5 rounded-lg bg-neutral-900 hover:bg-neutral-800 border border-white/10 text-xs font-medium text-neutral-300 hover:text-[#D4F631] transition-colors cursor-pointer whitespace-nowrap shrink-0"
           >
-            {skippedToEmail ? 'Show steps' : 'Skip to email'}
+            {skippedToEmail
+              ? lang === 'de'
+                ? 'Schritte anzeigen'
+                : 'Show steps'
+              : lang === 'de'
+              ? 'Direkt zur E-Mail'
+              : 'Skip to email'}
           </button>
         </div>
 
@@ -417,7 +510,7 @@ export const ProjectBriefFlow: React.FC<ProjectBriefFlowProps> = ({
                   01
                 </span>
                 <span className="text-sm font-bold text-white">
-                  What do you want to build?
+                  {lang === 'de' ? 'Was möchten Sie umsetzen?' : 'What do you want to build?'}
                 </span>
               </div>
               {formData.websiteType && (
@@ -428,9 +521,9 @@ export const ProjectBriefFlow: React.FC<ProjectBriefFlowProps> = ({
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              {BUILD_OPTIONS.map((option, idx) => {
+              {buildOptions.map((option, idx) => {
                 const isSelected = formData.websiteType === option.id;
-                const isLastOdd = idx === BUILD_OPTIONS.length - 1;
+                const isLastOdd = idx === buildOptions.length - 1;
                 return (
                   <button
                     key={option.id}
@@ -470,18 +563,18 @@ export const ProjectBriefFlow: React.FC<ProjectBriefFlowProps> = ({
                         02
                       </span>
                       <span className="text-sm font-bold text-white">
-                        What&apos;s your main goal?
+                        {lang === 'de' ? 'Was ist Ihr Hauptziel?' : "What's your main goal?"}
                       </span>
                     </div>
                     {formData.purpose && (
                       <span className="text-[11px] font-medium text-[#D4F631] hidden sm:inline">
-                        Selected
+                        {lang === 'de' ? 'Ausgewählt' : 'Selected'}
                       </span>
                     )}
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    {GOAL_OPTIONS.map((goal) => {
+                    {goalOptions.map((goal) => {
                       const isSelected = formData.purpose === goal.id;
                       return (
                         <button
@@ -517,14 +610,18 @@ export const ProjectBriefFlow: React.FC<ProjectBriefFlowProps> = ({
                         03
                       </span>
                       <span className="text-sm font-bold text-white">
-                        What would you like included?
+                        {lang === 'de'
+                          ? 'Was soll enthalten sein?'
+                          : 'What would you like included?'}
                       </span>
                     </div>
-                    <span className="text-[11px] text-neutral-400">Multi-select</span>
+                    <span className="text-[11px] text-neutral-400">
+                      {lang === 'de' ? 'Mehrfachauswahl' : 'Multi-select'}
+                    </span>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {FEATURE_OPTIONS.map((feature) => {
+                    {featureOptions.map((feature) => {
                       const isSelected = formData.features.includes(feature);
                       return (
                         <button
@@ -560,7 +657,7 @@ export const ProjectBriefFlow: React.FC<ProjectBriefFlowProps> = ({
                         onClick={handleProceedToContact}
                         className="px-5 py-2.5 rounded-full bg-[#D4F631] text-[#0A0A0A] font-extrabold text-xs tracking-wide hover:bg-[#c4e622] transition-all inline-flex items-center gap-2 cursor-pointer shadow-md shadow-[#D4F631]/15"
                       >
-                        <span>Continue to email</span>
+                        <span>{lang === 'de' ? 'Weiter zur E-Mail' : 'Continue to email'}</span>
                         <ArrowRight size={14} className="stroke-[2.5]" />
                       </button>
                     </div>
@@ -584,7 +681,9 @@ export const ProjectBriefFlow: React.FC<ProjectBriefFlowProps> = ({
                   {skippedToEmail ? '01' : '04'}
                 </span>
                 <span className="text-sm font-bold text-white">
-                  Where should we send our reply?
+                  {lang === 'de'
+                    ? 'Wohin dürfen wir antworten?'
+                    : 'Where should we send our reply?'}
                 </span>
               </div>
 
@@ -594,14 +693,14 @@ export const ProjectBriefFlow: React.FC<ProjectBriefFlowProps> = ({
                     htmlFor={emailId}
                     className="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5"
                   >
-                    Email *
+                    {lang === 'de' ? 'E-Mail *' : 'Email *'}
                   </label>
                   <input
                     ref={emailInputRef}
                     id={emailId}
                     type="email"
                     required
-                    placeholder="name@company.com"
+                    placeholder={lang === 'de' ? 'name@firma.de' : 'name@company.com'}
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                     className="w-full px-4 py-3 rounded-xl bg-neutral-900 border border-neutral-800 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-[#D4F631] transition-colors"
@@ -613,7 +712,7 @@ export const ProjectBriefFlow: React.FC<ProjectBriefFlowProps> = ({
                     htmlFor={phoneId}
                     className="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5"
                   >
-                    Phone
+                    {lang === 'de' ? 'Telefon' : 'Phone'}
                   </label>
                   <input
                     id={phoneId}
@@ -631,12 +730,16 @@ export const ProjectBriefFlow: React.FC<ProjectBriefFlowProps> = ({
                   htmlFor={notesId}
                   className="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5"
                 >
-                  Notes
+                  {lang === 'de' ? 'Nachricht' : 'Notes'}
                 </label>
                 <textarea
                   id={notesId}
                   rows={2}
-                  placeholder="Current website or quick note (optional)..."
+                  placeholder={
+                    lang === 'de'
+                      ? 'Aktuelle Website oder kurze Nachricht (optional) …'
+                      : 'Current website or quick note (optional)...'
+                  }
                   value={formData.message}
                   onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                   className="w-full px-4 py-3 rounded-xl bg-neutral-900 border border-neutral-800 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-[#D4F631] transition-colors resize-none"
@@ -651,11 +754,15 @@ export const ProjectBriefFlow: React.FC<ProjectBriefFlowProps> = ({
                 {isSubmitting ? (
                   <>
                     <Loader2 size={16} className="animate-spin" />
-                    <span>Sending to {AGENCY_CONTACT.email}...</span>
+                    <span>
+                      {lang === 'de'
+                        ? `Wird an ${AGENCY_CONTACT.email} gesendet...`
+                        : `Sending to ${AGENCY_CONTACT.email}...`}
+                    </span>
                   </>
                 ) : (
                   <>
-                    <span>Send Enquiry</span>
+                    <span>{lang === 'de' ? 'Anfrage absenden' : 'Send Enquiry'}</span>
                     <ArrowRight size={16} className="stroke-[2.5]" />
                   </>
                 )}

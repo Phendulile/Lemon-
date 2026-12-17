@@ -4,6 +4,7 @@
  */
 
 import React, { Suspense, lazy, useState, useEffect } from 'react';
+import { LanguageProvider, useLanguage } from './i18n/LanguageContext.tsx';
 import { Header } from './components/Header.tsx';
 import { Hero } from './components/Hero.tsx';
 import { type CustomSiteDraft } from './components/BuildReelPlayer.tsx';
@@ -24,7 +25,8 @@ const LegalModal = lazy(() =>
   import('./components/LegalModal.tsx').then((m) => ({ default: m.LegalModal }))
 );
 
-export default function App() {
+function AppContent() {
+  const { lang } = useLanguage();
   const [selectedContactService, setSelectedContactService] = useState<string>(
     'Website Development & Management'
   );
@@ -130,14 +132,28 @@ export default function App() {
     setSelectedContactService('Website Development & Management');
     setPrefilledCompany(draft.businessName);
     const extras = [
-      draft.surfaceTheme ? `${draft.surfaceTheme} theme` : null,
-      draft.accentHex ? `accent ${draft.accentHex}` : null,
-      draft.hasBackgroundImage ? 'custom background image' : null,
+      draft.surfaceTheme
+        ? lang === 'de'
+          ? `Design: ${draft.surfaceTheme}`
+          : `${draft.surfaceTheme} theme`
+        : null,
+      draft.accentHex
+        ? lang === 'de'
+          ? `Akzentfarbe: ${draft.accentHex}`
+          : `accent ${draft.accentHex}`
+        : null,
+      draft.hasBackgroundImage
+        ? lang === 'de'
+          ? 'eigenes Hintergrundbild'
+          : 'custom background image'
+        : null,
     ]
       .filter(Boolean)
       .join(', ');
     setPrefilledMessage(
-      `I customized my site in the studio (${draft.templateName}${extras ? ` · ${extras}` : ''}) with the headline "${draft.headline}" and would like to build a website for my business.`
+      lang === 'de'
+        ? `Ich habe im Studio einen Entwurf erstellt (${draft.templateName}${extras ? ` · ${extras}` : ''}) mit der Überschrift „${draft.headline}“ und möchte eine Website für mein Unternehmen umsetzen.`
+        : `I customized my site in the studio (${draft.templateName}${extras ? ` · ${extras}` : ''}) with the headline "${draft.headline}" and would like to build a website for my business.`
     );
     handleCloseInteractiveStudio();
     requestAnimationFrame(() => {
@@ -241,5 +257,13 @@ export default function App() {
         </Suspense>
       )}
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <LanguageProvider>
+      <AppContent />
+    </LanguageProvider>
   );
 }

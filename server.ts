@@ -15,11 +15,16 @@ import zlib from 'zlib';
 import { fileURLToPath } from 'url';
 import contactHandler from './api/contact.ts';
 import seoMetaHandler from './api/seo-meta.ts';
-import {
-  runPageSpeedLighthouseAudit,
-  runSingleStrategyAudit,
-  warmAuditBrowser,
-} from './lighthouseAudit.ts';
+let lighthouseModulePromise: Promise<typeof import('./lighthouseAudit.ts')> | null = null;
+const loadLighthouseModule = () => {
+  if (!lighthouseModulePromise) {
+    lighthouseModulePromise = import('./lighthouseAudit.ts').catch((err) => {
+      lighthouseModulePromise = null;
+      throw err;
+    });
+  }
+  return lighthouseModulePromise;
+};
 
 try {
   dnsSync.setDefaultResultOrder?.('ipv4first');
@@ -669,15 +674,34 @@ async function startServer() {
   app.set('trust proxy', 1);
   app.use(express.json({ limit: '32kb' }));
 
+  app.get('/api/health', (_req, res) => {
+    res.status(200).json({ ok: true });
+  });
+
   app.all('/api/contact', async (req, res) => {
-    await contactHandler(req, res);
+    try {
+      await contactHandler(req, res);
+    } catch (err) {
+      console.error('Contact handler error:', err);
+      if (!res.headersSent) {
+        res.status(500).json({ error: 'Unable to send your message right now. Please try again.' });
+      }
+    }
   });
 
   app.get('/api/seo-meta', async (req, res) => {
-    await seoMetaHandler(req, res);
+    try {
+      await seoMetaHandler(req, res);
+    } catch (err) {
+      console.error('SEO meta handler error:', err);
+      if (!res.headersSent) {
+        res.status(500).json({ error: 'Unable to inspect site metadata right now.' });
+      }
+    }
   });
 
   app.get('/api/seo-check', async (req, res) => {
+    try {
     if (req.query.mode === 'meta') {
       await seoMetaHandler(req, res);
       return;
@@ -703,6 +727,7 @@ async function startServer() {
 
     const strategyParam = req.query.strategy;
     if (strategyParam === 'mobile' || strategyParam === 'desktop') {
+      const { runSingleStrategyAudit } = await loadLighthouseModule();
       const report = await runSingleStrategyAudit(
         parsedUrl.toString(),
         strategyParam,
@@ -763,7 +788,9 @@ async function startServer() {
     ] = await Promise.all([
       isMetaOnly
         ? Promise.resolve(null)
-        : runPageSpeedLighthouseAudit(parsedUrl.toString(), assertPublicHostname),
+        : loadLighthouseModule().then(({ runPageSpeedLighthouseAudit }) =>
+            runPageSpeedLighthouseAudit(parsedUrl.toString(), assertPublicHostname)
+          ),
       inspectTlsCertificate(hostname),
       checkHttpRedirectsToHttps(hostname),
       dns.resolveMx(rootDomain).catch(() => []),
@@ -1836,6 +1863,12 @@ async function startServer() {
       detectedH1: detectedH1 || null,
       checks: allChecks,
     });
+    } catch (err) {
+      console.error('SEO check handler error:', err);
+      if (!res.headersSent) {
+        res.status(500).json({ error: 'Unable to complete the SEO audit right now. Please try again.' });
+      }
+    }
   });
 
   if (!isProduction) {
@@ -1966,13 +1999,25 @@ async function startServer() {
     });
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
+  const server = app.listen(PORT, '0.0.0.0', () => {
     console.log(`Lemon Marketing server running on http://0.0.0.0:${PORT}`);
-    // Pre-warm headless Chromium softly so the first live PageSpeed audit starts instantly
-    setTimeout(() => {
-      void warmAuditBrowser();
-    }, 1000);
   });
+
+  const shutdown = () => {
+    const closeBrowser = lighthouseModulePromise
+      ? lighthouseModulePromise.then((m) => m.closeAuditBrowser()).catch(() => {})
+      : Promise.resolve();
+    server.close(() => {
+      void closeBrowser.finally(() => process.exit(0));
+    });
+    setTimeout(() => process.exit(0), 2500).unref();
+  };
+
+  process.once('SIGTERM', shutdown);
+  process.once('SIGINT', shutdown);
 }
 
-startServer();
+startServer().catch((err) => {
+  console.error('Failed to start Lemon Marketing server:', err);
+  process.exit(1);
+});

@@ -7,6 +7,7 @@ import React from 'react';
 import { Mail, Phone, MapPin, Clock } from 'lucide-react';
 import { AGENCY_CONTACT } from '../config/contact.ts';
 import { ProjectBriefFlow } from './ProjectBriefFlow.tsx';
+import { useLanguage } from '../i18n/LanguageContext.tsx';
 
 interface ContactSectionProps {
   initialService?: string;
@@ -15,12 +16,24 @@ interface ContactSectionProps {
   initialMessage?: string;
 }
 
+const OFFICE_HOURS_BY_LANG = {
+  en: AGENCY_CONTACT.officeHours,
+  de: [
+    { days: 'Mo – Fr', hours: '08:00 – 17:00 Uhr' },
+    { days: 'Samstag', hours: 'Nach Vereinbarung' },
+    { days: 'Sonntag', hours: 'Geschlossen' },
+  ],
+} as const;
+
 export const ContactSection: React.FC<ContactSectionProps> = ({
   initialService,
   initialWebsite,
   initialCompany,
   initialMessage,
 }) => {
+  const { lang } = useLanguage();
+  const officeHours = OFFICE_HOURS_BY_LANG[lang];
+
   return (
     <section
       id="contact"
@@ -30,17 +43,28 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
         {/* Section Header */}
         <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-14">
           <div className="text-xs font-semibold uppercase tracking-[0.22em] text-[#D4F631] mb-3">
-            Contact
+            {lang === 'de' ? 'Kontakt' : 'Contact'}
           </div>
           <h2
             className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight"
             style={{ textWrap: 'balance' }}
           >
-            Start a conversation. <br />
-            <span className="text-[#D4F631]">Let&apos;s talk.</span>
+            {lang === 'de' ? (
+              <>
+                Lernen wir uns kennen. <br />
+                <span className="text-[#D4F631]">Sprechen wir darüber.</span>
+              </>
+            ) : (
+              <>
+                Start a conversation. <br />
+                <span className="text-[#D4F631]">Let&apos;s talk.</span>
+              </>
+            )}
           </h2>
-          <p className="text-neutral-300 text-sm sm:text-base mt-4 leading-relaxed">
-            Start step by step, or skip straight to email.
+          <p className="text-neutral-300 text-sm sm:text-base mt-4 leading-relaxed text-balance">
+            {lang === 'de'
+              ? 'Starten Sie Schritt für Schritt – oder schreiben Sie uns direkt per E‑Mail.'
+              : 'Start step by step, or skip straight to email.'}
           </p>
         </div>
 
@@ -57,7 +81,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
               </div>
               <div className="min-w-0">
                 <div className="text-[11px] uppercase tracking-wider text-neutral-400 font-semibold">
-                  Email
+                  {lang === 'de' ? 'E-Mail' : 'Email'}
                 </div>
                 <div className="text-sm sm:text-base font-semibold text-white group-hover:text-[#D4F631] transition-colors truncate mt-0.5">
                   {AGENCY_CONTACT.email}
@@ -74,7 +98,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
               </div>
               <div className="min-w-0">
                 <div className="text-[11px] uppercase tracking-wider text-neutral-400 font-semibold">
-                  Phone
+                  {lang === 'de' ? 'Telefon' : 'Phone'}
                 </div>
                 <div className="text-sm sm:text-base font-semibold text-white group-hover:text-[#D4F631] transition-colors font-mono tabular-nums mt-0.5">
                   {AGENCY_CONTACT.phone}
@@ -88,7 +112,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
               </div>
               <div className="min-w-0">
                 <div className="text-[11px] uppercase tracking-wider text-neutral-400 font-semibold">
-                  Location
+                  {lang === 'de' ? 'Standort' : 'Location'}
                 </div>
                 <div className="text-sm sm:text-base font-semibold text-white mt-0.5">
                   {AGENCY_CONTACT.location}
@@ -102,12 +126,12 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
                   <Clock size={17} />
                 </div>
                 <div className="text-[11px] uppercase tracking-wider text-neutral-400 font-semibold">
-                  Office Hours
+                  {lang === 'de' ? 'Erreichbarkeit' : 'Office Hours'}
                 </div>
               </div>
 
               <dl className="space-y-3 pl-0 sm:pl-14">
-                {AGENCY_CONTACT.officeHours.map((row) => (
+                {officeHours.map((row) => (
                   <div
                     key={row.days}
                     className="flex items-center justify-between gap-4 text-sm"
@@ -115,7 +139,9 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
                     <dt className="text-neutral-400">{row.days}</dt>
                     <dd
                       className={`font-semibold tabular-nums ${
-                        row.hours === 'Closed' ? 'text-neutral-400' : 'text-white'
+                        row.hours === 'Closed' || row.hours === 'Geschlossen'
+                          ? 'text-neutral-400'
+                          : 'text-white'
                       }`}
                     >
                       {row.hours}

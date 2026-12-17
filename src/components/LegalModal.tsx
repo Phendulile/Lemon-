@@ -6,6 +6,7 @@
 import React, { useEffect } from 'react';
 import { X, Shield } from 'lucide-react';
 import { IMPRINT_LEGAL } from '../config/contact.ts';
+import { useLanguage } from '../i18n/LanguageContext.tsx';
 
 interface LegalModalProps {
   type: 'impressum' | 'privacy' | null;
@@ -13,6 +14,8 @@ interface LegalModalProps {
 }
 
 export const LegalModal: React.FC<LegalModalProps> = ({ type, onClose }) => {
+  const { lang } = useLanguage();
+
   useEffect(() => {
     if (!type) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -32,7 +35,13 @@ export const LegalModal: React.FC<LegalModalProps> = ({ type, onClose }) => {
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-label={type === 'impressum' ? 'Legal Information' : 'Privacy Policy'}
+      aria-label={
+        type === 'impressum'
+          ? 'Impressum'
+          : lang === 'de'
+          ? 'Datenschutz'
+          : 'Privacy Policy'
+      }
     >
       <div
         className="relative w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-2xl border border-white/10 bg-[#0F0F0F] p-8 text-neutral-300 shadow-2xl"
@@ -41,7 +50,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({ type, onClose }) => {
         <button
           onClick={onClose}
           className="absolute top-6 right-6 p-2 rounded-lg text-neutral-400 hover:text-white hover:bg-neutral-800 transition-colors cursor-pointer"
-          aria-label="Close dialog"
+          aria-label={lang === 'de' ? 'Dialog schließen' : 'Close dialog'}
         >
           <X size={20} />
         </button>
@@ -93,6 +102,35 @@ export const LegalModal: React.FC<LegalModalProps> = ({ type, onClose }) => {
               <p>{IMPRINT_LEGAL.jurisdiction}</p>
             </div>
           </div>
+        ) : lang === 'de' ? (
+          <div className="space-y-6 text-sm leading-relaxed">
+            <div className="flex items-center gap-2 text-[#D4F631] text-xs font-mono uppercase tracking-wider">
+              <Shield size={14} />
+              <span>Datenschutz</span>
+            </div>
+
+            <h3 className="text-2xl font-bold text-white tracking-tight">
+              Datenschutzerklärung
+            </h3>
+
+            <p className="text-neutral-300">
+              Der Schutz Ihrer persönlichen Daten ist uns wichtig. Nachfolgend informieren wir Sie kompakt darüber, wie auf dieser Website mit Ihren Angaben umgegangen wird.
+            </p>
+
+            <div className="space-y-2 pt-2 border-t border-white/10">
+              <h4 className="font-semibold text-white">1. Kontaktformular &amp; Anfragen</h4>
+              <p className="text-xs text-neutral-400">
+                Die von Ihnen im Kontaktformular gemachten Angaben (z. B. E-Mail-Adresse, Telefonnummer, Website und Nachricht) verwenden wir ausschließlich zur Bearbeitung Ihrer Anfrage. Eine Weitergabe oder ein Verkauf an Dritte zu Werbezwecken erfolgt nicht.
+              </p>
+            </div>
+
+            <div className="space-y-2 pt-2 border-t border-white/10">
+              <h4 className="font-semibold text-white">2. Cookies &amp; Analyse</h4>
+              <p className="text-xs text-neutral-400">
+                Diese Website verzichtet auf Werbe-Pixel und websiteübergreifendes Tracking – im Sinne einer konsequenten Datensparsamkeit nach DSGVO.
+              </p>
+            </div>
+          </div>
         ) : (
           <div className="space-y-6 text-sm leading-relaxed">
             <div className="flex items-center gap-2 text-[#D4F631] text-xs font-mono uppercase tracking-wider">
@@ -129,7 +167,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({ type, onClose }) => {
             onClick={onClose}
             className="px-5 py-2 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-white text-xs font-semibold transition-colors cursor-pointer"
           >
-            Close
+            {lang === 'de' ? 'Schließen' : 'Close'}
           </button>
         </div>
       </div>

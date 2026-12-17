@@ -7,6 +7,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { BuildReelPlayer, type CustomSiteDraft } from './BuildReelPlayer.tsx';
 import { LemonLogo } from './LemonLogo.tsx';
+import { useLanguage } from '../i18n/LanguageContext.tsx';
 
 interface BlankToBuiltSectionProps {
   onStartProject: (draft: CustomSiteDraft) => void;
@@ -19,6 +20,8 @@ export const BlankToBuiltSection: React.FC<BlankToBuiltSectionProps> = ({
   launchTrigger = 0,
   onClose,
 }) => {
+  const { lang } = useLanguage();
+  const isDe = lang === 'de';
   const [playgroundLaunchKey, setPlaygroundLaunchKey] = useState<number>(0);
   const overlayRef = useRef<HTMLDivElement>(null);
 
@@ -48,7 +51,7 @@ export const BlankToBuiltSection: React.FC<BlankToBuiltSectionProps> = ({
       id="demonstration"
       role="dialog"
       aria-modal="true"
-      aria-label="Lemon Interactive Website Studio"
+      aria-label={isDe ? 'Interaktives Lemon Website-Studio' : 'Lemon Interactive Website Studio'}
       className="fixed inset-0 z-50 bg-[#080808] overflow-y-auto"
     >
       {/* Dedicated Top Studio Navigation Bar */}
@@ -59,7 +62,7 @@ export const BlankToBuiltSection: React.FC<BlankToBuiltSectionProps> = ({
               type="button"
               onClick={onClose}
               className="shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D4F631] rounded-lg"
-              aria-label="Return to Lemon Marketing main page"
+              aria-label={isDe ? 'Zurück zur Lemon Marketing Hauptseite' : 'Return to Lemon Marketing main page'}
             >
               <LemonLogo size="sm" />
             </button>
@@ -70,9 +73,9 @@ export const BlankToBuiltSection: React.FC<BlankToBuiltSectionProps> = ({
               type="button"
               onClick={onClose}
               className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-white/15 bg-white/[0.04] hover:bg-white/[0.1] text-xs font-semibold text-neutral-200 hover:text-white transition-colors cursor-pointer whitespace-nowrap shrink-0"
-              aria-label="Close interactive website studio"
+              aria-label={isDe ? 'Interaktives Website-Studio schließen' : 'Close interactive website studio'}
             >
-              <span>Back to site</span>
+              <span>{isDe ? 'Zurück zur Seite' : 'Back to site'}</span>
               <X size={14} />
             </button>
           )}

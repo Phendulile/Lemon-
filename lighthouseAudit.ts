@@ -135,6 +135,18 @@ export async function warmAuditBrowser(): Promise<void> {
   }
 }
 
+export async function closeAuditBrowser(): Promise<void> {
+  const pending = sharedBrowserPromise;
+  sharedBrowserPromise = null;
+  if (!pending) return;
+  try {
+    const browser = await pending;
+    await Promise.race([browser.close().catch(() => {}), new Promise((r) => setTimeout(r, 1500))]);
+  } catch {
+    // Ignore close errors during shutdown
+  }
+}
+
 async function tryPsiApiWithKey(
   targetUrl: string,
   strategy: 'mobile' | 'desktop'

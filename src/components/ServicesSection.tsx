@@ -14,6 +14,7 @@ import {
   Clock,
   Camera,
 } from 'lucide-react';
+import { useLanguage } from '../i18n/LanguageContext.tsx';
 import studioPreviewImg from '../assets/images/coastal_timber_studio_1794989977015.jpg';
 import studioPreviewWebp from '../assets/images/coastal_timber_studio_1794989977015.webp';
 import studioPreviewWebpSmall from '../assets/images/coastal_timber_studio_1794989977015-480w.webp';
@@ -25,20 +26,32 @@ interface ServicesSectionProps {
   onChangeActiveService: (id: ServiceId | null) => void;
 }
 
-const BUILD_DELIVERABLES = [
-  'Business & corporate websites',
-  'Landing pages & redesigns',
-  'Responsive mobile-first builds',
-  'Clear structure & page flow',
-  'Ongoing updates & maintenance',
-  'Hosting & domain setup',
-];
+const BUILD_DELIVERABLES_BY_LANG = {
+  en: [
+    'Business & corporate websites',
+    'Landing pages & redesigns',
+    'Responsive mobile-first builds',
+    'Clear structure & page flow',
+    'Ongoing updates & maintenance',
+    'Hosting & domain setup',
+  ],
+  de: [
+    'Unternehmenswebsites & Portfolios',
+    'Landingpages & Relaunches',
+    'Optimiert für alle Endgeräte',
+    'Klare Struktur & Nutzerführung',
+    'Laufende Pflege & Updates',
+    'Hosting & Domain-Einrichtung',
+  ],
+} as const;
 
 export const ServicesSection: React.FC<ServicesSectionProps> = ({
   activeServiceId,
   onChangeActiveService,
 }) => {
+  const { lang } = useLanguage();
   const [growSurface, setGrowSurface] = useState<'google' | 'gbp' | 'geo'>('gbp');
+  const buildDeliverables = BUILD_DELIVERABLES_BY_LANG[lang];
 
   const scrollToSeoChecker = () => {
     const el = document.getElementById('seo-check');
@@ -54,13 +67,15 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
         {/* Section Header */}
         <div className="mb-8 sm:mb-12">
           <div className="text-xs font-semibold uppercase tracking-[0.22em] text-[#D4F631] mb-3">
-            Services
+            {lang === 'de' ? 'Leistungen' : 'Services'}
           </div>
           <h2
             className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight"
             style={{ textWrap: 'balance' }}
           >
-            Built to work. Found when it matters.
+            {lang === 'de'
+              ? 'Gebaut, um zu wirken. Gefunden, wenn es zählt.'
+              : 'Built to work. Found when it matters.'}
           </h2>
         </div>
 
@@ -68,7 +83,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
         <div
           className="grid grid-cols-1 sm:grid-cols-2 gap-4"
           role="tablist"
-          aria-label="Core service pillars"
+          aria-label={lang === 'de' ? 'Leistungsbereiche' : 'Core service pillars'}
         >
           <button
             role="tab"
@@ -104,7 +119,9 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
               </span>
             </div>
             <div className="text-base sm:text-lg font-extrabold leading-snug">
-              Website Development &amp; Management
+              {lang === 'de'
+                ? 'Websites & laufende Betreuung'
+                : 'Website Development & Management'}
             </div>
           </button>
 
@@ -132,7 +149,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
                   activeServiceId === 'grow' ? 'text-[#0A0A0A]' : 'text-[#D4F631]'
                 }`}
               >
-                <span>Search Visibility</span>
+                <span>{lang === 'de' ? 'Sichtbarkeit' : 'Search Visibility'}</span>
                 <ChevronDown
                   size={15}
                   className={`transition-transform duration-200 ${
@@ -142,7 +159,9 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
               </span>
             </div>
             <div className="text-base sm:text-lg font-extrabold leading-snug">
-              SEO, GEO &amp; Google Business Profile
+              {lang === 'de'
+                ? 'SEO, GEO & Google Unternehmensprofil'
+                : 'SEO, GEO & Google Business Profile'}
             </div>
           </button>
         </div>
@@ -161,28 +180,36 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
                   <div className="flex items-center gap-2 text-xs font-mono text-[#D4F631] mb-3">
                     <span>01 / BUILD</span>
                     <span aria-hidden="true" className="text-neutral-600">·</span>
-                    <span>Website Development &amp; Management</span>
+                    <span>
+                      {lang === 'de'
+                        ? 'Websites & laufende Betreuung'
+                        : 'Website Development & Management'}
+                    </span>
                   </div>
 
                   <h3
                     className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white leading-[1.12]"
                     style={{ textWrap: 'balance' }}
                   >
-                    Websites built to work for your business.
+                    {lang === 'de'
+                      ? 'Websites, die für Ihr Unternehmen arbeiten.'
+                      : 'Websites built to work for your business.'}
                   </h3>
 
                   <p className="text-sm sm:text-base text-neutral-300 leading-relaxed mt-4">
-                    Fast websites built to turn visitors into enquiries.
+                    {lang === 'de'
+                      ? 'Schnell, klar strukturiert und darauf ausgelegt, aus Interessenten konkrete Anfragen zu machen.'
+                      : 'Fast websites built to turn visitors into enquiries.'}
                   </p>
                 </div>
 
                 {/* What this includes */}
                 <div>
                   <h4 className="text-xs font-bold uppercase tracking-[0.18em] text-[#D4F631] pb-3 border-b border-white/10 mb-4">
-                    Included
+                    {lang === 'de' ? 'Das ist enthalten' : 'Included'}
                   </h4>
                   <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3">
-                    {BUILD_DELIVERABLES.map((item, idx) => (
+                    {buildDeliverables.map((item, idx) => (
                       <li key={idx} className="flex items-start gap-2.5 text-sm text-neutral-200">
                         <Check size={15} className="text-[#D4F631] shrink-0 mt-0.5" />
                         <span>{item}</span>
@@ -197,7 +224,9 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
                 <div className="rounded-xl border border-white/10 bg-[#111111] overflow-hidden shadow-2xl">
                   <div className="px-4 py-3 border-b border-white/10 flex items-center justify-between text-xs text-neutral-400 bg-[#151515]">
                     <span className="font-bold text-white">Krona Architects</span>
-                    <span className="font-mono text-[11px] text-neutral-400">Preview</span>
+                    <span className="font-mono text-[11px] text-neutral-400">
+                      {lang === 'de' ? 'Vorschau' : 'Preview'}
+                    </span>
                   </div>
 
                   <div className="p-5 sm:p-6 space-y-4">
@@ -210,7 +239,11 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
                         />
                         <img
                           src={studioPreviewImg}
-                          alt="Architectural house by water designed for responsive web presentation"
+                          alt={
+                            lang === 'de'
+                              ? 'Architekturhaus am Wasser in responsiver Web-Darstellung'
+                              : 'Architectural house by water designed for responsive web presentation'
+                          }
                           width={800}
                           height={597}
                           loading="lazy"
@@ -223,18 +256,27 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
 
                     <div className="space-y-1.5">
                       <div className="text-[11px] font-mono uppercase tracking-wider text-[#D4F631]">
-                        Clear messaging · Built for enquiries
+                        {lang === 'de'
+                          ? 'Klare Botschaft · Fokus auf Anfragen'
+                          : 'Clear messaging · Built for enquiries'}
                       </div>
                       <div className="text-lg font-bold text-white leading-snug">
-                        Spaces designed around how people actually live.
+                        {lang === 'de'
+                          ? 'Architektur für das echte Leben.'
+                          : 'Spaces designed around how people actually live.'}
                       </div>
                       <p className="text-xs sm:text-sm text-neutral-400 leading-relaxed">
-                        Responsive across phone, tablet, and desktop with fast loads.
+                        {lang === 'de'
+                          ? 'Stimmige Darstellung auf Smartphone, Tablet und Desktop – mit kurzen Ladezeiten.'
+                          : 'Responsive across phone, tablet, and desktop with fast loads.'}
                       </p>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-white/5">
-                      {['Easy navigation', 'Fast loading', 'Ongoing updates'].map((tag) => (
+                      {(lang === 'de'
+                        ? ['Klare Navigation', 'Schnelle Ladezeit', 'Laufende Pflege']
+                        : ['Easy navigation', 'Fast loading', 'Ongoing updates']
+                      ).map((tag) => (
                         <div
                           key={tag}
                           className="px-3 py-2 rounded-lg bg-neutral-900/90 border border-white/5 text-xs text-neutral-300 flex items-center gap-1.5"
@@ -266,24 +308,34 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
                   <div className="flex items-center gap-2 text-xs font-mono text-[#D4F631] mb-3">
                     <span>02 / GROW</span>
                     <span aria-hidden="true" className="text-neutral-600">·</span>
-                    <span>SEO, GEO &amp; Online Visibility</span>
+                    <span>
+                      {lang === 'de'
+                        ? 'SEO, GEO & Online-Sichtbarkeit'
+                        : 'SEO, GEO & Online Visibility'}
+                    </span>
                   </div>
 
                   <h3
                     className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white leading-[1.12]"
                     style={{ textWrap: 'balance' }}
                   >
-                    Get found when customers are looking.
+                    {lang === 'de'
+                      ? 'Gefunden werden, wenn Kunden nach Ihnen suchen.'
+                      : 'Get found when customers are looking.'}
                   </h3>
 
                   <p className="text-sm sm:text-base text-neutral-300 leading-relaxed mt-4">
-                    Get found on Google Search, Maps, and AI answers.
+                    {lang === 'de'
+                      ? 'Wir sorgen dafür, dass Ihr Unternehmen in der Google-Suche, auf Google Maps und in KI-Antworten zuverlässig auftaucht.'
+                      : 'Get found on Google Search, Maps, and AI answers.'}
                   </p>
                 </div>
 
                 <div className="p-4 rounded-xl bg-[#141414] border border-white/10">
                   <p className="text-xs text-neutral-300 leading-relaxed">
-                    Sound technical SEO, ongoing listing management, fresh profile photos, and AI-ready foundations.
+                    {lang === 'de'
+                      ? 'Solides technisches SEO, aktiv gepflegte Einträge, aktuelle Fotos und sauber strukturierte Inhalte für Suchmaschinen und KI-Systeme.'
+                      : 'Sound technical SEO, ongoing listing management, fresh profile photos, and AI-ready foundations.'}
                   </p>
                 </div>
 
@@ -294,7 +346,9 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
                     className="px-6 py-3.5 rounded-full bg-neutral-900 hover:bg-neutral-800 border border-white/15 text-neutral-200 text-sm font-semibold transition-colors inline-flex items-center gap-2 cursor-pointer whitespace-nowrap"
                   >
                     <Search size={14} className="text-[#D4F631]" />
-                    <span>Check your website score</span>
+                    <span>
+                      {lang === 'de' ? 'Website-Check starten' : 'Check your website score'}
+                    </span>
                   </button>
                 </div>
               </div>
@@ -304,14 +358,29 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
                 <div className="rounded-xl border border-white/10 bg-[#0A0A0A] overflow-hidden">
                   <div className="px-4 py-3 bg-[#141414] border-b border-white/10 flex flex-wrap items-center justify-between gap-2">
                     <span className="text-xs font-semibold text-neutral-300">
-                      Where Customers Look
+                      {lang === 'de' ? 'Wo Kunden heute suchen' : 'Where Customers Look'}
                     </span>
                     <div className="flex flex-wrap items-center gap-1.5">
                       {(
                         [
-                          { id: 'gbp', label: 'Google Business Profile', icon: MapPin },
-                          { id: 'google', label: 'Google Search', icon: Search },
-                          { id: 'geo', label: 'AI Search (GEO)', icon: Sparkles },
+                          {
+                            id: 'gbp',
+                            label:
+                              lang === 'de'
+                                ? 'Google Unternehmensprofil'
+                                : 'Google Business Profile',
+                            icon: MapPin,
+                          },
+                          {
+                            id: 'google',
+                            label: lang === 'de' ? 'Google-Suche' : 'Google Search',
+                            icon: Search,
+                          },
+                          {
+                            id: 'geo',
+                            label: lang === 'de' ? 'KI-Suche (GEO)' : 'AI Search (GEO)',
+                            icon: Sparkles,
+                          },
                         ] as const
                       ).map((tab) => {
                         const Icon = tab.icon;
@@ -342,13 +411,17 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
                         <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2.5 sm:gap-4">
                           <div className="min-w-0">
                             <div className="text-xs font-mono text-[#D4F631]">
-                              Google Business Profile · Example
+                              {lang === 'de'
+                                ? 'Google Unternehmensprofil · Beispiel'
+                                : 'Google Business Profile · Example'}
                             </div>
                             <h4 className="text-lg font-bold text-white mt-0.5">
-                              Harbour Dental Practice
+                              {lang === 'de' ? 'Zahnarztpraxis am Hafen' : 'Harbour Dental Practice'}
                             </h4>
                             <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-neutral-300 mt-1">
-                              <span className="font-bold text-white">4.9</span>
+                              <span className="font-bold text-white">
+                                {lang === 'de' ? '4,9' : '4.9'}
+                              </span>
                               <div className="flex items-center text-[#D4F631]">
                                 <Star size={12} fill="currentColor" />
                                 <Star size={12} fill="currentColor" />
@@ -356,30 +429,50 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
                                 <Star size={12} fill="currentColor" />
                                 <Star size={12} fill="currentColor" />
                               </div>
-                              <span className="text-neutral-400">· Family &amp; Cosmetic Dentist</span>
+                              <span className="text-neutral-400">
+                                {lang === 'de'
+                                  ? '· Familien- & ästhetische Zahnmedizin'
+                                  : '· Family & Cosmetic Dentist'}
+                              </span>
                             </div>
                           </div>
                           <span className="self-start px-2.5 py-1 rounded-md bg-neutral-900 border border-white/10 text-[10px] font-mono text-neutral-300 shrink-0">
-                            Managed listing
+                            {lang === 'de' ? 'Aktiv gepflegt' : 'Managed listing'}
                           </span>
                         </div>
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-neutral-300 pt-2 border-t border-white/5">
                           <div className="flex items-center gap-2">
                             <MapPin size={13} className="text-[#D4F631] shrink-0" />
-                            <span>Managed address &amp; service area</span>
+                            <span>
+                              {lang === 'de'
+                                ? 'Aktuelle Adresse & Einzugsgebiet'
+                                : 'Managed address & service area'}
+                            </span>
                           </div>
                           <div className="flex items-center gap-2">
                             <Clock size={13} className="text-[#D4F631] shrink-0" />
-                            <span>Up-to-date hours &amp; categories</span>
+                            <span>
+                              {lang === 'de'
+                                ? 'Öffnungszeiten & passende Kategorien'
+                                : 'Up-to-date hours & categories'}
+                            </span>
                           </div>
                           <div className="flex items-center gap-2">
                             <Camera size={13} className="text-[#D4F631] shrink-0" />
-                            <span>Regular photo &amp; picture updates</span>
+                            <span>
+                              {lang === 'de'
+                                ? 'Regelmäßig aktualisierte Fotos'
+                                : 'Regular photo & picture updates'}
+                            </span>
                           </div>
                           <div className="flex items-center gap-2">
                             <Check size={13} className="text-[#D4F631] shrink-0" />
-                            <span>Consistent listings &amp; reviews</span>
+                            <span>
+                              {lang === 'de'
+                                ? 'Einheitliche Einträge & Bewertungen'
+                                : 'Consistent listings & reviews'}
+                            </span>
                           </div>
                         </div>
                       </div>
@@ -389,25 +482,41 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
                       <div className="w-full rounded-xl border border-white/10 bg-[#121212] p-4 sm:p-5 space-y-4">
                         <div className="px-3 py-2 rounded-lg bg-[#0A0A0A] border border-white/10 flex items-center gap-2 text-xs text-neutral-300">
                           <Search size={13} className="text-[#D4F631] shrink-0" />
-                          <span className="truncate">commercial architect coastal studio</span>
+                          <span className="truncate">
+                            {lang === 'de'
+                              ? 'architekturbüro gewerbebau hamburg'
+                              : 'commercial architect coastal studio'}
+                          </span>
                         </div>
 
                         <div className="space-y-1.5 pt-1">
                           <div className="text-[11px] font-mono text-neutral-400 truncate">
-                            https://studio-example.com &rsaquo; services
+                            {lang === 'de'
+                              ? 'https://beispiel-studio.de › leistungen'
+                              : 'https://studio-example.com › services'}
                           </div>
                           <div className="text-base font-bold text-[#D4F631]">
-                            Commercial Architecture &amp; Planning | Clear Page Titles
+                            {lang === 'de'
+                              ? 'Gewerbebau & Architekturplanung | Starke Seitentitel'
+                              : 'Commercial Architecture & Planning | Clear Page Titles'}
                           </div>
                           <p className="text-xs text-neutral-300 leading-relaxed">
-                            Clear titles and descriptions help searchers pick your link first.
+                            {lang === 'de'
+                              ? 'Präzise Titel und aussagekräftige Beschreibungen sorgen dafür, dass Suchende direkt auf Ihr Ergebnis klicken.'
+                              : 'Clear titles and descriptions help searchers pick your link first.'}
                           </p>
                         </div>
 
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-white/5 text-[10px] text-neutral-400 font-mono">
-                          <span>✓ Found on Google</span>
-                          <span>✓ Clear headings</span>
-                          <span>✓ Fast on mobile</span>
+                          <span>
+                            {lang === 'de' ? '✓ Bei Google sichtbar' : '✓ Found on Google'}
+                          </span>
+                          <span>
+                            {lang === 'de' ? '✓ Saubere Überschriften' : '✓ Clear headings'}
+                          </span>
+                          <span>
+                            {lang === 'de' ? '✓ Mobil blitzschnell' : '✓ Fast on mobile'}
+                          </span>
                         </div>
                       </div>
                     )}
@@ -416,16 +525,24 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
                       <div className="w-full rounded-xl border border-white/10 bg-[#121212] p-4 sm:p-5 space-y-3.5">
                         <div className="flex items-center gap-2 text-xs font-semibold text-[#D4F631]">
                           <Sparkles size={14} className="shrink-0" />
-                          <span>AI Search Summary (ChatGPT · Gemini · Google AI)</span>
+                          <span>
+                            {lang === 'de'
+                              ? 'KI-Antwort (ChatGPT · Gemini · Google AI)'
+                              : 'AI Search Summary (ChatGPT · Gemini · Google AI)'}
+                          </span>
                         </div>
                         <p className="text-xs text-neutral-300 leading-relaxed">
-                          &ldquo;Custom timber interiors and commercial installations, backed by verified service pages.&rdquo;
+                          {lang === 'de'
+                            ? '„Spezialisiert auf maßgeschneiderten Innenausbau und gewerbliche Holzprojekte – gestützt auf klar strukturierte Leistungsseiten.“'
+                            : '“Custom timber interiors and commercial installations, backed by verified service pages.”'}
                         </p>
                         <div className="p-3 rounded-lg bg-[#0A0A0A] border border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px]">
                           <span className="text-neutral-300 font-medium">
-                            Clear business facts
+                            {lang === 'de' ? 'Eindeutige Unternehmensdaten' : 'Clear business facts'}
                           </span>
-                          <span className="font-mono text-[#D4F631]">AI-ready</span>
+                          <span className="font-mono text-[#D4F631]">
+                            {lang === 'de' ? 'KI-optimiert' : 'AI-ready'}
+                          </span>
                         </div>
                       </div>
                     )}

@@ -6,6 +6,7 @@
 import React, { useEffect } from 'react';
 import { X } from 'lucide-react';
 import { ProjectBriefFlow } from './ProjectBriefFlow.tsx';
+import { useLanguage } from '../i18n/LanguageContext.tsx';
 
 interface ProjectBriefModalProps {
   isOpen: boolean;
@@ -24,6 +25,8 @@ export const ProjectBriefModal: React.FC<ProjectBriefModalProps> = ({
   initialCompany,
   initialMessage,
 }) => {
+  const { lang } = useLanguage();
+
   useEffect(() => {
     if (!isOpen) return;
     const prevOverflow = document.body.style.overflow;
@@ -50,7 +53,7 @@ export const ProjectBriefModal: React.FC<ProjectBriefModalProps> = ({
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-label="Project brief query"
+      aria-label={lang === 'de' ? 'Projektanfrage' : 'Project brief query'}
     >
       <div
         className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl border border-white/15 bg-[#0C0C0C] shadow-2xl animate-panel-in"
@@ -70,7 +73,7 @@ export const ProjectBriefModal: React.FC<ProjectBriefModalProps> = ({
           type="button"
           onClick={onClose}
           className="sticky top-4 float-right mr-4 mt-4 z-20 p-2 rounded-full bg-neutral-900/90 text-neutral-400 hover:text-white border border-white/10 transition-colors cursor-pointer"
-          aria-label="Close project brief"
+          aria-label={lang === 'de' ? 'Projektanfrage schließen' : 'Close project brief'}
         >
           <X size={18} />
         </button>

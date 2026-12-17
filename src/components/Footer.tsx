@@ -8,6 +8,7 @@ import { LemonLogo } from './LemonLogo.tsx';
 import { AGENCY_CONTACT } from '../config/contact.ts';
 import type { ServiceId } from './ServicesSection.tsx';
 import { Mail, Phone, MapPin } from 'lucide-react';
+import { useLanguage } from '../i18n/LanguageContext.tsx';
 
 interface FooterProps {
   onOpenLegal: (type: 'impressum' | 'privacy') => void;
@@ -20,6 +21,8 @@ export const Footer: React.FC<FooterProps> = ({
   onNavigateSection,
   onSelectServiceCategory,
 }) => {
+  const { lang } = useLanguage();
+
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -33,13 +36,17 @@ export const Footer: React.FC<FooterProps> = ({
             <button
               onClick={scrollToTop}
               className="text-left cursor-pointer"
-              title="Back to top"
+              title={lang === 'de' ? 'Nach oben' : 'Back to top'}
             >
               <LemonLogo size="sm" />
-              <span className="sr-only"> — Back to top</span>
+              <span className="sr-only">
+                {lang === 'de' ? ' – Nach oben' : ' — Back to top'}
+              </span>
             </button>
             <p className="text-xs sm:text-sm text-neutral-400 max-w-xs leading-relaxed">
-              Websites &amp; search visibility. Digital growth made simple.
+              {lang === 'de'
+                ? 'Websites & Sichtbarkeit – klar gedacht, persönlich umgesetzt.'
+                : 'Websites & search visibility. Digital growth made simple.'}
             </p>
           </div>
 
@@ -54,7 +61,7 @@ export const Footer: React.FC<FooterProps> = ({
                   onClick={scrollToTop}
                   className="hover:text-[#D4F631] transition-colors cursor-pointer"
                 >
-                  Home
+                  {lang === 'de' ? 'Start' : 'Home'}
                 </button>
               </li>
               <li>
@@ -62,7 +69,7 @@ export const Footer: React.FC<FooterProps> = ({
                   onClick={() => onNavigateSection('services')}
                   className="hover:text-[#D4F631] transition-colors cursor-pointer"
                 >
-                  Services
+                  {lang === 'de' ? 'Leistungen' : 'Services'}
                 </button>
               </li>
               <li>
@@ -70,7 +77,7 @@ export const Footer: React.FC<FooterProps> = ({
                   onClick={() => onNavigateSection('work')}
                   className="hover:text-[#D4F631] transition-colors cursor-pointer"
                 >
-                  What we do
+                  {lang === 'de' ? 'Projekte' : 'What we do'}
                 </button>
               </li>
               <li>
@@ -78,7 +85,7 @@ export const Footer: React.FC<FooterProps> = ({
                   onClick={() => onNavigateSection('about')}
                   className="hover:text-[#D4F631] transition-colors cursor-pointer"
                 >
-                  About Us
+                  {lang === 'de' ? 'Über uns' : 'About Us'}
                 </button>
               </li>
               <li>
@@ -86,7 +93,7 @@ export const Footer: React.FC<FooterProps> = ({
                   onClick={() => onNavigateSection('contact')}
                   className="hover:text-[#D4F631] transition-colors cursor-pointer"
                 >
-                  Contact
+                  {lang === 'de' ? 'Kontakt' : 'Contact'}
                 </button>
               </li>
             </ul>
@@ -95,7 +102,7 @@ export const Footer: React.FC<FooterProps> = ({
           {/* Services Links */}
           <div className="lg:col-span-3 space-y-4">
             <h3 className="text-xs font-bold uppercase tracking-wider text-white">
-              Services
+              {lang === 'de' ? 'Leistungen' : 'Services'}
             </h3>
             <ul className="space-y-2.5 text-xs text-neutral-400">
               <li>
@@ -103,7 +110,9 @@ export const Footer: React.FC<FooterProps> = ({
                   onClick={() => onSelectServiceCategory('build')}
                   className="hover:text-[#D4F631] transition-colors cursor-pointer text-left"
                 >
-                  01 / BUILD — Website Development &amp; Management
+                  {lang === 'de'
+                    ? '01 / BUILD – Websites & laufende Betreuung'
+                    : '01 / BUILD — Website Development & Management'}
                 </button>
               </li>
               <li>
@@ -111,7 +120,9 @@ export const Footer: React.FC<FooterProps> = ({
                   onClick={() => onSelectServiceCategory('grow')}
                   className="hover:text-[#D4F631] transition-colors cursor-pointer text-left"
                 >
-                  02 / GROW — SEO, GEO &amp; Google Business Profile
+                  {lang === 'de'
+                    ? '02 / GROW – SEO, GEO & Google Unternehmensprofil'
+                    : '02 / GROW — SEO, GEO & Google Business Profile'}
                 </button>
               </li>
             </ul>
@@ -120,7 +131,7 @@ export const Footer: React.FC<FooterProps> = ({
           {/* Contact Information */}
           <div className="lg:col-span-3 space-y-4">
             <h3 className="text-xs font-bold uppercase tracking-wider text-white">
-              Contact
+              {lang === 'de' ? 'Kontakt' : 'Contact'}
             </h3>
             <ul className="space-y-3 text-xs text-neutral-400">
               <li>
@@ -152,7 +163,8 @@ export const Footer: React.FC<FooterProps> = ({
         {/* Bottom Legal & Copyright Bar */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-neutral-400">
           <div>
-            © {new Date().getFullYear()} {AGENCY_CONTACT.company} · All rights reserved.
+            © {new Date().getFullYear()} {AGENCY_CONTACT.company} ·{' '}
+            {lang === 'de' ? 'Alle Rechte vorbehalten.' : 'All rights reserved.'}
           </div>
 
           <div className="flex items-center gap-5">
@@ -160,13 +172,13 @@ export const Footer: React.FC<FooterProps> = ({
               onClick={() => onOpenLegal('privacy')}
               className="hover:text-[#D4F631] transition-colors cursor-pointer"
             >
-              Privacy Policy
+              {lang === 'de' ? 'Datenschutz' : 'Privacy Policy'}
             </button>
             <button
               onClick={() => onOpenLegal('impressum')}
               className="hover:text-[#D4F631] transition-colors cursor-pointer"
             >
-              Legal Information (Impressum)
+              {lang === 'de' ? 'Impressum' : 'Legal Information (Impressum)'}
             </button>
           </div>
         </div>
