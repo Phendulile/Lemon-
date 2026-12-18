@@ -35,9 +35,9 @@ const PAGE_META: Record<
   de: {
     title: 'Lemon Marketing – Digitales Wachstum. Menschlich und nah.',
     description:
-      'Websites, laufende Betreuung und digitale Sichtbarkeit (SEO & GEO) aus Berlin. Für Unternehmen, die online überzeugen und neue Kunden gewinnen wollen.',
+      'Wir gestalten, entwickeln und betreuen Websites. Mit SEO, GEO und einem gepflegten Google-Unternehmensprofil helfen wir Ihnen, online gefunden zu werden.',
     ogDescription:
-      'Websites, lokale SEO, GEO und gepflegte Google-Unternehmensprofile – persönlich und direkt mit Lemon Marketing aus Berlin.',
+      'Lemon Marketing aus Berlin entwickelt und betreut Websites und macht Unternehmen bei Google, auf Google Maps und in der KI-Suche sichtbar.',
     ogLocale: 'de_DE',
   },
 };

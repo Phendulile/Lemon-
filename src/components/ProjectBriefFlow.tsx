@@ -62,22 +62,22 @@ const BUILD_OPTIONS_BY_LANG: Record<
     {
       id: 'Landing page',
       title: 'Landingpage',
-      hint: 'Eine fokussierte Seite für ein Angebot oder eine Kampagne',
+      hint: 'Eigene Seite für ein Angebot oder eine Kampagne',
     },
     {
       id: 'Website redesign',
       title: 'Website-Relaunch',
-      hint: 'Frischer Look, kürzere Ladezeiten und bessere Sichtbarkeit',
+      hint: 'Neues Design, kürzere Ladezeiten und bessere Sichtbarkeit',
     },
     {
       id: 'Online shop / booking',
-      title: 'Onlineshop / Buchung',
+      title: 'Onlineshop oder Buchungsseite',
       hint: 'Produkte verkaufen oder Termine direkt online vereinbaren lassen',
     },
     {
       id: 'Not sure yet',
-      title: 'Noch unsicher',
-      hint: 'Kein Problem – wir schauen gemeinsam, was am besten passt',
+      title: 'Ich bin noch unsicher',
+      hint: 'Wir finden gemeinsam heraus, welche Website zu Ihnen passt',
     },
   ],
 };
@@ -104,15 +104,15 @@ const GOAL_OPTIONS_BY_LANG: Record<Language, Array<{ id: string; title: string }
   de: [
     {
       id: 'Generate enquiries & leads',
-      title: 'Mehr Anfragen & Kunden gewinnen',
+      title: 'Mehr Anfragen erhalten und Kunden gewinnen',
     },
     {
       id: 'Present business & build trust',
-      title: 'Überzeugend auftreten & Vertrauen schaffen',
+      title: 'Das Unternehmen vorstellen und Vertrauen schaffen',
     },
     {
       id: 'Get found on Google & Maps',
-      title: 'Bei Google & Maps besser gefunden werden',
+      title: 'In der Google-Suche und auf Maps gefunden werden',
     },
     {
       id: 'Launch a new offer',
@@ -129,10 +129,10 @@ const FEATURE_OPTIONS_BY_LANG: Record<Language, ReadonlyArray<{ id: string; labe
     { id: 'Hosting & ongoing care', label: 'Hosting & ongoing care' },
   ],
   de: [
-    { id: 'Mobile-first design', label: 'Klares Design für Mobil & Desktop' },
-    { id: 'SEO & Maps visibility', label: 'SEO & lokale Sichtbarkeit' },
+    { id: 'Mobile-first design', label: 'Design für Smartphone, Tablet und Desktop' },
+    { id: 'SEO & Maps visibility', label: 'SEO und Sichtbarkeit auf Google Maps' },
     { id: 'Contact or booking form', label: 'Kontakt- oder Buchungsformular' },
-    { id: 'Hosting & ongoing care', label: 'Hosting & laufende Betreuung' },
+    { id: 'Hosting & ongoing care', label: 'Hosting und laufende Betreuung' },
   ],
 };
 
@@ -312,15 +312,15 @@ export const ProjectBriefFlow: React.FC<ProjectBriefFlowProps> = ({
         if (lang === 'de') {
           if (response.status === 429) {
             setErrorMessage(
-              'Sie haben gerade mehrere Anfragen gesendet. Bitte warten Sie einen kurzen Moment und versuchen Sie es erneut.'
+              'Sie haben in kurzer Zeit mehrere Anfragen gesendet. Bitte warten Sie ein paar Minuten und versuchen Sie es erneut.'
             );
           } else if (response.status === 502 || response.status === 503) {
             setErrorMessage(
-              `Ihre Anfrage konnte gerade nicht zugestellt werden. Bitte versuchen Sie es gleich noch einmal oder schreiben Sie uns direkt an ${AGENCY_CONTACT.email}.`
+              `Ihre Anfrage konnte gerade nicht zugestellt werden. Versuchen Sie es gleich noch einmal oder schreiben Sie uns an ${AGENCY_CONTACT.email}.`
             );
           } else {
             setErrorMessage(
-              'Ihre Anfrage konnte leider nicht gesendet werden. Bitte versuchen Sie es in einem Moment erneut.'
+              'Ihre Anfrage konnte nicht gesendet werden. Bitte versuchen Sie es gleich noch einmal.'
             );
           }
         } else {
@@ -335,7 +335,7 @@ export const ProjectBriefFlow: React.FC<ProjectBriefFlowProps> = ({
     } catch {
       setErrorMessage(
         lang === 'de'
-          ? 'Es gab einen Verbindungsfehler. Bitte prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut.'
+          ? 'Die Verbindung wurde unterbrochen. Prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut.'
           : 'Network error while sending your enquiry. Please check your connection and try again.'
       );
     } finally {
@@ -390,10 +390,10 @@ export const ProjectBriefFlow: React.FC<ProjectBriefFlowProps> = ({
               {lang === 'de' ? 'Vielen Dank für Ihre Nachricht' : 'Enquiry Sent'}
             </h3>
             <p className="text-xs text-neutral-400 mt-0.5">
-              {lang === 'de' ? 'Ihre Nachricht ging direkt an ' : 'Sent directly to '}
+              {lang === 'de' ? 'Ihre Nachricht wurde an ' : 'Sent directly to '}
               <span className="text-[#D4F631] font-medium">{AGENCY_CONTACT.email}</span>
               {lang === 'de'
-                ? ' – jemand aus unserem Team liest sie persönlich und meldet sich bald bei Ihnen.'
+                ? ' gesendet. Wir melden uns persönlich bei Ihnen.'
                 : ' — a real person on our team will read this and reply personally.'}
             </p>
           </div>
@@ -413,7 +413,7 @@ export const ProjectBriefFlow: React.FC<ProjectBriefFlowProps> = ({
           {formData.websiteType && (
             <div>
               <span className="text-neutral-400">
-                {lang === 'de' ? 'Website-Typ:' : 'Website type:'}
+                {lang === 'de' ? 'Art der Website:' : 'Website type:'}
               </span>{' '}
               <span className="text-[#D4F631] font-semibold">{selectedWebsiteTypeLabel}</span>
             </div>
@@ -426,7 +426,7 @@ export const ProjectBriefFlow: React.FC<ProjectBriefFlowProps> = ({
           )}
           {formData.features.length > 0 && (
             <div>
-              <span className="text-neutral-400">{lang === 'de' ? 'Enthalten:' : 'Included:'}</span>{' '}
+              <span className="text-neutral-400">{lang === 'de' ? 'Gewünschte Leistungen:' : 'Included:'}</span>{' '}
               <span className="text-neutral-200">{selectedFeatureLabels.join(', ')}</span>
             </div>
           )}
@@ -478,11 +478,11 @@ export const ProjectBriefFlow: React.FC<ProjectBriefFlowProps> = ({
         <div className="flex items-start justify-between gap-4">
           <div>
             <h3 className="text-xl font-bold text-white">
-              {lang === 'de' ? 'Kurz zu Ihrem Vorhaben' : 'Start your project brief'}
+              {lang === 'de' ? 'Ihr Vorhaben' : 'Start your project brief'}
             </h3>
             <p className="text-xs text-neutral-400 mt-1">
               {lang === 'de'
-                ? 'Nur ein paar Klicks – wir lesen jede Nachricht persönlich. Pflichtfeld ist allein Ihre E-Mail-Adresse.'
+                ? 'Erzählen Sie uns kurz, was Sie vorhaben. Nur Ihre E-Mail-Adresse ist ein Pflichtfeld.'
                 : 'Answer step by step — a real person reviews every brief personally. Only email is required.'}
             </p>
           </div>
@@ -497,7 +497,7 @@ export const ProjectBriefFlow: React.FC<ProjectBriefFlowProps> = ({
                 ? 'Schritte anzeigen'
                 : 'Show steps'
               : lang === 'de'
-              ? 'Direkt zur E-Mail'
+              ? 'Zu den Kontaktdaten'
               : 'Skip to email'}
           </button>
         </div>
@@ -584,7 +584,7 @@ export const ProjectBriefFlow: React.FC<ProjectBriefFlowProps> = ({
                         02
                       </span>
                       <span className="text-sm font-bold text-white">
-                        {lang === 'de' ? 'Was ist Ihr Hauptziel?' : "What's your main goal?"}
+                        {lang === 'de' ? 'Was möchten Sie damit erreichen?' : "What's your main goal?"}
                       </span>
                     </div>
                     {formData.purpose && (
@@ -632,7 +632,7 @@ export const ProjectBriefFlow: React.FC<ProjectBriefFlowProps> = ({
                       </span>
                       <span className="text-sm font-bold text-white">
                         {lang === 'de'
-                          ? 'Was soll enthalten sein?'
+                          ? 'Welche Leistungen wünschen Sie sich?'
                           : 'What would you like included?'}
                       </span>
                     </div>
@@ -714,7 +714,7 @@ export const ProjectBriefFlow: React.FC<ProjectBriefFlowProps> = ({
                     htmlFor={emailId}
                     className="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5"
                   >
-                    {lang === 'de' ? 'E-Mail *' : 'Email *'}
+                    {lang === 'de' ? 'E-Mail-Adresse *' : 'Email *'}
                   </label>
                   <input
                     ref={emailInputRef}
@@ -758,7 +758,7 @@ export const ProjectBriefFlow: React.FC<ProjectBriefFlowProps> = ({
                   rows={2}
                   placeholder={
                     lang === 'de'
-                      ? 'Ihre aktuelle Website oder ein paar Zeilen zu Ihrer Idee (optional) …'
+                      ? 'Ihre Website oder ein paar Worte zu Ihrem Vorhaben (optional)'
                       : 'Current website or quick note (optional)...'
                   }
                   value={formData.message}

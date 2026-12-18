@@ -115,56 +115,56 @@ const PROJECTS_BY_LANG: Record<Language, CaseStudyProject[]> = {
     {
       id: 'obsidian',
       indexLabel: '01',
-      projectName: 'Studio-Relaunch & lokale SEO',
+      projectName: 'Website-Relaunch und lokale SEO',
       client: 'Studio Obsidian',
       industry: 'Architektur',
       pillarTag: 'AUFBAU · LOKALE SEO',
       serviceOption: 'Website + Visibility Package',
       image: obsidianPreview,
       challenge:
-        'Eine träge Website und ein lückenhaftes Google-Maps-Profil kosteten das Studio wertvolle Anfragen aus der Region.',
+        'Die Website lud langsam, und im Google-Unternehmensprofil fehlten Angaben. Dadurch gingen dem Studio Anfragen aus der Region verloren.',
       ourWork: [
-        'Schneller, moderner Relaunch für alle Geräte',
+        'Neue, schnell ladende Website für alle Geräte',
         'Google-Unternehmensprofil vollständig eingerichtet und geschärft',
         'Laufende Betreuung und regelmäßige Updates',
       ],
-      evidence: '3× längere Verweildauer und ein verifizierter Auftritt auf Google Maps',
+      evidence: 'Dreifache Verweildauer und ein bestätigtes Profil auf Google Maps',
     },
     {
       id: 'velo',
       indexLabel: '02',
-      projectName: 'B2B-Website & SEO-Basis',
+      projectName: 'B2B-Website und technische SEO',
       client: 'Velo Mobility',
       industry: 'Flottenmobilität',
       pillarTag: 'AUFBAU · SEO',
       serviceOption: 'Website Development & Management',
       image: veloPreview,
       challenge:
-        'Die alte Website zog zwar Geschäftskunden an – doch nur wenige schickten am Ende eine konkrete Flottenanfrage ab.',
+        'Geschäftskunden besuchten die alte Website, fragten aber nur selten nach einer Lösung für ihre Flotte.',
       ourWork: [
-        'Technischer Neuaufbau für Desktop und Mobilgeräte',
-        'Übersichtliche Leistungsseiten und ein einfacher Anfrageweg',
+        'Neue Website für Mobilgeräte und Desktop',
+        'Verständliche Leistungsseiten und ein einfacher Weg zur Anfrage',
         'Seitentitel, Überschriften und Indexierung sauber aufgesetzt',
       ],
-      evidence: '+210 % mehr organische B2B-Anfragen in 6 Monaten',
+      evidence: '210 % mehr B2B-Anfragen über die organische Suche in sechs Monaten',
     },
     {
       id: 'axonix',
       indexLabel: '03',
-      projectName: 'Klare Suchstruktur & GEO',
+      projectName: 'Optimierung für Suchmaschinen und KI',
       client: 'Axonix Precision',
       industry: 'Ingenieurwesen',
       pillarTag: 'WACHSTUM · SEO & GEO',
       serviceOption: 'SEO, GEO & Google Business Profile',
       image: axonixPreview,
       challenge:
-        'Komplexe Fachseiten blieben für Google und KI-Suchen schwer greifbar – wichtige Leistungen gingen schlicht unter.',
+        'Google und KI-Suchdienste konnten die komplexen Fachseiten nur schwer einordnen. Wichtige Leistungen wurden dadurch kaum gefunden.',
       ourWork: [
-        'Gründlicher SEO-Check und klare Keyword-Strategie',
+        'SEO-Analyse und gezielte Auswahl relevanter Suchbegriffe',
         'Strukturierte Daten und verständliche Leistungsfakten',
         'Indexierungsfehler in der Search Console behoben',
       ],
-      evidence: 'Treffende, verständliche Darstellung bei Google und in KI-Antworten',
+      evidence: 'Google und KI-Suchdienste geben das Angebot korrekt wieder',
     },
   ],
 };
@@ -393,7 +393,7 @@ export const WorkSection: React.FC<WorkSectionProps> = ({ onInquireProject }) =>
             </h2>
             <p className="text-neutral-400 text-sm sm:text-base max-w-md leading-relaxed">
               {lang === 'de'
-                ? 'Wie wir Websites gestalten und Unternehmen sichtbar machen – ausgewählte Einblicke.'
+                ? 'Ausgewählte Projekte zu Webdesign und SEO.'
                 : 'Websites, SEO, and local visibility.'}
             </p>
           </div>

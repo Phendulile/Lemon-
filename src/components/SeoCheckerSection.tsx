@@ -205,9 +205,9 @@ const PLAYFUL_LOADING_MESSAGES: Record<'en' | 'de', readonly string[]> = {
   ],
   de: [
     'Google kennt Ihre Website – doch finden Kunden Sie auch?',
-    'Wir schauen uns gerade an, wie sichtbar Sie wirklich sind …',
-    'Tempo, Struktur und Sichtbarkeit werden geprüft – einen kleinen Moment …',
-    'Ihre Konkurrenz sammelt bereits Klicks – schauen wir nach, wo Sie stehen.',
+    'Wir prüfen die Ladezeiten und die wichtigsten SEO-Merkmale Ihrer Website …',
+    'Wir sehen uns an, wie die Seiten aufgebaut sind und wie schnell sie laden …',
+    'Die Prüfung läuft auf Mobilgeräten und Desktop-PCs.',
   ],
 };
 
@@ -243,7 +243,7 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
     if (!parsedTarget) {
       setErrorMsg(
         isDe
-          ? 'Bitte geben Sie eine gültige Webadresse oder Domain ein (z. B. ihrunternehmen.de).'
+          ? 'Bitte geben Sie eine gültige Webadresse ein (z. B. ihrunternehmen.de).'
           : 'Please enter a valid website URL or domain (for example, yourbusiness.com).'
       );
       return;
@@ -280,7 +280,7 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
                 'mobile',
                 parsedTarget.url,
                 isDe
-                  ? 'Zeitüberschreitung beim mobilen Lighthouse-Test.'
+                  ? 'Der Lighthouse-Test für Mobilgeräte hat zu lange gedauert.'
                   : 'Mobile Lighthouse audit timed out.'
               )
             : null);
@@ -292,7 +292,7 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
                 'desktop',
                 parsedTarget.url,
                 isDe
-                  ? 'Zeitüberschreitung beim Desktop-Lighthouse-Test.'
+                  ? 'Der Lighthouse-Test für Desktop-PCs hat zu lange gedauert.'
                   : 'Desktop Lighthouse audit timed out.'
               )
             : null);
@@ -306,7 +306,7 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
                     'mobile',
                     parsedTarget.url,
                     isDe
-                      ? 'Lighthouse-Test (Mobil) läuft …'
+                      ? 'Lighthouse prüft die mobile Ansicht …'
                       : 'Mobile Lighthouse check in progress...'
                   ),
                 desktop:
@@ -315,7 +315,7 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
                     'desktop',
                     parsedTarget.url,
                     isDe
-                      ? 'Lighthouse-Test (Desktop) läuft …'
+                      ? 'Lighthouse prüft die Desktop-Ansicht …'
                       : 'Desktop Lighthouse check in progress...'
                   ),
               }
@@ -438,10 +438,10 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
                   ? res.data.error
                   : res.status > 0
                   ? isDe
-                    ? `${strategy === 'mobile' ? 'Der mobile Test' : 'Der Desktop-Test'} meldete HTTP ${res.status}.`
+                    ? `${strategy === 'mobile' ? 'Der Test für Mobilgeräte' : 'Der Desktop-Test'} meldete den HTTP-Status ${res.status}.`
                     : `${strategy === 'mobile' ? 'Mobile' : 'Desktop'} audit returned HTTP ${res.status}.`
                   : isDe
-                  ? `Zeitüberschreitung beim ${strategy === 'mobile' ? 'mobilen ' : 'Desktop-'}Lighthouse-Test.`
+                  ? `Der Lighthouse-Test für ${strategy === 'mobile' ? 'Mobilgeräte' : 'Desktop-PCs'} hat zu lange gedauert.`
                   : `${strategy === 'mobile' ? 'Mobile' : 'Desktop'} Lighthouse audit timed out.`
               );
 
@@ -467,7 +467,7 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
         } else {
           setErrorMsg(
             isDe
-              ? 'Der Live-Check konnte gerade nicht abgeschlossen werden. Bitte prüfen Sie, ob die Domain erreichbar ist, und versuchen Sie es erneut.'
+              ? 'Die Prüfung konnte nicht abgeschlossen werden. Prüfen Sie, ob die Website erreichbar ist, und versuchen Sie es erneut.'
               : 'Could not complete the live check right now. Verify the domain is online and try again.'
           );
         }
@@ -479,7 +479,7 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
       if (activeRunIdRef.current !== runId) return;
       setErrorMsg(
         isDe
-          ? 'Die Website konnte für den Live-Check gerade nicht erreicht werden. Bitte versuchen Sie es gleich noch einmal.'
+          ? 'Die Website war für die Analyse gerade nicht erreichbar. Bitte versuchen Sie es gleich noch einmal.'
           : 'Live check could not reach the target website right now. Please try again in a moment.'
       );
     } finally {
@@ -598,16 +598,16 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
     if (!result) return '';
     if (liveSeoScore !== null && liveSeoScore >= 90 && (liveMobileScore ?? 90) >= 85) {
       return isDe
-        ? 'Starkes Fundament: schnelle Ladezeiten und saubere Technik – beste Voraussetzungen für mehr Anfragen.'
+        ? 'Ihre Website lädt schnell und schneidet bei der technischen Prüfung gut ab. Das sind gute Voraussetzungen für mehr Anfragen.'
         : 'Solid speed and technical health—now let’s turn clicks into regular customers.';
     }
     if ((liveMobileScore ?? 100) < 65 || (liveSeoScore ?? 100) < 75) {
       return isDe
-        ? 'Da steckt noch deutlich mehr drin – holen wir mehr Sichtbarkeit aus Ihrer Website heraus.'
+        ? 'Die Ergebnisse zeigen, wo Sie Ladezeiten verkürzen und die Voraussetzungen für bessere Sichtbarkeit verbessern können.'
         : 'Your website called. It wants more visibility!';
     }
     return isDe
-      ? 'Guter Start: Google kennt Ihre Website bereits. Jetzt lohnt sich der Blick ins Detail.'
+      ? 'Die Grundlagen stimmen. Die Analyse zeigt, wo sich Ihre Website noch verbessern lässt.'
       : 'Google knows you exist... but can customers find you?';
   })();
 
@@ -620,13 +620,13 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
         {/* Clean Centered Header matching Image 2 */}
         <div className="text-center max-w-2xl mx-auto space-y-3">
           <div className="text-xs font-semibold uppercase tracking-[0.22em] text-[#D4F631]">
-            {isDe ? 'Live-Sichtbarkeitscheck' : 'Live Website Visibility Audit'}
+            {isDe ? 'Website-Analyse' : 'Live Website Visibility Audit'}
           </div>
           <h2
             className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight"
             style={{ textWrap: 'balance' }}
           >
-            {isDe ? 'Kostenloser PageSpeed- & SEO-Check.' : 'Real PageSpeed & SEO check.'}
+            {isDe ? 'Wie gut ist Ihre Website wirklich?' : 'Real PageSpeed & SEO check.'}
           </h2>
         </div>
 
@@ -643,7 +643,7 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
                 }}
                 aria-label={
                   isDe
-                    ? 'Vorschau zur SEO-Entwicklung ein- oder ausblenden'
+                    ? 'Beispiel zur SEO-Entwicklung ein- oder ausblenden'
                     : 'Toggle Is Your Website Winning the Google Game preview'
                 }
                 className={`shrink-0 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D4F631] ${
@@ -676,7 +676,7 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
                   }
                   aria-label={
                     isDe
-                      ? 'Webadresse für den SEO- und Ladezeit-Check eingeben'
+                      ? 'Webadresse für die Website-Analyse eingeben'
                       : 'Enter website URL to check SEO and performance'
                   }
                   className="w-full pl-10 sm:pl-11 pr-3.5 sm:pr-4 py-3.5 sm:py-4 rounded-xl bg-[#0A0A0A] border border-white/15 text-sm sm:text-base text-white placeholder-neutral-500 focus:outline-none focus:border-[#D4F631] transition-colors"
@@ -731,7 +731,7 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
               >
                 <span>
                   {isDe
-                    ? 'Wie gut schlägt sich Ihre Website bei Google?'
+                    ? 'Wie sich die Sichtbarkeit bei Google entwickeln kann'
                     : 'Is Your Website Winning the Google Game?'}
                 </span>
                 <ArrowRight
@@ -767,12 +767,12 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
               <div className="space-y-1.5">
                 <div className="text-xs font-mono uppercase tracking-wider text-[#D4F631]">
                   {isDe
-                    ? 'Wie gut schlägt sich Ihre Website bei Google?'
+                    ? 'Wie sich die Sichtbarkeit bei Google entwickeln kann'
                     : 'Is Your Website Winning the Google Game?'}
                 </div>
                 <p className="text-sm sm:text-base text-neutral-300 max-w-2xl">
                   {isDe
-                    ? 'Selbst die schönste Website bringt wenig, wenn niemand sie findet. Sehen Sie hier, wie sich Sichtbarkeit Schritt für Schritt aufbauen lässt.'
+                    ? 'Dieses Beispiel zeigt, wie sich die Sichtbarkeit einer Website bei Google in sechs Monaten entwickeln kann.'
                     : "Your website might look amazing, but can people actually find it on Google? Let's find out!"}
                 </p>
               </div>
@@ -796,7 +796,7 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
                 <div className="space-y-1.5">
                   <div className="text-xs font-mono uppercase tracking-wider text-[#D4F631]">
                     {isDe
-                      ? `Sichtbarkeitscheck · ${result.domain}`
+                      ? `Website-Analyse · ${result.domain}`
                       : `Is Your Website Winning the Google Game? · ${result.domain}`}
                   </div>
                   <h3 className="text-2xl sm:text-3xl font-extrabold text-white leading-snug">
@@ -810,10 +810,10 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
                     <span>
                       {result.lighthouse?.mobile
                         ? isDe
-                          ? 'Lighthouse Desktop läuft …'
+                          ? 'Lighthouse prüft die Desktop-Ansicht …'
                           : 'Pulling Desktop Lighthouse...'
                         : isDe
-                        ? 'Lighthouse Mobil läuft …'
+                        ? 'Lighthouse prüft die mobile Ansicht …'
                         : 'Pulling Mobile Lighthouse...'}
                     </span>
                   </div>
@@ -855,10 +855,10 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
                   <p className="text-xs text-neutral-400">
                     {result.detectedTitle
                       ? isDe
-                        ? 'Titel & Metadaten erkannt'
+                        ? 'Seitentitel und Metadaten erkannt'
                         : 'Title & metadata live'
                       : isDe
-                      ? 'Title-Tag fehlt'
+                      ? 'Seitentitel fehlt'
                       : 'Missing title tag'}
                   </p>
                 </div>
@@ -866,7 +866,7 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
                 <div className="py-5 lg:px-6 space-y-2">
                   <div className="flex items-center justify-between text-xs text-neutral-400">
                     <span className="font-semibold text-neutral-200">
-                      {isDe ? 'Mobile Ladezeit' : 'Mobile Speed'}
+                      {isDe ? 'Ladezeit auf Mobilgeräten' : 'Mobile Speed'}
                     </span>
                     <Smartphone size={14} className="text-[#D4F631]" />
                   </div>
@@ -905,7 +905,7 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
                         ? `${result.telemetry.mobileMs} ms Antwortzeit`
                         : `${result.telemetry.mobileMs} ms response`
                       : isDe
-                      ? 'Lighthouse Mobil'
+                      ? 'Lighthouse für Mobilgeräte'
                       : 'Mobile Lighthouse'}
                   </p>
                 </div>
@@ -913,7 +913,7 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
                 <div className="py-5 lg:px-6 space-y-2">
                   <div className="flex items-center justify-between text-xs text-neutral-400">
                     <span className="font-semibold text-neutral-200">
-                      {isDe ? 'Desktop-Ladezeit' : 'Desktop Speed'}
+                      {isDe ? 'Ladezeit auf Desktop-PCs' : 'Desktop Speed'}
                     </span>
                     <Monitor size={14} className="text-[#D4F631]" />
                   </div>
@@ -952,7 +952,7 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
                         ? `${result.telemetry.desktopMs} ms Antwortzeit`
                         : `${result.telemetry.desktopMs} ms response`
                       : isDe
-                      ? 'Lighthouse Desktop'
+                      ? 'Lighthouse für Desktop-PCs'
                       : 'Desktop Lighthouse'}
                   </p>
                 </div>
@@ -980,7 +980,7 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
                     {result.telemetry.schemaTypes.length > 0
                       ? `Schema: ${result.telemetry.schemaTypes.slice(0, 2).join(', ')}`
                       : isDe
-                      ? 'Noch kein JSON-LD-Schema'
+                      ? 'Keine strukturierten Daten in JSON-LD erkannt'
                       : 'No JSON-LD schema yet'}
                   </p>
                 </div>
@@ -1006,7 +1006,7 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
 
                 <span className="text-xs text-neutral-400">
                   {isDe
-                    ? 'Echte Keyword-Positionen & Klicks erfordern die Google Search Console.'
+                    ? 'Suchpositionen und Klickzahlen finden Sie in der Google Search Console.'
                     : 'Live keyword positions & clicks require Google Search Console.'}
                 </span>
               </div>
@@ -1098,7 +1098,7 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
                     <Loader2 size={14} className="animate-spin text-[#D4F631] shrink-0" />
                     <span>
                       {isDe
-                        ? 'Core Web Vitals für Mobil und Desktop werden mit Google Lighthouse gemessen …'
+                        ? 'Google Lighthouse misst die Core Web Vitals für Mobilgeräte und Desktop-PCs …'
                         : 'Measuring Mobile & Desktop Google Lighthouse Core Web Vitals...'}
                     </span>
                   </div>
@@ -1194,7 +1194,7 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
                     'accessibility',
                     isDe ? 'Barrierefreiheit' : 'Accessibility',
                     activeReport?.categories.accessibility ?? null,
-                    isDe ? 'WCAG-Kontrast & ARIA' : 'WCAG contrast & ARIA',
+                    isDe ? 'Farbkontraste nach WCAG und ARIA-Attribute' : 'WCAG contrast & ARIA',
                     Accessibility
                   )}
                   {renderScoreRing(
@@ -1353,7 +1353,7 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
                 <div className="p-5 rounded-xl bg-[#0A0A0A] border border-white/10 space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-bold uppercase tracking-wider text-[#D4F631]">
-                      {isDe ? 'Analysen & Hinweise' : 'Diagnostics & Insights'} (
+                      {isDe ? 'Prüfergebnisse und Hinweise' : 'Diagnostics & Insights'} (
                       {activeStrategy === 'mobile' ? (isDe ? 'Mobil' : 'Mobile') : 'Desktop'})
                     </span>
                     <span className="text-[11px] font-mono text-neutral-400">
@@ -1446,13 +1446,13 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
                       <div className="text-base font-bold text-[#D4F631] leading-snug">
                         {result.detectedTitle ||
                           (isDe
-                            ? '<title>-Tag fehlt – Google hat keine eigene Überschrift.'
+                            ? 'Im HTML fehlt der Seitentitel (<title>).'
                             : 'Missing <title> tag — Google has no explicit headline')}
                       </div>
                       <p className="text-xs text-neutral-300 leading-relaxed">
                         {result.detectedDescription ||
                           (isDe
-                            ? 'Meta-Beschreibung fehlt – Google erstellt stattdessen automatisch einen Textauszug.'
+                            ? 'Die Meta-Beschreibung fehlt. Google kann einen Textauszug der Seite anzeigen.'
                             : 'Missing <meta name="description"> tag — Google auto-generates random text instead.')}
                       </p>
                     </div>
@@ -1461,7 +1461,7 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
                       <div className="p-3 rounded-lg bg-[#121212] border border-white/5 text-[11px] space-y-1">
                         <span className="text-neutral-400 font-mono block">
                           {isDe
-                            ? `Ausgelesene H2-Überschriften (${result.telemetry.h2Count} gesamt):`
+                            ? `Erkannte H2-Überschriften (${result.telemetry.h2Count} insgesamt):`
                             : `Extracted Live H2 Headings (${result.telemetry.h2Count} total):`}
                         </span>
                         <div className="text-neutral-300 leading-relaxed">
@@ -1473,7 +1473,7 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
 
                   <div className="lg:col-span-5 p-5 rounded-xl bg-[#0A0A0A] border border-white/10 space-y-3">
                     <span className="text-xs font-bold uppercase tracking-wider text-[#D4F631] block">
-                      {isDe ? 'Seiten-, SSL- & DNS-Fakten' : 'Extracted Page, SSL & DNS Facts'}
+                      {isDe ? 'Angaben zu Seite, SSL und DNS' : 'Extracted Page, SSL & DNS Facts'}
                     </span>
 
                     <div className="space-y-2.5 text-xs">
@@ -1519,7 +1519,7 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
                           <span className="text-neutral-200 font-bold tabular-nums">
                             {result.telemetry.imgTotal > 0
                               ? isDe
-                                ? `${result.telemetry.imgMissingDims ?? 0} von ${result.telemetry.imgTotal} ohne B/H`
+                                ? `${result.telemetry.imgMissingDims ?? 0} von ${result.telemetry.imgTotal} ohne Breiten- oder Höhenangabe`
                                 : `${result.telemetry.imgMissingDims ?? 0} of ${result.telemetry.imgTotal} lack W/H`
                               : isDe
                               ? '0 <img>-Tags'
@@ -1533,7 +1533,7 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
                               result.telemetry.hasEmailAuth
                                 ? 'SPF/DMARC'
                                 : isDe
-                                ? 'Keine E-Mail-Auth'
+                                ? 'Keine E-Mail-Authentifizierung'
                                 : 'No Email Auth',
                               result.telemetry.dnssec ? 'DNSSEC' : isDe ? 'Kein DNSSEC' : 'No DNSSEC',
                             ].join(' · ')}
@@ -1576,10 +1576,9 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
           <p className="text-center text-sm sm:text-base text-neutral-300 leading-relaxed max-w-2xl mx-auto">
             {isDe ? (
               <>
-                Prüft Ihre Website live mit <strong className="text-white">Google Lighthouse</strong> für{' '}
+                Die Analyse prüft Ihre Website live mit <strong className="text-white">Google Lighthouse</strong> für{' '}
                 <strong className="text-white">Mobilgeräte</strong> und{' '}
-                <strong className="text-white">Desktop</strong> – inklusive Leistung,
-                Barrierefreiheit, Best Practices, SEO und Core Web Vitals.
+                <strong className="text-white">Desktop-PCs</strong> . Sie erhalten Messwerte zu Leistung, Barrierefreiheit, Best Practices, SEO und den Core Web Vitals.
               </>
             ) : (
               <>
@@ -1595,7 +1594,7 @@ export const SeoCheckerSection: React.FC<SeoCheckerSectionProps> = () => {
             {(isDe
               ? [
                   'SEO-Check & Keyword-Strategie',
-                  'Crawling & saubere Indexierung',
+                  'Crawling und Indexierung',
                   'Titel, Überschriften & interne Links',
                   'Ladezeiten & Search Console im Blick',
                 ]
