@@ -81,15 +81,15 @@ export const SeoGrowthJourney: React.FC<SeoGrowthJourneyProps> = ({
             title: hasLiveAudit ? `${domain} heute` : 'Aktueller Stand',
             playfulNote:
               seoScore !== null && seoScore >= 85
-                ? 'Starkes Fundament – bereit für den nächsten Wachstumsschritt.'
-                : 'Gute Arbeit verdient es, gesehen zu werden – auch bei Google.',
+                ? 'Ihre Website hat eine gute technische Grundlage.'
+                : 'Hier sehen Sie, wo Ihre Website zu Beginn steht.',
             isProjection: false,
             highlights: [
               hasLiveAudit
                 ? `Aktuelle Werte: SEO ${seoScore} · Mobil ${mobileScore ?? '—'} · Desktop ${desktopScore ?? '—'}`
                 : 'Aktueller Ausgangswert der Sichtbarkeit',
               `${sitemapCount} ${sitemapCount === 1 ? 'Sitemap-URL' : 'Sitemap-URLs'} erkannt`,
-              'Die Search Console liefert die tatsächlichen Ranking-Daten',
+              'Konkrete Suchpositionen sehen Sie in der Google Search Console',
             ],
             curvePoints: [{ monthLabel: 'Jetzt', value: baselineIndex }],
             comparison: {
@@ -102,12 +102,12 @@ export const SeoGrowthJourney: React.FC<SeoGrowthJourneyProps> = ({
             id: '3m',
             badge: '3 MONATE',
             label: 'Sichtbar werden',
-            title: 'Erste Sichtbarkeit',
-            playfulNote: 'Die ersten Schritte greifen – Google ordnet Ihre Seiten deutlich klarer ein.',
+            title: 'Erste Fortschritte',
+            playfulNote: 'Mit einer klareren Seitenstruktur kann Google Ihre Inhalte besser einordnen.',
             isProjection: true,
             highlights: [
-              'Saubere Titel, Überschriften & klare Struktur',
-              'Google-Unternehmensprofil & lokale SEO',
+              'Aussagekräftige Seitentitel, klare Überschriften und eine übersichtliche Struktur',
+              'Google-Unternehmensprofil und lokale SEO',
               'Beispielhafter Verlauf für die ersten Monate',
             ],
             curvePoints: [
@@ -125,14 +125,14 @@ export const SeoGrowthJourney: React.FC<SeoGrowthJourneyProps> = ({
           {
             id: '6m',
             badge: '6 MONATE',
-            label: 'Dynamik aufbauen',
+            label: 'Sichtbarkeit ausbauen',
             title: 'Nachhaltiges Wachstum',
-            playfulNote: 'Nach sechs Monaten entsteht spürbare Routine: Kunden finden Sie deutlich leichter.',
+            playfulNote: 'Das Beispiel zeigt, wie Ihre Website nach sechs Monaten in der Suche häufiger erscheinen kann.',
             isProjection: true,
             highlights: [
-              'Stetig wachsende organische Impressionen',
-              'Stärkere Signale für Google & KI-Antworten',
-              'Beispielhafte Darstellung · Keine Ranking-Garantie',
+              'Mehr Impressionen in der organischen Suche',
+              'Inhalte, die Google und KI-Suchdienste besser einordnen können',
+              'Beispielverlauf ohne Garantie für bestimmte Suchpositionen',
             ],
             curvePoints: [
               { monthLabel: 'Jetzt', value: baselineIndex },
@@ -299,7 +299,7 @@ export const SeoGrowthJourney: React.FC<SeoGrowthJourneyProps> = ({
           <Info size={14} className="text-[#D4F631] shrink-0" />
           <span>
             {lang === 'de'
-              ? 'Beispielhafte Darstellung · Keine Ranking-Garantie'
+              ? 'Beispielverlauf ohne Garantie für bestimmte Suchpositionen'
               : 'Illustrative scenarios · No rank guarantees'}
           </span>
         </div>
@@ -309,7 +309,7 @@ export const SeoGrowthJourney: React.FC<SeoGrowthJourneyProps> = ({
       <div
         className="grid grid-cols-1 md:grid-cols-3 border-y border-white/10 divide-y md:divide-y-0 md:divide-x divide-white/10"
         role="tablist"
-        aria-label={lang === 'de' ? 'SEO-Zeitverlauf auswählen' : 'SEO growth timeline stages'}
+        aria-label={lang === 'de' ? 'Zeitraum für die SEO-Entwicklung auswählen' : 'SEO growth timeline stages'}
       >
         {stages.map((stage) => {
           const isActive = selectedStage === stage.id;

@@ -38,10 +38,10 @@ const BUILD_DELIVERABLES_BY_LANG = {
   de: [
     'Unternehmenswebsites nach Maß',
     'Landingpages & Website-Relaunch',
-    'Klares Design für Mobil & Desktop',
-    'Durchdachte Struktur & Nutzerführung',
+    'Design für Smartphone, Tablet und Desktop',
+    'Übersichtlicher Aufbau und einfache Navigation',
     'Laufende Pflege & Updates',
-    'Hosting & Domain-Einrichtung',
+    'Hosting und Einrichtung Ihrer Domain',
   ],
 } as const;
 
@@ -74,7 +74,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
             style={{ textWrap: 'balance' }}
           >
             {lang === 'de'
-              ? 'Stark im Auftritt. Gefunden, wenn es zählt.'
+              ? 'Digital überzeugen. Nachhaltig wachsen.'
               : 'Built to work. Found when it matters.'}
           </h2>
         </div>
@@ -120,7 +120,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
             </div>
             <div className="text-base sm:text-lg font-extrabold leading-snug">
               {lang === 'de'
-                ? 'Website-Erstellung & Betreuung'
+                ? 'Webdesign, Entwicklung & Betreuung'
                 : 'Website Development & Management'}
             </div>
           </button>
@@ -149,7 +149,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
                   activeServiceId === 'grow' ? 'text-[#0A0A0A]' : 'text-[#D4F631]'
                 }`}
               >
-                <span>{lang === 'de' ? 'Online-Sichtbarkeit' : 'Search Visibility'}</span>
+                <span>{lang === 'de' ? 'Sichtbarkeit' : 'Search Visibility'}</span>
                 <ChevronDown
                   size={15}
                   className={`transition-transform duration-200 ${
@@ -160,7 +160,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
             </div>
             <div className="text-base sm:text-lg font-extrabold leading-snug">
               {lang === 'de'
-                ? 'SEO, GEO & Google-Unternehmensprofil'
+                ? 'Suchmaschinen- & KI-Optimierung'
                 : 'SEO, GEO & Google Business Profile'}
             </div>
           </button>
@@ -184,7 +184,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
                     <span aria-hidden="true" className="text-neutral-600 hidden sm:inline">·</span>
                     <span>
                       {lang === 'de'
-                        ? 'Website-Erstellung & Betreuung'
+                        ? 'Webdesign, Entwicklung & Betreuung'
                         : 'Website Development & Management'}
                     </span>
                   </div>
@@ -200,7 +200,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
 
                   <p className="text-sm sm:text-base text-neutral-300 leading-relaxed mt-4">
                     {lang === 'de'
-                      ? 'Klar gestaltet, schnell geladen und auf jedem Gerät stimmig – vom ersten Entwurf über den Relaunch bis zur laufenden Betreuung.'
+                      ? 'Wir entwickeln schnelle Websites, auf denen sich Ihre Kunden auf jedem Gerät zurechtfinden. Vom ersten Entwurf bis zur laufenden Betreuung haben Sie uns an Ihrer Seite.'
                       : 'Fast websites built to turn visitors into enquiries.'}
                   </p>
                 </div>
@@ -208,7 +208,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
                 {/* What this includes */}
                 <div>
                   <h4 className="text-xs font-bold uppercase tracking-[0.18em] text-[#D4F631] pb-3 border-b border-white/10 mb-4">
-                    {lang === 'de' ? 'Das ist enthalten' : 'Included'}
+                    {lang === 'de' ? 'Unsere Leistungen im Überblick' : 'Included'}
                   </h4>
                   <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3">
                     {buildDeliverables.map((item, idx) => (
@@ -243,7 +243,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
                           src={studioPreviewImg}
                           alt={
                             lang === 'de'
-                              ? 'Beispiel einer responsiven Unternehmenswebsite für ein Architekturbüro mit modernem Holzhaus am Wasser'
+                              ? 'Website-Entwurf für ein Architekturbüro mit einem Holzhaus am Wasser'
                               : 'Architectural house by water designed for responsive web presentation'
                           }
                           width={800}
@@ -269,7 +269,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
                       </div>
                       <p className="text-xs sm:text-sm text-neutral-400 leading-relaxed">
                         {lang === 'de'
-                          ? 'Läuft flüssig auf Smartphone, Tablet und Desktop – stark ab dem ersten Klick.'
+                          ? 'Die Website lädt schnell und passt sich an Smartphones, Tablets und große Bildschirme an.'
                           : 'Responsive across phone, tablet, and desktop with fast loads.'}
                       </p>
                     </div>
@@ -314,7 +314,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
                     <span aria-hidden="true" className="text-neutral-600 hidden sm:inline">·</span>
                     <span>
                       {lang === 'de'
-                        ? 'SEO, GEO & Online-Sichtbarkeit'
+                        ? 'Suchmaschinen- & KI-Optimierung'
                         : 'SEO, GEO & Online Visibility'}
                     </span>
                   </div>
@@ -330,7 +330,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
 
                   <p className="text-sm sm:text-base text-neutral-300 leading-relaxed mt-4">
                     {lang === 'de'
-                      ? 'Ob bei Google, auf Google Maps oder in KI-Antworten wie ChatGPT und Gemini: Wir sorgen dafür, dass Suchende Ihr Unternehmen schnell finden – und sofort verstehen, wofür Sie stehen.'
+                      ? 'Wir helfen Ihren Kunden, Sie über die Google-Suche, Google Maps und KI-Dienste wie ChatGPT oder Gemini zu finden. So sehen sie auf Anhieb, was Sie anbieten.'
                       : 'Get found on Google Search, Maps, and AI answers.'}
                   </p>
                 </div>
@@ -338,7 +338,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
                 <div className="p-4 rounded-xl bg-[#141414] border border-white/10">
                   <p className="text-xs text-neutral-300 leading-relaxed">
                     {lang === 'de'
-                      ? 'Dazu gehören eine saubere technische Basis (SEO), ein gepflegtes Google-Unternehmensprofil, aktuelle Bilder und Inhalte, die Menschen wie Suchmaschinen auf Anhieb einordnen können.'
+                      ? 'Wir verbessern die Technik Ihrer Website für die Suche, halten Ihr Google-Unternehmensprofil samt Fotos aktuell und bereiten Ihre Inhalte so auf, dass sie für Kunden und Suchmaschinen verständlich sind.'
                       : 'Sound technical SEO, ongoing listing management, fresh profile photos, and AI-ready foundations.'}
                   </p>
                 </div>
@@ -435,13 +435,13 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
                               </div>
                               <span className="text-neutral-400">
                                 {lang === 'de'
-                                  ? '· Familien- & ästhetische Zahnmedizin'
+                                  ? '· Zahnmedizin für die ganze Familie und ästhetische Behandlungen'
                                   : '· Family & Cosmetic Dentist'}
                               </span>
                             </div>
                           </div>
                           <span className="self-start px-2.5 py-1 rounded-md bg-neutral-900 border border-white/10 text-[10px] font-mono text-neutral-300 shrink-0">
-                            {lang === 'de' ? 'Aktiv gepflegt' : 'Managed listing'}
+                            {lang === 'de' ? 'Regelmäßig aktualisiert' : 'Managed listing'}
                           </span>
                         </div>
 
@@ -450,7 +450,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
                             <MapPin size={13} className="text-[#D4F631] shrink-0" />
                             <span>
                               {lang === 'de'
-                                ? 'Aktuelle Adresse & Einzugsgebiet'
+                                ? 'Adresse und Einzugsgebiet'
                                 : 'Managed address & service area'}
                             </span>
                           </div>
@@ -474,7 +474,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
                             <Check size={13} className="text-[#D4F631] shrink-0" />
                             <span>
                               {lang === 'de'
-                                ? 'Stimmige Angaben & Bewertungen'
+                                ? 'Einheitliche Profildaten und Bewertungen'
                                 : 'Consistent listings & reviews'}
                             </span>
                           </div>
@@ -501,12 +501,12 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
                           </div>
                           <div className="text-base font-bold text-[#D4F631]">
                             {lang === 'de'
-                              ? 'Gewerbebau & Architekturplanung | Klare Seitentitel'
+                              ? 'Architektur für Gewerbebauten in Berlin | Studio Beispiel'
                               : 'Commercial Architecture & Planning | Clear Page Titles'}
                           </div>
                           <p className="text-xs text-neutral-300 leading-relaxed">
                             {lang === 'de'
-                              ? 'Treffende Titel und ehrliche Beschreibungen sorgen dafür, dass Suchende zuerst auf Ihr Ergebnis klicken.'
+                              ? 'Ein klarer Seitentitel und eine kurze Beschreibung zeigen schon in der Suche, was Besucher auf der Website erwartet.'
                               : 'Clear titles and descriptions help searchers pick your link first.'}
                           </p>
                         </div>
@@ -519,7 +519,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
                             {lang === 'de' ? '✓ Saubere Überschriften' : '✓ Clear headings'}
                           </span>
                           <span>
-                            {lang === 'de' ? '✓ Mobil schnell geladen' : '✓ Fast on mobile'}
+                            {lang === 'de' ? '✓ Lädt schnell auf dem Handy' : '✓ Fast on mobile'}
                           </span>
                         </div>
                       </div>
@@ -537,7 +537,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
                         </div>
                         <p className="text-xs text-neutral-300 leading-relaxed">
                           {lang === 'de'
-                            ? '„Spezialisiert auf maßgeschneiderten Innenausbau und gewerblichen Holzbau – mit klar beschriebenen Leistungen.“'
+                            ? '„Das Studio plant individuellen Innenausbau und realisiert Holzbauten für Gewerbekunden.“'
                             : '“Custom timber interiors and commercial installations, backed by verified service pages.”'}
                         </p>
                         <div className="p-3 rounded-lg bg-[#0A0A0A] border border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px]">
@@ -545,7 +545,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
                             {lang === 'de' ? 'Klare Unternehmensdaten' : 'Clear business facts'}
                           </span>
                           <span className="font-mono text-[#D4F631]">
-                            {lang === 'de' ? 'Für KI-Suche aufbereitet' : 'AI-ready'}
+                            {lang === 'de' ? 'Für die KI-Suche optimiert' : 'AI-ready'}
                           </span>
                         </div>
                       </div>

@@ -49,19 +49,19 @@ const CLIENT_FAQS_BY_LANG: Record<Language, Array<{ question: string; answer: st
   ],
   de: [
     {
-      question: 'Wie lange dauert eine neue Website?',
+      question: 'Wie lange dauert es, bis meine neue Website online ist?',
       answer:
-        'Meist drei bis sechs Wochen. Wir arbeiten in klaren Etappen und stimmen jeden wichtigen Schritt gemeinsam mit Ihnen ab.',
+        'In der Regel dauert es drei bis sechs Wochen. Wir planen die Etappen von Anfang an und stimmen die Zwischenergebnisse mit Ihnen ab.',
     },
     {
       question: 'Was unterscheidet SEO, Google Maps und GEO?',
       answer:
-        'SEO bringt Ihre Seiten bei Google weiter nach vorn. Ein gepflegtes Profil auf Google Maps sorgt dafür, dass Menschen aus Ihrer Umgebung Sie direkt finden und anrufen. Und GEO hilft KI-Suchen wie ChatGPT oder Gemini, Ihr Angebot korrekt zu verstehen und weiterzuempfehlen.',
+        'Mit SEO verbessern Sie die Chancen, in der Google-Suche weiter oben zu erscheinen. Ein gepflegtes Google-Unternehmensprofil hilft Kunden aus der Region, Sie auf Google Maps zu finden und direkt zu kontaktieren. Bei GEO geht es darum, dass KI-Dienste wie ChatGPT oder Gemini Ihr Angebot verstehen und in passenden Antworten nennen können.',
     },
     {
       question: 'Übernehmen Sie auch Hosting und laufende Pflege?',
       answer:
-        'Ja, sehr gern. Auf Wunsch kümmern wir uns auch nach dem Start um Domain, Hosting, regelmäßige Updates und kleine Änderungen – damit Sie den Kopf für Ihr Geschäft frei haben.',
+        'Ja. Auf Wunsch kümmern wir uns um Ihre Domain und das Hosting. Auch nach dem Start übernehmen wir Updates und passen Ihre Website bei Bedarf an.',
     },
   ],
 };
@@ -158,33 +158,33 @@ const TEAM_MOMENTS_COPY_BY_LANG: Record<Language, TeamMomentCopy[]> = {
   de: [
     {
       title: 'Echte Gespräche',
-      caption: 'Direkt, ehrlich und ohne Fachchinesisch – persönlich und verständlich von der ersten Minute an.',
-      alt: 'Das Team von Lemon Marketing im persönlichen, offenen Gespräch mit einer Kundin im Studio',
+      caption: 'Wir sprechen von Anfang an offen und verständlich mit Ihnen.',
+      alt: 'Das Team von Lemon Marketing im Gespräch mit einer Kundin',
     },
     {
       title: 'Gemeinsam planen',
-      caption: 'Ein klarer Fahrplan, feste Meilensteine und transparente Schritte – damit Sie jederzeit wissen, wo wir stehen.',
+      caption: 'Sie wissen, was als Nächstes ansteht und bis wann wir es umsetzen.',
       alt: 'Team plant gemeinsam einen Website-Relaunch mit Laptops vor einem Whiteboard mit Zeitplan',
     },
     {
-      title: 'Erst zuhören, dann gestalten',
+      title: 'Zuhören und verstehen',
       caption: 'Bevor die erste Zeile entsteht, lernen wir Ihr Unternehmen, Ihre Kunden und Ihren Alltag wirklich kennen.',
-      alt: 'Das Team hört aufmerksam zu, während eine Kundin ihre geschäftlichen Ziele erläutert',
+      alt: 'Das Team hört zu, während eine Kundin ihre Ziele erläutert',
     },
     {
-      title: 'Ideen, die im Team reifen',
-      caption: 'Gemeinsam formen wir Konzepte, die nicht von der Stange kommen, sondern zu Ihnen passen.',
+      title: 'Ideen im Team entwickeln',
+      caption: 'Wir entwickeln im Team ein Konzept, das zu Ihrer Marke passt.',
       alt: 'Drei Teammitglieder tauschen sich lachend über kreative Ideen an einem Laptop aus',
     },
     {
-      title: 'Aufbau – Websites mit Sorgfalt',
-      caption: 'Klares Design, schnelle Technik und ein Blick fürs Detail – für einen Auftritt, auf den Sie stolz sind.',
+      title: 'Design und Entwicklung',
+      caption: 'Wir gestalten und entwickeln Ihre Website und prüfen vor dem Start auch die kleinen Details.',
       alt: 'Gemeinsame Durchsicht einer neuen Website auf dem Laptop',
     },
     {
-      title: 'Wachstum – Sichtbar bleiben',
-      caption: 'Wir schauen genau hin, was funktioniert – damit Reichweite und Anfragen Schritt für Schritt wachsen.',
-      alt: 'Team bespricht SEO-Daten, Auswertungen und nächste Wachstumsschritte am Besprechungstisch',
+      title: 'Sichtbarkeit messen und verbessern',
+      caption: 'Wir prüfen regelmäßig, wie gut Sie gefunden werden und welche Maßnahmen mehr passende Anfragen bringen.',
+      alt: 'Das Team bespricht Suchdaten und die nächsten Schritte',
     },
   ],
 };
@@ -295,7 +295,7 @@ export const PhilosophySection: React.FC = () => {
             <div className="lg:col-span-6">
               <p className="text-base sm:text-lg text-neutral-300 leading-relaxed max-w-xl">
                 {lang === 'de'
-                  ? 'Gute Zusammenarbeit beginnt mit einem echten Gespräch. Mit Aufbau und Wachstum verbinden wir durchdachte Websites und nachhaltige Sichtbarkeit – direkt mit den Menschen, die Ihr Projekt umsetzen, ohne Umwege und immer auf Augenhöhe.'
+                  ? 'Wir lernen Sie und Ihr Unternehmen persönlich kennen. Vom ersten Gespräch bis zur laufenden Betreuung haben Sie direkten Kontakt zu den Menschen, die Ihre Website gestalten.'
                   : 'Built on real conversations, face-to-face meetings, and working directly with the people crafting your site.'}
               </p>
             </div>
@@ -305,7 +305,7 @@ export const PhilosophySection: React.FC = () => {
           <div
             className="mt-7 pt-7 lg:mt-8 lg:pt-8 border-t border-white/10 flex flex-col items-center text-center"
             role="region"
-            aria-label={lang === 'de' ? 'Unser Ansatz und Team' : 'Our approach and team'}
+            aria-label={lang === 'de' ? 'Unser Team und unsere Arbeitsweise' : 'Our approach and team'}
           >
             {/* Accent Underline Bar */}
             <div className="w-12 h-0.5 rounded-full bg-[#D4F631] mb-5" aria-hidden="true" />

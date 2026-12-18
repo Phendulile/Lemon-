@@ -45,7 +45,7 @@ export const Footer: React.FC<FooterProps> = ({
             </button>
             <p className="text-xs sm:text-sm text-neutral-400 max-w-xs leading-relaxed">
               {lang === 'de'
-                ? 'Websites und digitale Sichtbarkeit aus Berlin – klar gedacht, sorgfältig umgesetzt und immer persönlich.'
+                ? 'Wir entwickeln Websites und helfen Unternehmen, online gefunden zu werden. Persönlich und direkt aus Berlin.'
                 : 'Websites & search visibility. Digital growth made simple.'}
             </p>
           </div>
@@ -111,7 +111,7 @@ export const Footer: React.FC<FooterProps> = ({
                   className="hover:text-[#D4F631] transition-colors cursor-pointer text-left"
                 >
                   {lang === 'de'
-                    ? '01 / AUFBAU – Website-Erstellung & Betreuung'
+                    ? '01 / AUFBAU – Webdesign, Entwicklung & Betreuung'
                     : '01 / BUILD — Website Development & Management'}
                 </button>
               </li>
@@ -121,7 +121,7 @@ export const Footer: React.FC<FooterProps> = ({
                   className="hover:text-[#D4F631] transition-colors cursor-pointer text-left"
                 >
                   {lang === 'de'
-                    ? '02 / WACHSTUM – SEO, GEO & Google-Unternehmensprofil'
+                    ? '02 / WACHSTUM – Suchmaschinen- & KI-Optimierung'
                     : '02 / GROW — SEO, GEO & Google Business Profile'}
                 </button>
               </li>
