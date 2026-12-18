@@ -53,6 +53,48 @@ function sanitizeMultiline(value: unknown, maxLen: number): string {
   return value.replace(/\0/g, '').trim().slice(0, maxLen);
 }
 
+function cleanEnvValue(value: string | undefined): string {
+  if (typeof value !== 'string') return '';
+  return value
+    .replace(/[\r\n\0]+/g, '')
+    .trim()
+    .replace(/^[\s"'`\u2018\u2019\u201C\u201D]+|[\s"'`\u2018\u2019\u201C\u201D]+$/g, '');
+}
+
+function parseResendApiKey(raw: string | undefined): string {
+  const cleaned = cleanEnvValue(raw).replace(/^bearer\s+/i, '').trim();
+  // Resend API keys always start with "re_"; ignore empty values or short placeholders like "none"/"test"
+  return /^re_[A-Za-z0-9_-]{12,}$/.test(cleaned) ? cleaned : '';
+}
+
+function resolveValidFromAddress(candidates: Array<string | undefined>, fallbackEmail: string): string {
+  for (const candidate of candidates) {
+    const cleaned = sanitizeSingleLine(cleanEnvValue(candidate), 254);
+    if (!cleaned) continue;
+    const angleMatch = cleaned.match(/<([^<>]+)>/);
+    const emailPart = (angleMatch ? angleMatch[1] : cleaned).trim();
+    if (STRICT_EMAIL_REGEX.test(emailPart)) {
+      return angleMatch ? cleaned : emailPart;
+    }
+  }
+  return fallbackEmail;
+}
+
+function isValidSmtpHostname(host: string): boolean {
+  return (
+    host.length > 0 &&
+    host.length <= 253 &&
+    /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/i.test(host)
+  );
+}
+
+function parseSmtpSecure(raw: string | undefined, port: number): boolean {
+  const normalized = cleanEnvValue(raw).toLowerCase();
+  if (normalized === 'true') return true;
+  if (normalized === 'false') return false;
+  return port === 465;
+}
+
 function escapeHtml(value: string): string {
   return value
     .replace(/&/g, '&amp;')
@@ -250,22 +292,21 @@ async function sendViaSmtp(
   text: string,
   html: string
 ): Promise<void> {
-  const host = (process.env.SMTP_HOST || '').trim();
-  const user = (process.env.SMTP_USER || '').trim();
-  const pass = process.env.SMTP_PASS || '';
-  const port = Number(process.env.SMTP_PORT || 587);
-  const secure = process.env.SMTP_SECURE
-    ? process.env.SMTP_SECURE.toLowerCase() === 'true'
-    : port === 465;
+  const host = cleanEnvValue(process.env.SMTP_HOST);
+  const user = cleanEnvValue(process.env.SMTP_USER);
+  const pass = (process.env.SMTP_PASS || '').replace(/[\r\n\0]+/g, '').trim();
+  const parsedPort = Number(cleanEnvValue(process.env.SMTP_PORT) || 587);
+  const port = Number.isInteger(parsedPort) && parsedPort >= 1 && parsedPort <= 65535 ? parsedPort : 587;
+  const secure = parseSmtpSecure(process.env.SMTP_SECURE, port);
 
-  const fromAddress = sanitizeSingleLine(
-    process.env.CONTACT_FROM_EMAIL || process.env.SMTP_FROM || user,
-    254
+  const fromAddress = resolveValidFromAddress(
+    [process.env.CONTACT_FROM_EMAIL, process.env.SMTP_FROM, user],
+    user
   );
 
   const transporter = nodemailer.createTransport({
     host,
-    port: Number.isFinite(port) && port > 0 ? port : 587,
+    port,
     secure,
     auth: { user, pass },
     connectionTimeout: 10000,
@@ -321,7 +362,7 @@ export default async function handler(req: RequestWithBody, res: ServerResponse)
     return;
   }
 
-  const rawRecipient = sanitizeSingleLine(process.env.CONTACT_TO_EMAIL || DEFAULT_RECIPIENT, 254);
+  const rawRecipient = sanitizeSingleLine(cleanEnvValue(process.env.CONTACT_TO_EMAIL) || DEFAULT_RECIPIENT, 254);
   const recipientEmail = STRICT_EMAIL_REGEX.test(rawRecipient) ? rawRecipient : DEFAULT_RECIPIENT;
 
   if (validated.websiteTrap) {
@@ -329,17 +370,19 @@ export default async function handler(req: RequestWithBody, res: ServerResponse)
     return;
   }
 
-  const resendApiKey = (process.env.RESEND_API_KEY || '').trim();
-  const smtpHost = (process.env.SMTP_HOST || '').trim();
-  const smtpUser = (process.env.SMTP_USER || '').trim();
-  const smtpPass = (process.env.SMTP_PASS || '').trim();
-  const hasSmtp = Boolean(smtpHost && smtpUser && smtpPass);
+  const resendApiKey = parseResendApiKey(process.env.RESEND_API_KEY);
+  const rawResendPresent = Boolean(cleanEnvValue(process.env.RESEND_API_KEY));
+  const smtpHost = cleanEnvValue(process.env.SMTP_HOST);
+  const smtpUser = cleanEnvValue(process.env.SMTP_USER);
+  const smtpPass = (process.env.SMTP_PASS || '').replace(/[\r\n\0]+/g, '').trim();
+  const hasSmtp = Boolean(isValidSmtpHostname(smtpHost) && smtpUser && smtpPass);
 
   if (!resendApiKey && !hasSmtp) {
     sendJson(res, 503, {
       code: 'EMAIL_NOT_CONFIGURED',
-      error:
-        'Direct email delivery requires server mail credentials (SMTP_HOST, SMTP_USER, SMTP_PASS or RESEND_API_KEY) to be configured in environment variables.',
+      error: rawResendPresent
+        ? 'Direct email delivery is not ready: RESEND_API_KEY must be a valid Resend key (starting with re_), or configure valid SMTP credentials (SMTP_HOST, SMTP_USER, SMTP_PASS).'
+        : 'Direct email delivery requires server mail credentials (SMTP_HOST, SMTP_USER, SMTP_PASS or RESEND_API_KEY) to be configured in environment variables.',
     });
     return;
   }
@@ -348,21 +391,34 @@ export default async function handler(req: RequestWithBody, res: ServerResponse)
 
   try {
     if (resendApiKey) {
-      const fromEmail = sanitizeSingleLine(
-        process.env.CONTACT_FROM_EMAIL ||
-          process.env.RESEND_FROM_EMAIL ||
-          `Lemon Marketing Website <${recipientEmail}>`,
-        254
+      const fromAddress = resolveValidFromAddress(
+        [process.env.CONTACT_FROM_EMAIL, process.env.RESEND_FROM_EMAIL],
+        recipientEmail
       );
-      await sendViaResend(
-        resendApiKey,
-        fromEmail,
-        recipientEmail,
-        validated.email,
-        subject,
-        text,
-        html
-      );
+      const fromEmail = fromAddress.includes('<')
+        ? fromAddress
+        : `Lemon Marketing Website <${fromAddress}>`;
+      try {
+        await sendViaResend(
+          resendApiKey,
+          fromEmail,
+          recipientEmail,
+          validated.email,
+          subject,
+          text,
+          html
+        );
+      } catch (resendErr) {
+        if (hasSmtp) {
+          console.warn(
+            'Resend delivery failed; falling back to configured SMTP server:',
+            resendErr instanceof Error ? resendErr.message : 'Unknown error'
+          );
+          await sendViaSmtp(recipientEmail, validated.email, subject, text, html);
+        } else {
+          throw resendErr;
+        }
+      }
     } else {
       await sendViaSmtp(recipientEmail, validated.email, subject, text, html);
     }

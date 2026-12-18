@@ -110,7 +110,7 @@ export const Hero: React.FC<HeroProps> = ({ onCtaClick, onWorkClick }) => {
                 onClick={onCtaClick}
                 className="px-6 py-3.5 sm:px-8 sm:py-4 rounded-full bg-[#DFFF00] text-[#0A0A0A] font-extrabold text-sm sm:text-base tracking-tight hover:bg-[#d2f200] active:scale-[0.98] transition-all duration-150 inline-flex items-center gap-2 sm:gap-2.5 shadow-xl shadow-[#DFFF00]/20 cursor-pointer whitespace-nowrap shrink-0"
               >
-                <span>{lang === 'de' ? 'Gespräch starten' : "Let's Talk"}</span>
+                <span>Let&apos;s talk</span>
                 <ArrowRight size={17} className="stroke-[2.75] sm:w-[18px] sm:h-[18px]" />
               </button>
 
@@ -119,7 +119,7 @@ export const Hero: React.FC<HeroProps> = ({ onCtaClick, onWorkClick }) => {
                 onClick={onWorkClick}
                 className="px-5 py-3.5 sm:px-6 sm:py-4 rounded-full bg-[#121212]/90 hover:bg-[#1B1B1B] text-neutral-100 border border-white/15 text-sm font-semibold transition-all inline-flex items-center gap-2 cursor-pointer whitespace-nowrap shrink-0 backdrop-blur-sm"
               >
-                <span>{lang === 'de' ? 'Projekte ansehen' : 'Explore'}</span>
+                <span>{lang === 'de' ? 'Projekte' : 'Projects'}</span>
                 <ArrowRight size={15} />
               </button>
           </div>

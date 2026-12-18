@@ -42,7 +42,7 @@ export const Header: React.FC<HeaderProps> = ({
   const headerRef = useRef<HTMLElement>(null);
 
   const navItems = NAV_ITEMS_BY_LANG[lang];
-  const ctaLabel = lang === 'de' ? 'Gespräch starten' : "Let's talk";
+  const ctaLabel = "Let's talk";
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
