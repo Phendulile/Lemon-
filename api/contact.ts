@@ -56,9 +56,15 @@ function sanitizeMultiline(value: unknown, maxLen: number): string {
 function cleanEnvValue(value: string | undefined): string {
   if (typeof value !== 'string') return '';
   return value
-    .replace(/[\r\n\0]+/g, '')
-    .trim()
-    .replace(/^[\s"'`\u2018\u2019\u201C\u201D]+|[\s"'`\u2018\u2019\u201C\u201D]+$/g, '');
+    .replace(/[\r\n\0\u200B-\u200D\uFEFF]+/g, '')
+    .replace(/^[\s\u00A0"'`\u2018\u2019\u201C\u201D]+|[\s\u00A0"'`\u2018\u2019\u201C\u201D]+$/g, '');
+}
+
+function cleanSecretValue(value: string | undefined): string {
+  if (typeof value !== 'string') return '';
+  return value
+    .replace(/[\r\n\0\u200B-\u200D\uFEFF]+/g, '')
+    .replace(/^[\s\u00A0]+|[\s\u00A0]+$/g, '');
 }
 
 function parseResendApiKey(raw: string | undefined): string {
@@ -71,19 +77,41 @@ function resolveValidFromAddress(candidates: Array<string | undefined>, fallback
   for (const candidate of candidates) {
     const cleaned = sanitizeSingleLine(cleanEnvValue(candidate), 254);
     if (!cleaned) continue;
-    const angleMatch = cleaned.match(/<([^<>]+)>/);
-    const emailPart = (angleMatch ? angleMatch[1] : cleaned).trim();
-    if (STRICT_EMAIL_REGEX.test(emailPart)) {
-      return angleMatch ? cleaned : emailPart;
+    const angleMatch = cleaned.match(/^([^<>,"']{0,80})<\s*([^<>\s]+)\s*>$/);
+    if (angleMatch) {
+      const displayName = angleMatch[1].trim();
+      const emailPart = angleMatch[2].trim();
+      if (STRICT_EMAIL_REGEX.test(emailPart)) {
+        return displayName ? `${displayName} <${emailPart}>` : emailPart;
+      }
+      continue;
+    }
+    if (STRICT_EMAIL_REGEX.test(cleaned)) {
+      return cleaned;
     }
   }
   return fallbackEmail;
+}
+
+function isPrivateOrLoopbackIpv4(host: string): boolean {
+  const match = host.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+  if (!match) return false;
+  const [a, b] = [Number(match[1]), Number(match[2])];
+  return (
+    a === 0 ||
+    a === 10 ||
+    a === 127 ||
+    (a === 169 && b === 254) ||
+    (a === 172 && b >= 16 && b <= 31) ||
+    (a === 192 && b === 168)
+  );
 }
 
 function isValidSmtpHostname(host: string): boolean {
   return (
     host.length > 0 &&
     host.length <= 253 &&
+    !isPrivateOrLoopbackIpv4(host) &&
     /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/i.test(host)
   );
 }
@@ -93,6 +121,60 @@ function parseSmtpSecure(raw: string | undefined, port: number): boolean {
   if (normalized === 'true') return true;
   if (normalized === 'false') return false;
   return port === 465;
+}
+
+interface ParsedSmtpConfig {
+  host: string;
+  hostRawPresent: boolean;
+  hostValid: boolean;
+  port: number;
+  secure: boolean;
+  user: string;
+  pass: string;
+  isConfigured: boolean;
+}
+
+function parseSmtpConfig(): ParsedSmtpConfig {
+  const rawHost = cleanEnvValue(process.env.SMTP_HOST);
+  const hostRawPresent = Boolean(rawHost);
+  const schemeMatch = rawHost.match(/^(smtps?):\/\//i);
+  const isSmtpsScheme = schemeMatch ? schemeMatch[1].toLowerCase() === 'smtps' : false;
+  let hostCandidate = schemeMatch ? rawHost.slice(schemeMatch[0].length) : rawHost;
+  hostCandidate = hostCandidate.split('/')[0].trim().replace(/\.+$/, '');
+
+  let embeddedPort: number | null = null;
+  const portMatch = hostCandidate.match(/^([^:]+):(\d{1,5})$/);
+  if (portMatch) {
+    hostCandidate = portMatch[1].trim();
+    const candidatePort = Number(portMatch[2]);
+    if (Number.isInteger(candidatePort) && candidatePort >= 1 && candidatePort <= 65535) {
+      embeddedPort = candidatePort;
+    }
+  }
+
+  const host = hostCandidate.replace(/\.+$/, '');
+  const hostValid = isValidSmtpHostname(host);
+
+  const rawPort = cleanEnvValue(process.env.SMTP_PORT);
+  const envPort = rawPort ? Number(rawPort) : NaN;
+  const port =
+    Number.isInteger(envPort) && envPort >= 1 && envPort <= 65535
+      ? envPort
+      : embeddedPort ?? (isSmtpsScheme ? 465 : 587);
+  const secure = parseSmtpSecure(process.env.SMTP_SECURE, port);
+  const user = cleanEnvValue(process.env.SMTP_USER);
+  const pass = cleanSecretValue(process.env.SMTP_PASS);
+
+  return {
+    host,
+    hostRawPresent,
+    hostValid,
+    port,
+    secure,
+    user,
+    pass,
+    isConfigured: Boolean(hostValid && user && pass),
+  };
 }
 
 function escapeHtml(value: string): string {
@@ -286,29 +368,23 @@ async function sendViaResend(
 }
 
 async function sendViaSmtp(
+  smtp: ParsedSmtpConfig,
   toEmail: string,
   replyTo: string,
   subject: string,
   text: string,
   html: string
 ): Promise<void> {
-  const host = cleanEnvValue(process.env.SMTP_HOST);
-  const user = cleanEnvValue(process.env.SMTP_USER);
-  const pass = (process.env.SMTP_PASS || '').replace(/[\r\n\0]+/g, '').trim();
-  const parsedPort = Number(cleanEnvValue(process.env.SMTP_PORT) || 587);
-  const port = Number.isInteger(parsedPort) && parsedPort >= 1 && parsedPort <= 65535 ? parsedPort : 587;
-  const secure = parseSmtpSecure(process.env.SMTP_SECURE, port);
-
   const fromAddress = resolveValidFromAddress(
-    [process.env.CONTACT_FROM_EMAIL, process.env.SMTP_FROM, user],
-    user
+    [process.env.CONTACT_FROM_EMAIL, process.env.SMTP_FROM, smtp.user],
+    smtp.user
   );
 
   const transporter = nodemailer.createTransport({
-    host,
-    port,
-    secure,
-    auth: { user, pass },
+    host: smtp.host,
+    port: smtp.port,
+    secure: smtp.secure,
+    auth: { user: smtp.user, pass: smtp.pass },
     connectionTimeout: 10000,
     greetingTimeout: 10000,
     socketTimeout: 12000,
@@ -372,17 +448,25 @@ export default async function handler(req: RequestWithBody, res: ServerResponse)
 
   const resendApiKey = parseResendApiKey(process.env.RESEND_API_KEY);
   const rawResendPresent = Boolean(cleanEnvValue(process.env.RESEND_API_KEY));
-  const smtpHost = cleanEnvValue(process.env.SMTP_HOST);
-  const smtpUser = cleanEnvValue(process.env.SMTP_USER);
-  const smtpPass = (process.env.SMTP_PASS || '').replace(/[\r\n\0]+/g, '').trim();
-  const hasSmtp = Boolean(isValidSmtpHostname(smtpHost) && smtpUser && smtpPass);
+  const smtp = parseSmtpConfig();
 
-  if (!resendApiKey && !hasSmtp) {
+  if (!resendApiKey && !smtp.isConfigured) {
+    const missing: string[] = [];
+    if (!smtp.hostRawPresent) missing.push('SMTP_HOST');
+    if (!smtp.user) missing.push('SMTP_USER');
+    if (!smtp.pass) missing.push('SMTP_PASS');
+    if (!rawResendPresent) missing.push('RESEND_API_KEY');
+    console.error(
+      'Direct contact email is not configured on this server:',
+      JSON.stringify({
+        missing,
+        invalidHost: smtp.hostRawPresent && !smtp.hostValid,
+        invalidResendKey: rawResendPresent && !resendApiKey,
+      })
+    );
     sendJson(res, 503, {
       code: 'EMAIL_NOT_CONFIGURED',
-      error: rawResendPresent
-        ? 'Direct email delivery is not ready: RESEND_API_KEY must be a valid Resend key (starting with re_), or configure valid SMTP credentials (SMTP_HOST, SMTP_USER, SMTP_PASS).'
-        : 'Direct email delivery requires server mail credentials (SMTP_HOST, SMTP_USER, SMTP_PASS or RESEND_API_KEY) to be configured in environment variables.',
+      error: `Direct email delivery is temporarily unavailable. Please try again shortly or email ${DEFAULT_RECIPIENT} directly.`,
     });
     return;
   }
@@ -409,18 +493,18 @@ export default async function handler(req: RequestWithBody, res: ServerResponse)
           html
         );
       } catch (resendErr) {
-        if (hasSmtp) {
+        if (smtp.isConfigured) {
           console.warn(
             'Resend delivery failed; falling back to configured SMTP server:',
             resendErr instanceof Error ? resendErr.message : 'Unknown error'
           );
-          await sendViaSmtp(recipientEmail, validated.email, subject, text, html);
+          await sendViaSmtp(smtp, recipientEmail, validated.email, subject, text, html);
         } else {
           throw resendErr;
         }
       }
     } else {
-      await sendViaSmtp(recipientEmail, validated.email, subject, text, html);
+      await sendViaSmtp(smtp, recipientEmail, validated.email, subject, text, html);
     }
 
     sendJson(res, 200, { ok: true, deliveredTo: recipientEmail });
