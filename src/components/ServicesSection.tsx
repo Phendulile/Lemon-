@@ -36,10 +36,10 @@ const BUILD_DELIVERABLES_BY_LANG = {
     'Hosting & domain setup',
   ],
   de: [
-    'Unternehmenswebsites & Portfolios',
-    'Landingpages & Relaunches',
-    'Optimiert für alle Endgeräte',
-    'Klare Struktur & Nutzerführung',
+    'Unternehmenswebsites nach Maß',
+    'Landingpages & Website-Relaunch',
+    'Klares Design für Mobil & Desktop',
+    'Durchdachte Struktur & Nutzerführung',
     'Laufende Pflege & Updates',
     'Hosting & Domain-Einrichtung',
   ],
@@ -74,7 +74,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
             style={{ textWrap: 'balance' }}
           >
             {lang === 'de'
-              ? 'Gebaut, um zu wirken. Gefunden, wenn es zählt.'
+              ? 'Stark im Auftritt. Gefunden, wenn es zählt.'
               : 'Built to work. Found when it matters.'}
           </h2>
         </div>
@@ -102,7 +102,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
                   activeServiceId === 'build' ? 'text-[#0A0A0A]/80' : 'text-neutral-400'
                 }`}
               >
-                01 / BUILD
+                {lang === 'de' ? '01 / AUFBAU' : '01 / BUILD'}
               </span>
               <span
                 className={`text-xs font-bold inline-flex items-center gap-1.5 ${
@@ -120,7 +120,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
             </div>
             <div className="text-base sm:text-lg font-extrabold leading-snug">
               {lang === 'de'
-                ? 'Websites & laufende Betreuung'
+                ? 'Website-Erstellung & Betreuung'
                 : 'Website Development & Management'}
             </div>
           </button>
@@ -142,14 +142,14 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
                   activeServiceId === 'grow' ? 'text-[#0A0A0A]/80' : 'text-neutral-400'
                 }`}
               >
-                02 / GROW
+                {lang === 'de' ? '02 / WACHSTUM' : '02 / GROW'}
               </span>
               <span
                 className={`text-xs font-bold inline-flex items-center gap-1.5 ${
                   activeServiceId === 'grow' ? 'text-[#0A0A0A]' : 'text-[#D4F631]'
                 }`}
               >
-                <span>{lang === 'de' ? 'Sichtbarkeit' : 'Search Visibility'}</span>
+                <span>{lang === 'de' ? 'Online-Sichtbarkeit' : 'Search Visibility'}</span>
                 <ChevronDown
                   size={15}
                   className={`transition-transform duration-200 ${
@@ -160,7 +160,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
             </div>
             <div className="text-base sm:text-lg font-extrabold leading-snug">
               {lang === 'de'
-                ? 'SEO, GEO & Google Unternehmensprofil'
+                ? 'SEO, GEO & Google-Unternehmensprofil'
                 : 'SEO, GEO & Google Business Profile'}
             </div>
           </button>
@@ -177,12 +177,14 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
               {/* Left Narrative + Deliverables */}
               <div className="lg:col-span-6 space-y-7">
                 <div>
-                  <div className="flex items-center gap-2 text-xs font-mono text-[#D4F631] mb-3">
-                    <span>01 / BUILD</span>
-                    <span aria-hidden="true" className="text-neutral-600">·</span>
+                  <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-x-2 gap-y-0.5 text-xs font-mono text-[#D4F631] mb-3">
+                    <span className="whitespace-nowrap shrink-0">
+                      {lang === 'de' ? '01 / AUFBAU' : '01 / BUILD'}
+                    </span>
+                    <span aria-hidden="true" className="text-neutral-600 hidden sm:inline">·</span>
                     <span>
                       {lang === 'de'
-                        ? 'Websites & laufende Betreuung'
+                        ? 'Website-Erstellung & Betreuung'
                         : 'Website Development & Management'}
                     </span>
                   </div>
@@ -192,13 +194,13 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
                     style={{ textWrap: 'balance' }}
                   >
                     {lang === 'de'
-                      ? 'Websites, die für Ihr Unternehmen arbeiten.'
+                      ? 'Websites, die Vertrauen schaffen und Anfragen bringen.'
                       : 'Websites built to work for your business.'}
                   </h3>
 
                   <p className="text-sm sm:text-base text-neutral-300 leading-relaxed mt-4">
                     {lang === 'de'
-                      ? 'Schnell, klar strukturiert und darauf ausgelegt, aus Interessenten konkrete Anfragen zu machen.'
+                      ? 'Klar gestaltet, schnell geladen und auf jedem Gerät stimmig – vom ersten Entwurf über den Relaunch bis zur laufenden Betreuung.'
                       : 'Fast websites built to turn visitors into enquiries.'}
                   </p>
                 </div>
@@ -241,7 +243,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
                           src={studioPreviewImg}
                           alt={
                             lang === 'de'
-                              ? 'Architekturhaus am Wasser in responsiver Web-Darstellung'
+                              ? 'Beispiel einer responsiven Unternehmenswebsite für ein Architekturbüro mit modernem Holzhaus am Wasser'
                               : 'Architectural house by water designed for responsive web presentation'
                           }
                           width={800}
@@ -262,19 +264,19 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
                       </div>
                       <div className="text-lg font-bold text-white leading-snug">
                         {lang === 'de'
-                          ? 'Architektur für das echte Leben.'
+                          ? 'Räume, die zum Leben passen.'
                           : 'Spaces designed around how people actually live.'}
                       </div>
                       <p className="text-xs sm:text-sm text-neutral-400 leading-relaxed">
                         {lang === 'de'
-                          ? 'Stimmige Darstellung auf Smartphone, Tablet und Desktop – mit kurzen Ladezeiten.'
+                          ? 'Läuft flüssig auf Smartphone, Tablet und Desktop – stark ab dem ersten Klick.'
                           : 'Responsive across phone, tablet, and desktop with fast loads.'}
                       </p>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-white/5">
                       {(lang === 'de'
-                        ? ['Klare Navigation', 'Schnelle Ladezeit', 'Laufende Pflege']
+                        ? ['Klare Führung', 'Schnelle Ladezeit', 'Laufend gepflegt']
                         : ['Easy navigation', 'Fast loading', 'Ongoing updates']
                       ).map((tag) => (
                         <div
@@ -305,9 +307,11 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
               <div className="lg:col-span-6 space-y-6">
                 <div>
-                  <div className="flex items-center gap-2 text-xs font-mono text-[#D4F631] mb-3">
-                    <span>02 / GROW</span>
-                    <span aria-hidden="true" className="text-neutral-600">·</span>
+                  <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-x-2 gap-y-0.5 text-xs font-mono text-[#D4F631] mb-3">
+                    <span className="whitespace-nowrap shrink-0">
+                      {lang === 'de' ? '02 / WACHSTUM' : '02 / GROW'}
+                    </span>
+                    <span aria-hidden="true" className="text-neutral-600 hidden sm:inline">·</span>
                     <span>
                       {lang === 'de'
                         ? 'SEO, GEO & Online-Sichtbarkeit'
@@ -320,13 +324,13 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
                     style={{ textWrap: 'balance' }}
                   >
                     {lang === 'de'
-                      ? 'Gefunden werden, wenn Kunden nach Ihnen suchen.'
+                      ? 'Da sein, wenn Kunden nach Ihnen suchen.'
                       : 'Get found when customers are looking.'}
                   </h3>
 
                   <p className="text-sm sm:text-base text-neutral-300 leading-relaxed mt-4">
                     {lang === 'de'
-                      ? 'Wir sorgen dafür, dass Ihr Unternehmen in der Google-Suche, auf Google Maps und in KI-Antworten zuverlässig auftaucht.'
+                      ? 'Ob bei Google, auf Google Maps oder in KI-Antworten wie ChatGPT und Gemini: Wir sorgen dafür, dass Suchende Ihr Unternehmen schnell finden – und sofort verstehen, wofür Sie stehen.'
                       : 'Get found on Google Search, Maps, and AI answers.'}
                   </p>
                 </div>
@@ -334,7 +338,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
                 <div className="p-4 rounded-xl bg-[#141414] border border-white/10">
                   <p className="text-xs text-neutral-300 leading-relaxed">
                     {lang === 'de'
-                      ? 'Solides technisches SEO, aktiv gepflegte Einträge, aktuelle Fotos und sauber strukturierte Inhalte für Suchmaschinen und KI-Systeme.'
+                      ? 'Dazu gehören eine saubere technische Basis (SEO), ein gepflegtes Google-Unternehmensprofil, aktuelle Bilder und Inhalte, die Menschen wie Suchmaschinen auf Anhieb einordnen können.'
                       : 'Sound technical SEO, ongoing listing management, fresh profile photos, and AI-ready foundations.'}
                   </p>
                 </div>
@@ -367,7 +371,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
                             id: 'gbp',
                             label:
                               lang === 'de'
-                                ? 'Google Unternehmensprofil'
+                                ? 'Google-Unternehmensprofil'
                                 : 'Google Business Profile',
                             icon: MapPin,
                           },
@@ -412,11 +416,11 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
                           <div className="min-w-0">
                             <div className="text-xs font-mono text-[#D4F631]">
                               {lang === 'de'
-                                ? 'Google Unternehmensprofil · Beispiel'
+                                ? 'Google-Unternehmensprofil · Beispiel'
                                 : 'Google Business Profile · Example'}
                             </div>
                             <h4 className="text-lg font-bold text-white mt-0.5">
-                              {lang === 'de' ? 'Zahnarztpraxis am Hafen' : 'Harbour Dental Practice'}
+                              {lang === 'de' ? 'Zahnarztpraxis am Park' : 'Harbour Dental Practice'}
                             </h4>
                             <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-neutral-300 mt-1">
                               <span className="font-bold text-white">
@@ -462,7 +466,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
                             <Camera size={13} className="text-[#D4F631] shrink-0" />
                             <span>
                               {lang === 'de'
-                                ? 'Regelmäßig aktualisierte Fotos'
+                                ? 'Aktuelle Fotos & Eindrücke'
                                 : 'Regular photo & picture updates'}
                             </span>
                           </div>
@@ -470,7 +474,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
                             <Check size={13} className="text-[#D4F631] shrink-0" />
                             <span>
                               {lang === 'de'
-                                ? 'Einheitliche Einträge & Bewertungen'
+                                ? 'Stimmige Angaben & Bewertungen'
                                 : 'Consistent listings & reviews'}
                             </span>
                           </div>
@@ -484,7 +488,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
                           <Search size={13} className="text-[#D4F631] shrink-0" />
                           <span className="truncate">
                             {lang === 'de'
-                              ? 'architekturbüro gewerbebau hamburg'
+                              ? 'architekturbüro gewerbebau berlin'
                               : 'commercial architect coastal studio'}
                           </span>
                         </div>
@@ -497,12 +501,12 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
                           </div>
                           <div className="text-base font-bold text-[#D4F631]">
                             {lang === 'de'
-                              ? 'Gewerbebau & Architekturplanung | Starke Seitentitel'
+                              ? 'Gewerbebau & Architekturplanung | Klare Seitentitel'
                               : 'Commercial Architecture & Planning | Clear Page Titles'}
                           </div>
                           <p className="text-xs text-neutral-300 leading-relaxed">
                             {lang === 'de'
-                              ? 'Präzise Titel und aussagekräftige Beschreibungen sorgen dafür, dass Suchende direkt auf Ihr Ergebnis klicken.'
+                              ? 'Treffende Titel und ehrliche Beschreibungen sorgen dafür, dass Suchende zuerst auf Ihr Ergebnis klicken.'
                               : 'Clear titles and descriptions help searchers pick your link first.'}
                           </p>
                         </div>
@@ -515,7 +519,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
                             {lang === 'de' ? '✓ Saubere Überschriften' : '✓ Clear headings'}
                           </span>
                           <span>
-                            {lang === 'de' ? '✓ Mobil blitzschnell' : '✓ Fast on mobile'}
+                            {lang === 'de' ? '✓ Mobil schnell geladen' : '✓ Fast on mobile'}
                           </span>
                         </div>
                       </div>
@@ -533,15 +537,15 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
                         </div>
                         <p className="text-xs text-neutral-300 leading-relaxed">
                           {lang === 'de'
-                            ? '„Spezialisiert auf maßgeschneiderten Innenausbau und gewerbliche Holzprojekte – gestützt auf klar strukturierte Leistungsseiten.“'
+                            ? '„Spezialisiert auf maßgeschneiderten Innenausbau und gewerblichen Holzbau – mit klar beschriebenen Leistungen.“'
                             : '“Custom timber interiors and commercial installations, backed by verified service pages.”'}
                         </p>
                         <div className="p-3 rounded-lg bg-[#0A0A0A] border border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px]">
                           <span className="text-neutral-300 font-medium">
-                            {lang === 'de' ? 'Eindeutige Unternehmensdaten' : 'Clear business facts'}
+                            {lang === 'de' ? 'Klare Unternehmensdaten' : 'Clear business facts'}
                           </span>
                           <span className="font-mono text-[#D4F631]">
-                            {lang === 'de' ? 'KI-optimiert' : 'AI-ready'}
+                            {lang === 'de' ? 'Für KI-Suche aufbereitet' : 'AI-ready'}
                           </span>
                         </div>
                       </div>

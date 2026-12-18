@@ -49,19 +49,19 @@ const CLIENT_FAQS_BY_LANG: Record<Language, Array<{ question: string; answer: st
   ],
   de: [
     {
-      question: 'Wie lange dauert die Umsetzung einer Website?',
+      question: 'Wie lange dauert eine neue Website?',
       answer:
-        'In der Regel drei bis sechs Wochen – mit klaren Meilensteinen und festen Abstimmungen.',
+        'Meist drei bis sechs Wochen. Wir arbeiten in klaren Etappen und stimmen jeden wichtigen Schritt gemeinsam mit Ihnen ab.',
     },
     {
-      question: 'Was ist der Unterschied zwischen SEO, Maps und GEO?',
+      question: 'Was unterscheidet SEO, Google Maps und GEO?',
       answer:
-        'SEO verbessert Ihre Platzierung in der Google-Suche, Google Maps sorgt für lokale Sichtbarkeit und Anrufe, und GEO hilft KI-Systemen dabei, Ihr Unternehmen korrekt zu empfehlen.',
+        'SEO bringt Ihre Seiten bei Google weiter nach vorn. Ein gepflegtes Profil auf Google Maps sorgt dafür, dass Menschen aus Ihrer Umgebung Sie direkt finden und anrufen. Und GEO hilft KI-Suchen wie ChatGPT oder Gemini, Ihr Angebot korrekt zu verstehen und weiterzuempfehlen.',
     },
     {
-      question: 'Übernehmen Sie auch Hosting und Updates?',
+      question: 'Übernehmen Sie auch Hosting und laufende Pflege?',
       answer:
-        'Ja, sehr gern – auf Wunsch kümmern wir uns um Domain, Hosting und die laufende Pflege nach dem Launch.',
+        'Ja, sehr gern. Auf Wunsch kümmern wir uns auch nach dem Start um Domain, Hosting, regelmäßige Updates und kleine Änderungen – damit Sie den Kopf für Ihr Geschäft frei haben.',
     },
   ],
 };
@@ -158,32 +158,32 @@ const TEAM_MOMENTS_COPY_BY_LANG: Record<Language, TeamMomentCopy[]> = {
   de: [
     {
       title: 'Echte Gespräche',
-      caption: 'Direkter, ehrlicher Austausch mit unseren Kunden – ganz ohne Fachchinesisch.',
+      caption: 'Direkt, ehrlich und ohne Fachchinesisch – persönlich und verständlich von der ersten Minute an.',
       alt: 'Das Team von Lemon Marketing im persönlichen, offenen Gespräch mit einer Kundin im Studio',
     },
     {
-      title: 'Website-Planung & Zusammenarbeit',
-      caption: 'Klare Struktur, feste Meilensteine und gemeinsamer Zeitplan von Anfang an.',
+      title: 'Gemeinsam planen',
+      caption: 'Ein klarer Fahrplan, feste Meilensteine und transparente Schritte – damit Sie jederzeit wissen, wo wir stehen.',
       alt: 'Team plant gemeinsam einen Website-Relaunch mit Laptops vor einem Whiteboard mit Zeitplan',
     },
     {
-      title: 'Ihre Ziele im Mittelpunkt',
-      caption: 'Wir hören genau zu, um Ihr Unternehmen, Ihre Kunden und Ihren Bedarf zu verstehen.',
+      title: 'Erst zuhören, dann gestalten',
+      caption: 'Bevor die erste Zeile entsteht, lernen wir Ihr Unternehmen, Ihre Kunden und Ihren Alltag wirklich kennen.',
       alt: 'Das Team hört aufmerksam zu, während eine Kundin ihre geschäftlichen Ziele erläutert',
     },
     {
-      title: 'Teamwork & frische Ideen',
-      caption: 'Gemeinsam entwickeln wir kreative Konzepte, die wirklich zu Ihrer Marke passen.',
+      title: 'Ideen, die im Team reifen',
+      caption: 'Gemeinsam formen wir Konzepte, die nicht von der Stange kommen, sondern zu Ihnen passen.',
       alt: 'Drei Teammitglieder tauschen sich lachend über kreative Ideen an einem Laptop aus',
     },
     {
-      title: 'Professionelle Websites',
-      caption: 'Sauberes Design, starke Technik und Liebe zum Detail bis zum fertigen Launch.',
-      alt: 'Gemeinsame Durchsicht eines neuen Website-Entwurfs auf dem Laptop',
+      title: 'Aufbau – Websites mit Sorgfalt',
+      caption: 'Klares Design, schnelle Technik und ein Blick fürs Detail – für einen Auftritt, auf den Sie stolz sind.',
+      alt: 'Gemeinsame Durchsicht einer neuen Website auf dem Laptop',
     },
     {
-      title: 'SEO, Analyse & Wachstum',
-      caption: 'Messbare Ergebnisse, damit Ihre Sichtbarkeit und Anfragen nachhaltig wachsen.',
+      title: 'Wachstum – Sichtbar bleiben',
+      caption: 'Wir schauen genau hin, was funktioniert – damit Reichweite und Anfragen Schritt für Schritt wachsen.',
       alt: 'Team bespricht SEO-Daten, Auswertungen und nächste Wachstumsschritte am Besprechungstisch',
     },
   ],
@@ -295,7 +295,7 @@ export const PhilosophySection: React.FC = () => {
             <div className="lg:col-span-6">
               <p className="text-base sm:text-lg text-neutral-300 leading-relaxed max-w-xl">
                 {lang === 'de'
-                  ? 'Bei uns zählen echte Gespräche, persönliche Treffen und der direkte Draht zu genau den Menschen, die Ihre Website umsetzen.'
+                  ? 'Gute Zusammenarbeit beginnt mit einem echten Gespräch. Mit Aufbau und Wachstum verbinden wir durchdachte Websites und nachhaltige Sichtbarkeit – direkt mit den Menschen, die Ihr Projekt umsetzen, ohne Umwege und immer auf Augenhöhe.'
                   : 'Built on real conversations, face-to-face meetings, and working directly with the people crafting your site.'}
               </p>
             </div>
@@ -386,7 +386,7 @@ export const PhilosophySection: React.FC = () => {
               <div
                 className="mt-4 flex items-center justify-center gap-2.5"
                 role="tablist"
-                aria-label={lang === 'de' ? 'Team-Highlight auswählen' : 'Select team highlight'}
+                aria-label={lang === 'de' ? 'Einblick auswählen' : 'Select team highlight'}
               >
                 {teamMoments.map((moment, idx) => {
                   const isActive = idx === activeMomentIndex;
@@ -413,7 +413,7 @@ export const PhilosophySection: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => stepMoment(-1)}
-                  aria-label={lang === 'de' ? 'Vorheriges Team-Highlight' : 'Previous team highlight'}
+                  aria-label={lang === 'de' ? 'Vorheriger Einblick' : 'Previous team highlight'}
                   className="w-10 h-10 rounded-full bg-[#D4F631] text-[#0A0A0A] hover:bg-[#c4e622] active:scale-95 transition-all flex items-center justify-center cursor-pointer shadow-md shadow-[#D4F631]/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                 >
                   <ChevronLeft size={18} className="stroke-[2.5]" />
@@ -421,7 +421,7 @@ export const PhilosophySection: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => stepMoment(1)}
-                  aria-label={lang === 'de' ? 'Nächstes Team-Highlight' : 'Next team highlight'}
+                  aria-label={lang === 'de' ? 'Nächster Einblick' : 'Next team highlight'}
                   className="w-10 h-10 rounded-full bg-[#D4F631] text-[#0A0A0A] hover:bg-[#c4e622] active:scale-95 transition-all flex items-center justify-center cursor-pointer shadow-md shadow-[#D4F631]/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                 >
                   <ChevronRight size={18} className="stroke-[2.5]" />

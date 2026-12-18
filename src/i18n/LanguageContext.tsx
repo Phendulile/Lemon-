@@ -15,9 +15,31 @@ interface LanguageContextValue {
 
 const STORAGE_KEY = 'lemon_lang';
 
-const PAGE_TITLES: Record<Language, string> = {
-  en: 'Lemon Marketing — Digital growth made simple.',
-  de: 'Lemon Marketing – Digitales Wachstum, persönlich gedacht.',
+const PAGE_META: Record<
+  Language,
+  {
+    title: string;
+    description: string;
+    ogDescription: string;
+    ogLocale: string;
+  }
+> = {
+  en: {
+    title: 'Lemon Marketing — Digital growth made simple.',
+    description:
+      'We build websites and help businesses get found on Google and AI-powered search. Website Development & Management, SEO, GEO & Google Business Profile.',
+    ogDescription:
+      'Boutique digital growth agency focused on professional websites and search visibility (SEO, GEO & Google Business Profile).',
+    ogLocale: 'en_US',
+  },
+  de: {
+    title: 'Lemon Marketing – Digitales Wachstum. Menschlich und nah.',
+    description:
+      'Websites, laufende Betreuung und digitale Sichtbarkeit (SEO & GEO) aus Berlin. Für Unternehmen, die online überzeugen und neue Kunden gewinnen wollen.',
+    ogDescription:
+      'Websites, lokale SEO, GEO und gepflegte Google-Unternehmensprofile – persönlich und direkt mit Lemon Marketing aus Berlin.',
+    ogLocale: 'de_DE',
+  },
 };
 
 const LanguageContext = createContext<LanguageContextValue>({
@@ -57,8 +79,19 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   useEffect(() => {
     if (typeof document !== 'undefined') {
+      const meta = PAGE_META[lang];
       document.documentElement.lang = lang;
-      document.title = PAGE_TITLES[lang];
+      document.title = meta.title;
+      const setMeta = (selector: string, content: string) => {
+        const el = document.querySelector<HTMLMetaElement>(selector);
+        if (el) el.setAttribute('content', content);
+      };
+      setMeta('meta[name="description"]', meta.description);
+      setMeta('meta[property="og:title"]', meta.title);
+      setMeta('meta[property="og:description"]', meta.ogDescription);
+      setMeta('meta[property="og:locale"]', meta.ogLocale);
+      setMeta('meta[name="twitter:title"]', meta.title);
+      setMeta('meta[name="twitter:description"]', meta.ogDescription);
     }
   }, [lang]);
 

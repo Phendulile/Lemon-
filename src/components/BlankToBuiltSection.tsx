@@ -51,7 +51,7 @@ export const BlankToBuiltSection: React.FC<BlankToBuiltSectionProps> = ({
       id="demonstration"
       role="dialog"
       aria-modal="true"
-      aria-label={isDe ? 'Interaktives Lemon Website-Studio' : 'Lemon Interactive Website Studio'}
+      aria-label={isDe ? 'Interaktives Website-Studio von Lemon Marketing' : 'Lemon Interactive Website Studio'}
       className="fixed inset-0 z-50 bg-[#080808] overflow-y-auto"
     >
       {/* Dedicated Top Studio Navigation Bar */}
@@ -62,7 +62,7 @@ export const BlankToBuiltSection: React.FC<BlankToBuiltSectionProps> = ({
               type="button"
               onClick={onClose}
               className="shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D4F631] rounded-lg"
-              aria-label={isDe ? 'Zurück zur Lemon Marketing Hauptseite' : 'Return to Lemon Marketing main page'}
+              aria-label={isDe ? 'Zurück zur Startseite von Lemon Marketing' : 'Return to Lemon Marketing main page'}
             >
               <LemonLogo size="sm" />
             </button>

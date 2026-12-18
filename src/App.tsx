@@ -152,7 +152,7 @@ function AppContent() {
       .join(', ');
     setPrefilledMessage(
       lang === 'de'
-        ? `Ich habe im Studio einen Entwurf erstellt (${draft.templateName}${extras ? ` · ${extras}` : ''}) mit der Überschrift „${draft.headline}“ und möchte eine Website für mein Unternehmen umsetzen.`
+        ? `Ich habe im Studio einen Entwurf erstellt (${draft.templateName}${extras ? ` · ${extras}` : ''}) mit der Überschrift „${draft.headline}“ und möchte eine Website für mein Unternehmen umsetzen lassen.`
         : `I customized my site in the studio (${draft.templateName}${extras ? ` · ${extras}` : ''}) with the headline "${draft.headline}" and would like to build a website for my business.`
     );
     handleCloseInteractiveStudio();

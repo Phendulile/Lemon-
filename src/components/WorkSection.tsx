@@ -115,56 +115,56 @@ const PROJECTS_BY_LANG: Record<Language, CaseStudyProject[]> = {
     {
       id: 'obsidian',
       indexLabel: '01',
-      projectName: 'Website-Relaunch & lokales SEO',
+      projectName: 'Studio-Relaunch & lokale SEO',
       client: 'Studio Obsidian',
       industry: 'Architektur',
-      pillarTag: 'BUILD · LOKALES SEO',
+      pillarTag: 'AUFBAU · LOKALE SEO',
       serviceOption: 'Website + Visibility Package',
       image: obsidianPreview,
       challenge:
-        'Eine langsame Portfolio-Seite und ein unvollständiges Google-Maps-Profil bremsten lokale Anfragen aus.',
+        'Eine träge Website und ein lückenhaftes Google-Maps-Profil kosteten das Studio wertvolle Anfragen aus der Region.',
       ourWork: [
-        'Schnelles, responsives Portfolio im neuen Design',
-        'Aufbau und Pflege des Google Unternehmensprofils',
-        'Laufende Wartung und regelmäßige Updates',
+        'Schneller, moderner Relaunch für alle Geräte',
+        'Google-Unternehmensprofil vollständig eingerichtet und geschärft',
+        'Laufende Betreuung und regelmäßige Updates',
       ],
-      evidence: '3× längere Verweildauer und eine verifizierte Präsenz auf Google Maps',
+      evidence: '3× längere Verweildauer und ein verifizierter Auftritt auf Google Maps',
     },
     {
       id: 'velo',
       indexLabel: '02',
-      projectName: 'B2B-Website & technisches SEO',
+      projectName: 'B2B-Website & SEO-Basis',
       client: 'Velo Mobility',
       industry: 'Flottenmobilität',
-      pillarTag: 'BUILD · SEO',
+      pillarTag: 'AUFBAU · SEO',
       serviceOption: 'Website Development & Management',
       image: veloPreview,
       challenge:
-        'Die in die Jahre gekommene Website brachte trotz solidem Traffic kaum qualifizierte Flottenanfragen.',
+        'Die alte Website zog zwar Geschäftskunden an – doch nur wenige schickten am Ende eine konkrete Flottenanfrage ab.',
       ourWork: [
-        'Kompletter Neuaufbau für Desktop und Smartphone',
-        'Fokussierte Leistungsseiten mit klarem Anfrageprozess',
-        'Saubere Seitentitel, Überschriften und Indexierung',
+        'Technischer Neuaufbau für Desktop und Mobilgeräte',
+        'Übersichtliche Leistungsseiten und ein einfacher Anfrageweg',
+        'Seitentitel, Überschriften und Indexierung sauber aufgesetzt',
       ],
-      evidence: '+210 % organische B2B-Anfragen in 6 Monaten',
+      evidence: '+210 % mehr organische B2B-Anfragen in 6 Monaten',
     },
     {
       id: 'axonix',
       indexLabel: '03',
-      projectName: 'SEO-Struktur & KI-Sichtbarkeit',
+      projectName: 'Klare Suchstruktur & GEO',
       client: 'Axonix Precision',
       industry: 'Ingenieurwesen',
-      pillarTag: 'GROW · SEO & GEO',
+      pillarTag: 'WACHSTUM · SEO & GEO',
       serviceOption: 'SEO, GEO & Google Business Profile',
       image: axonixPreview,
       challenge:
-        'Komplexe Fachseiten ließen sich von Google und KI-Suchsystemen kaum präzise einordnen.',
+        'Komplexe Fachseiten blieben für Google und KI-Suchen schwer greifbar – wichtige Leistungen gingen schlicht unter.',
       ourWork: [
-        'SEO-Audit und gezielte Keyword-Ausrichtung',
-        'Strukturierte Daten und klar formulierte Leistungsfakten',
-        'Behebung von Indexierungsfehlern in der Search Console',
+        'Gründlicher SEO-Check und klare Keyword-Strategie',
+        'Strukturierte Daten und verständliche Leistungsfakten',
+        'Indexierungsfehler in der Search Console behoben',
       ],
-      evidence: 'Präzise Darstellung in Google und KI-Antworten',
+      evidence: 'Treffende, verständliche Darstellung bei Google und in KI-Antworten',
     },
   ],
 };
@@ -383,7 +383,7 @@ export const WorkSection: React.FC<WorkSectionProps> = ({ onInquireProject }) =>
             <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight whitespace-nowrap">
               {lang === 'de' ? (
                 <>
-                  Was wir <span className="text-[#DFFF00]">machen.</span>
+                  Unsere <span className="text-[#DFFF00]">Projekte.</span>
                 </>
               ) : (
                 <>
@@ -393,7 +393,7 @@ export const WorkSection: React.FC<WorkSectionProps> = ({ onInquireProject }) =>
             </h2>
             <p className="text-neutral-400 text-sm sm:text-base max-w-md leading-relaxed">
               {lang === 'de'
-                ? 'Ausgewählte Projekte aus Webdesign, SEO und lokaler Sichtbarkeit.'
+                ? 'Wie wir Websites gestalten und Unternehmen sichtbar machen – ausgewählte Einblicke.'
                 : 'Websites, SEO, and local visibility.'}
             </p>
           </div>
@@ -409,12 +409,12 @@ export const WorkSection: React.FC<WorkSectionProps> = ({ onInquireProject }) =>
                 {isUserPaused ? (
                   <>
                     <Play size={13} className="text-[#DFFF00]" />
-                    <span>{lang === 'de' ? 'Orbit fortsetzen' : 'Resume orbit'}</span>
+                    <span>{lang === 'de' ? 'Animation fortsetzen' : 'Resume orbit'}</span>
                   </>
                 ) : (
                   <>
                     <Pause size={13} className="text-[#DFFF00]" />
-                    <span>{lang === 'de' ? 'Orbit pausieren' : 'Pause orbit'}</span>
+                    <span>{lang === 'de' ? 'Animation pausieren' : 'Pause orbit'}</span>
                   </>
                 )}
               </button>
@@ -552,7 +552,11 @@ export const WorkSection: React.FC<WorkSectionProps> = ({ onInquireProject }) =>
                         onMouseLeave={() => setHoveredId((prev) => (prev === project.id ? null : prev))}
                         onFocus={() => setHoveredId(project.id)}
                         onBlur={() => setHoveredId((prev) => (prev === project.id ? null : prev))}
-                        aria-label={`${project.client} — ${project.projectName}`}
+                        aria-label={
+                          lang === 'de'
+                            ? `${project.client} – ${project.projectName}`
+                            : `${project.client} — ${project.projectName}`
+                        }
                         className={`w-full text-left rounded-2xl overflow-hidden border bg-[#0F0F0F] transition-all duration-300 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DFFF00] ${
                           isHovered
                             ? 'scale-[1.08] border-[#DFFF00] shadow-[0_18px_48px_rgba(0,0,0,0.8),0_0_32px_rgba(223,255,0,0.28)]'
@@ -571,7 +575,11 @@ export const WorkSection: React.FC<WorkSectionProps> = ({ onInquireProject }) =>
                             />
                             <img
                               src={project.image}
-                              alt={`${project.client} — ${project.projectName}`}
+                              alt={
+                                lang === 'de'
+                                  ? `Projektvorschau: ${project.client} – ${project.projectName}`
+                                  : `${project.client} — ${project.projectName}`
+                              }
                               width={1200}
                               height={896}
                               loading="lazy"
@@ -598,7 +606,7 @@ export const WorkSection: React.FC<WorkSectionProps> = ({ onInquireProject }) =>
                             </span>
                             {isHovered && !geometry.isMobile && (
                               <span className="px-2 py-0.5 rounded bg-[#DFFF00] text-[#0A0A0A] font-bold text-[10px] inline-flex items-center gap-1 shadow-md">
-                                <span>{lang === 'de' ? 'Projekt ansehen' : 'Explore Project'}</span>
+                                <span>{lang === 'de' ? 'Mehr erfahren' : 'Explore Project'}</span>
                                 <ArrowRight size={10} className="stroke-[2.75]" />
                               </span>
                             )}
@@ -656,7 +664,7 @@ export const WorkSection: React.FC<WorkSectionProps> = ({ onInquireProject }) =>
                     className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full border border-white/15 bg-[#111111] hover:border-[#DFFF00] text-xs font-bold text-white hover:text-[#DFFF00] transition-colors cursor-pointer"
                   >
                     <ArrowLeft size={14} />
-                    <span>{lang === 'de' ? 'Zurück zum Orbit' : 'Back to Orbit'}</span>
+                    <span>{lang === 'de' ? 'Zurück zur Übersicht' : 'Back to Orbit'}</span>
                   </button>
 
                   {/* Project Selector Strip */}
@@ -756,7 +764,11 @@ export const WorkSection: React.FC<WorkSectionProps> = ({ onInquireProject }) =>
                             />
                             <img
                               src={activeProject.image}
-                              alt={`${activeProject.client} — ${activeProject.projectName}`}
+                              alt={
+                                lang === 'de'
+                                  ? `Projektansicht: ${activeProject.client} – ${activeProject.projectName}`
+                                  : `${activeProject.client} — ${activeProject.projectName}`
+                              }
                               width={1200}
                               height={896}
                               loading="eager"
@@ -803,7 +815,7 @@ export const WorkSection: React.FC<WorkSectionProps> = ({ onInquireProject }) =>
                           {/* What We Build */}
                           <div className="pt-4 border-t border-white/10 space-y-2.5">
                             <div className="text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
-                              {lang === 'de' ? 'Unsere Umsetzung' : 'What We Build'}
+                              {lang === 'de' ? 'Was wir umgesetzt haben' : 'What We Build'}
                             </div>
                             <ul className="space-y-2">
                               {activeProject.ourWork.map((item, iIdx) => (
@@ -893,7 +905,11 @@ export const WorkSection: React.FC<WorkSectionProps> = ({ onInquireProject }) =>
             <div className="aspect-[16/9] w-full bg-neutral-900 overflow-hidden">
               <img
                 src={activeProject.image}
-                alt={`${activeProject.client} — ${activeProject.projectName}`}
+                alt={
+                  lang === 'de'
+                    ? `Großansicht: ${activeProject.client} – ${activeProject.projectName}`
+                    : `${activeProject.client} — ${activeProject.projectName}`
+                }
                 referrerPolicy="no-referrer"
                 className="w-full h-full object-contain bg-[#0A0A0A]"
               />

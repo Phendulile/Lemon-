@@ -52,7 +52,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
             {lang === 'de' ? (
               <>
                 Lernen wir uns kennen. <br />
-                <span className="text-[#D4F631]">Sprechen wir darüber.</span>
+                <span className="text-[#D4F631]">Ganz unverbindlich.</span>
               </>
             ) : (
               <>
@@ -63,7 +63,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
           </h2>
           <p className="text-neutral-300 text-sm sm:text-base mt-4 leading-relaxed text-balance">
             {lang === 'de'
-              ? 'Starten Sie Schritt für Schritt – oder schreiben Sie uns direkt per E‑Mail.'
+              ? 'Erzählen Sie uns in vier kurzen Schritten, worum es geht – oder schreiben Sie uns einfach direkt.'
               : 'Start step by step, or skip straight to email.'}
           </p>
         </div>

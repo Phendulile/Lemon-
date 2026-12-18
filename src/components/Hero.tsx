@@ -94,13 +94,13 @@ export const Hero: React.FC<HeroProps> = ({ onCtaClick, onWorkClick }) => {
           <h1 className="text-[clamp(2.2rem,9.8vw,3.25rem)] sm:text-6xl lg:text-[78px] xl:text-[84px] font-extrabold tracking-[-0.035em] text-white leading-[1.03]">
             {lang === 'de' ? 'Digitales Wachstum' : 'Digital Growth'}
             <span className="block mt-2.5 text-[clamp(1.5rem,6.5vw,2.15rem)] sm:text-4xl lg:text-[44px] font-bold tracking-[-0.02em] leading-[1.15] text-[#DFFF00]">
-              {lang === 'de' ? 'Menschlich gedacht.' : 'Human Approach.'}
+              {lang === 'de' ? 'Menschlich und nah.' : 'Human Approach.'}
             </span>
           </h1>
 
           <p className="mt-5 sm:mt-7 text-[15px] sm:text-xl text-neutral-200 leading-relaxed max-w-[34ch] sm:max-w-xl font-normal text-balance">
             {lang === 'de'
-              ? 'Wir gestalten Websites und Sichtbarkeit, die aus Besuchern echte Kunden machen.'
+              ? 'Websites, digitale Sichtbarkeit und Strategien, die aus Besuchern Kunden machen.'
               : 'Websites and search visibility that help businesses grow.'}
           </p>
 

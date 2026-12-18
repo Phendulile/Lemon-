@@ -127,7 +127,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({ type, onClose }) => {
             <div className="space-y-2 pt-2 border-t border-white/10">
               <h4 className="font-semibold text-white">2. Cookies &amp; Analyse</h4>
               <p className="text-xs text-neutral-400">
-                Diese Website verzichtet auf Werbe-Pixel und websiteübergreifendes Tracking – im Sinne einer konsequenten Datensparsamkeit nach DSGVO.
+                Diese Website verzichtet auf Werbepixel und websiteübergreifendes Tracking – im Sinne einer konsequenten Datensparsamkeit nach DSGVO.
               </p>
             </div>
           </div>

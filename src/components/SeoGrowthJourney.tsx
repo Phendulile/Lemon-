@@ -81,15 +81,15 @@ export const SeoGrowthJourney: React.FC<SeoGrowthJourneyProps> = ({
             title: hasLiveAudit ? `${domain} heute` : 'Aktueller Stand',
             playfulNote:
               seoScore !== null && seoScore >= 85
-                ? 'Solide Basis – bereit für noch mehr Reichweite.'
-                : 'Eine starke Website sollte bei Google nicht verborgen bleiben.',
+                ? 'Starkes Fundament – bereit für den nächsten Wachstumsschritt.'
+                : 'Gute Arbeit verdient es, gesehen zu werden – auch bei Google.',
             isProjection: false,
             highlights: [
               hasLiveAudit
-                ? `Live-Werte: SEO ${seoScore} · Mobil ${mobileScore ?? '—'} · Desktop ${desktopScore ?? '—'}`
+                ? `Aktuelle Werte: SEO ${seoScore} · Mobil ${mobileScore ?? '—'} · Desktop ${desktopScore ?? '—'}`
                 : 'Aktueller Ausgangswert der Sichtbarkeit',
               `${sitemapCount} ${sitemapCount === 1 ? 'Sitemap-URL' : 'Sitemap-URLs'} erkannt`,
-              'Die Search Console liefert die echten Ranking-Daten',
+              'Die Search Console liefert die tatsächlichen Ranking-Daten',
             ],
             curvePoints: [{ monthLabel: 'Jetzt', value: baselineIndex }],
             comparison: {
@@ -103,12 +103,12 @@ export const SeoGrowthJourney: React.FC<SeoGrowthJourneyProps> = ({
             badge: '3 MONATE',
             label: 'Sichtbar werden',
             title: 'Erste Sichtbarkeit',
-            playfulNote: 'Die ersten Maßnahmen greifen – Google ordnet Ihre Seiten klarer ein.',
+            playfulNote: 'Die ersten Schritte greifen – Google ordnet Ihre Seiten deutlich klarer ein.',
             isProjection: true,
             highlights: [
               'Saubere Titel, Überschriften & klare Struktur',
-              'Google Unternehmensprofil & lokale Maps-Sichtbarkeit',
-              'Beispielhaftes Aufbauszenario',
+              'Google-Unternehmensprofil & lokale SEO',
+              'Beispielhafter Verlauf für die ersten Monate',
             ],
             curvePoints: [
               { monthLabel: 'Jetzt', value: baselineIndex },
@@ -117,9 +117,9 @@ export const SeoGrowthJourney: React.FC<SeoGrowthJourneyProps> = ({
               { monthLabel: 'M3', value: month3Val },
             ],
             comparison: {
-              visibilityLabel: `+${month3Val - baselineIndex} Pkt. (ca.)`,
+              visibilityLabel: `ca. +${month3Val - baselineIndex} Pkt.`,
               impressionsLabel: 'Steigende Reichweite',
-              clicksLabel: 'Erste Klick-Zuwächse',
+              clicksLabel: 'Erste Klickzuwächse',
             },
           },
           {
@@ -127,12 +127,12 @@ export const SeoGrowthJourney: React.FC<SeoGrowthJourneyProps> = ({
             badge: '6 MONATE',
             label: 'Dynamik aufbauen',
             title: 'Nachhaltiges Wachstum',
-            playfulNote: 'Nach sechs Monaten finden potenzielle Kunden Sie deutlich zuverlässiger.',
+            playfulNote: 'Nach sechs Monaten entsteht spürbare Routine: Kunden finden Sie deutlich leichter.',
             isProjection: true,
             highlights: [
               'Stetig wachsende organische Impressionen',
-              'Stärkere Signale für Google & KI-Suchen',
-              'Beispielszenario · Keine Ranking-Garantie',
+              'Stärkere Signale für Google & KI-Antworten',
+              'Beispielhafte Darstellung · Keine Ranking-Garantie',
             ],
             curvePoints: [
               { monthLabel: 'Jetzt', value: baselineIndex },
@@ -144,7 +144,7 @@ export const SeoGrowthJourney: React.FC<SeoGrowthJourneyProps> = ({
               { monthLabel: 'M6', value: month6Val },
             ],
             comparison: {
-              visibilityLabel: `+${month6Val - baselineIndex} Pkt. (ca.)`,
+              visibilityLabel: `ca. +${month6Val - baselineIndex} Pkt.`,
               impressionsLabel: 'Stetiges Wachstum',
               clicksLabel: 'Konstante Klicks',
             },
@@ -299,7 +299,7 @@ export const SeoGrowthJourney: React.FC<SeoGrowthJourneyProps> = ({
           <Info size={14} className="text-[#D4F631] shrink-0" />
           <span>
             {lang === 'de'
-              ? 'Beispielhafte Szenarien · Keine Ranking-Garantie'
+              ? 'Beispielhafte Darstellung · Keine Ranking-Garantie'
               : 'Illustrative scenarios · No rank guarantees'}
           </span>
         </div>
@@ -485,8 +485,9 @@ export const SeoGrowthJourney: React.FC<SeoGrowthJourneyProps> = ({
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.3, delay: 0.18 }}
               >
+                {currentStage.isProjection && lang === 'de' ? 'ca. ' : ''}
                 {activeEndPoint.value}/100
-                {currentStage.isProjection ? (lang === 'de' ? ' ca.' : ' est.') : ''}
+                {currentStage.isProjection && lang !== 'de' ? ' est.' : ''}
               </motion.text>
             )}
 
@@ -557,7 +558,7 @@ export const SeoGrowthJourney: React.FC<SeoGrowthJourneyProps> = ({
                 ? 'Aktuell'
                 : 'Current'
               : lang === 'de'
-              ? 'Prognose'
+              ? 'Schätzung'
               : 'Projected'}
           </div>
           <div className="text-xl font-extrabold text-[#D4F631] tabular-nums mt-0.5">
