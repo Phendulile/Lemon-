@@ -7,27 +7,19 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useLanguage, type Language } from '../i18n/LanguageContext.tsx';
-import about1Jpg from '../assets/images/about_1_conversations-1080w.jpg';
 import about1Webp640 from '../assets/images/about_1_conversations-640w.webp';
 import about1Webp1080 from '../assets/images/about_1_conversations-1080w.webp';
 import about1Webp1440 from '../assets/images/about_1_conversations-1440w.webp';
-import about2Jpg from '../assets/images/about_2_planning-1080w.jpg';
 import about2Webp640 from '../assets/images/about_2_planning-640w.webp';
 import about2Webp1080 from '../assets/images/about_2_planning-1080w.webp';
 import about2Webp1440 from '../assets/images/about_2_planning-1440w.webp';
-import about3Jpg from '../assets/images/about_3_understanding-1080w.jpg';
 import about3Webp640 from '../assets/images/about_3_understanding-640w.webp';
 import about3Webp1080 from '../assets/images/about_3_understanding-1080w.webp';
 import about3Webp1440 from '../assets/images/about_3_understanding-1440w.webp';
-import about4Jpg from '../assets/images/about_4_teamwork-1080w.jpg';
 import about4Webp640 from '../assets/images/about_4_teamwork-640w.webp';
 import about4Webp1080 from '../assets/images/about_4_teamwork-1080w.webp';
 import about4Webp1440 from '../assets/images/about_4_teamwork-1440w.webp';
-import about5Jpg from '../assets/images/about_5_building-1080w.jpg';
-import about5Webp640 from '../assets/images/about_5_building-640w.webp';
-import about5Webp1080 from '../assets/images/about_5_building-1080w.webp';
-import about5Webp1440 from '../assets/images/about_5_building-1440w.webp';
-import about6Jpg from '../assets/images/about_6_growth-1080w.jpg';
+import about5Webp500 from '../assets/images/about_5_building-500w.webp';
 import about6Webp640 from '../assets/images/about_6_growth-640w.webp';
 import about6Webp1080 from '../assets/images/about_6_growth-1080w.webp';
 import about6Webp1440 from '../assets/images/about_6_growth-1440w.webp';
@@ -71,48 +63,44 @@ interface TeamMomentMedia {
   webpSrcSet: string;
   width: number;
   height: number;
-  objectPosition?: string;
 }
 
 const TEAM_MOMENT_MEDIA: TeamMomentMedia[] = [
   {
-    image: about1Jpg,
+    image: '/pexels-artempodrez-8518815.jpg',
     webpSrcSet: `${about1Webp640} 640w, ${about1Webp1080} 1080w, ${about1Webp1440} 1440w`,
-    width: 1080,
-    height: 607,
+    width: 6144,
+    height: 3456,
   },
   {
-    image: about2Jpg,
+    image: '/pexels-diva-plavalaguna-6937933 (2).jpg',
     webpSrcSet: `${about2Webp640} 640w, ${about2Webp1080} 1080w, ${about2Webp1440} 1440w`,
-    width: 1080,
-    height: 720,
-    objectPosition: 'object-[50%_18%]',
+    width: 3507,
+    height: 5260,
   },
   {
-    image: about3Jpg,
+    image: '/pexels-shvets-production-7516357.jpg',
     webpSrcSet: `${about3Webp640} 640w, ${about3Webp1080} 1080w, ${about3Webp1440} 1440w`,
-    width: 1080,
-    height: 608,
+    width: 6000,
+    height: 4000,
   },
   {
-    image: about4Jpg,
+    image: '/pexels-silverkblack-39219944.jpg',
     webpSrcSet: `${about4Webp640} 640w, ${about4Webp1080} 1080w, ${about4Webp1440} 1440w`,
-    width: 1080,
-    height: 720,
-    objectPosition: 'object-[50%_20%]',
+    width: 3840,
+    height: 2160,
   },
   {
-    image: about5Jpg,
-    webpSrcSet: `${about5Webp640} 640w, ${about5Webp1080} 1080w, ${about5Webp1440} 1440w`,
-    width: 1080,
-    height: 720,
-    objectPosition: 'object-[50%_30%]',
+    image: '/image (2).png',
+    webpSrcSet: `${about5Webp500} 500w`,
+    width: 500,
+    height: 333,
   },
   {
-    image: about6Jpg,
+    image: '/pexels-yankrukov-7693745 (3).jpg',
     webpSrcSet: `${about6Webp640} 640w, ${about6Webp1080} 1080w, ${about6Webp1440} 1440w`,
-    width: 1080,
-    height: 608,
+    width: 6000,
+    height: 4000,
   },
 ];
 
@@ -127,64 +115,64 @@ const TEAM_MOMENTS_COPY_BY_LANG: Record<Language, TeamMomentCopy[]> = {
     {
       title: 'Real Conversations',
       caption: 'Direct, honest conversations with our clients—in plain language.',
-      alt: 'Lemon Marketing team smiling and having a direct conversation with a client in a bright studio',
+      alt: 'Three people talking around a table with papers and a laptop',
     },
     {
       title: 'Planning & Collaboration',
       caption: 'Clear structure, timelines, and milestones mapped out together.',
-      alt: 'Team planning a website relaunch together around laptops in front of a roadmap whiteboard',
+      alt: 'A hand writing ideas on a planning whiteboard',
     },
     {
       title: 'Understanding Your Business',
       caption: 'Listening closely to your goals, audience, and everyday challenges.',
-      alt: 'Agency team listening attentively as a client shares business goals and requirements',
+      alt: 'A person talking with a woman over a video call',
     },
     {
       title: 'Teamwork & Creative Thinking',
       caption: 'Fresh ideas shaped together for a look that fits your brand.',
-      alt: 'Three teammates smiling and brainstorming creative ideas together around a laptop',
+      alt: 'Two colleagues reviewing a design on a desktop screen',
     },
     {
       title: 'Building Professional Websites',
       caption: 'Clean layouts, fast performance, and careful detail before launch.',
-      alt: 'Designer reviewing a new website layout on a laptop with a colleague and client',
+      alt: 'Two colleagues working at a bank of computer screens',
     },
     {
       title: 'SEO, Analytics & Growth',
       caption: 'Tracking what works so your visibility and enquiries keep growing.',
-      alt: 'Team discussing SEO insights, analytics charts, and growth strategy around a table',
+      alt: 'Two people reviewing printed charts beside a laptop',
     },
   ],
   de: [
     {
       title: 'Echte Gespräche',
       caption: 'Wir sprechen von Anfang an offen und verständlich mit Ihnen.',
-      alt: 'Das Team von Lemon Marketing im Gespräch mit einer Kundin',
+      alt: 'Drei Personen im Gespräch an einem Tisch mit Unterlagen und einem Laptop',
     },
     {
       title: 'Gemeinsam planen',
       caption: 'Sie wissen, was als Nächstes ansteht und bis wann wir es umsetzen.',
-      alt: 'Team plant gemeinsam einen Website-Relaunch mit Laptops vor einem Whiteboard mit Zeitplan',
+      alt: 'Eine Hand notiert Ideen auf einem Whiteboard',
     },
     {
       title: 'Zuhören und verstehen',
       caption: 'Bevor die erste Zeile entsteht, lernen wir Ihr Unternehmen, Ihre Kunden und Ihren Alltag wirklich kennen.',
-      alt: 'Das Team hört zu, während eine Kundin ihre Ziele erläutert',
+      alt: 'Eine Person spricht per Videoanruf mit einer Frau',
     },
     {
       title: 'Ideen im Team entwickeln',
       caption: 'Wir entwickeln im Team ein Konzept, das zu Ihrer Marke passt.',
-      alt: 'Drei Teammitglieder tauschen sich lachend über kreative Ideen an einem Laptop aus',
+      alt: 'Zwei Personen besprechen einen Entwurf am Bildschirm',
     },
     {
       title: 'Design und Entwicklung',
       caption: 'Wir gestalten und entwickeln Ihre Website und prüfen vor dem Start auch die kleinen Details.',
-      alt: 'Gemeinsame Durchsicht einer neuen Website auf dem Laptop',
+      alt: 'Zwei Kollegen arbeiten an mehreren Bildschirmen',
     },
     {
       title: 'Sichtbarkeit messen und verbessern',
       caption: 'Wir prüfen regelmäßig, wie gut Sie gefunden werden und welche Maßnahmen mehr passende Anfragen bringen.',
-      alt: 'Das Team bespricht Suchdaten und die nächsten Schritte',
+      alt: 'Zwei Personen werten Diagramme neben einem Laptop aus',
     },
   ],
 };
@@ -356,7 +344,7 @@ export const PhilosophySection: React.FC = () => {
                           fetchPriority={isActive && preloadSlides ? 'high' : 'low'}
                           decoding="async"
                           onLoad={(e) => markSlideLoaded(idx, e.currentTarget)}
-                          className={`w-full h-full object-cover ${media.objectPosition ?? 'object-center'}`}
+                          className="w-full h-full object-cover object-center"
                         />
                       </picture>
                     );
