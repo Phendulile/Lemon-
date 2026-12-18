@@ -7,9 +7,6 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useLanguage, type Language } from '../i18n/LanguageContext.tsx';
-import about1Webp640 from '../assets/images/about_1_conversations-640w.webp';
-import about1Webp1080 from '../assets/images/about_1_conversations-1080w.webp';
-import about1Webp1440 from '../assets/images/about_1_conversations-1440w.webp';
 import about2Webp640 from '../assets/images/about_2_planning-640w.webp';
 import about2Webp1080 from '../assets/images/about_2_planning-1080w.webp';
 import about2Webp1440 from '../assets/images/about_2_planning-1440w.webp';
@@ -60,17 +57,17 @@ const CLIENT_FAQS_BY_LANG: Record<Language, Array<{ question: string; answer: st
 
 interface TeamMomentMedia {
   image: string;
-  webpSrcSet: string;
+  webpSrcSet?: string;
   width: number;
   height: number;
+  objectPositionClass?: string;
 }
 
 const TEAM_MOMENT_MEDIA: TeamMomentMedia[] = [
   {
-    image: '/pexels-artempodrez-8518815.jpg',
-    webpSrcSet: `${about1Webp640} 640w, ${about1Webp1080} 1080w, ${about1Webp1440} 1440w`,
-    width: 6144,
-    height: 3456,
+    image: '/assets/aistudio/image_bd062a5d.png',
+    width: 1125,
+    height: 750,
   },
   {
     image: '/pexels-diva-plavalaguna-6937933 (2).jpg',
@@ -102,6 +99,12 @@ const TEAM_MOMENT_MEDIA: TeamMomentMedia[] = [
     width: 6000,
     height: 4000,
   },
+  {
+    image: '/assets/aistudio/image_32b5307c.png',
+    width: 1125,
+    height: 750,
+    objectPositionClass: 'object-[50%_20%]',
+  },
 ];
 
 interface TeamMomentCopy {
@@ -115,7 +118,7 @@ const TEAM_MOMENTS_COPY_BY_LANG: Record<Language, TeamMomentCopy[]> = {
     {
       title: 'Real Conversations',
       caption: 'Direct, honest conversations with our clients—in plain language.',
-      alt: 'Three people talking around a table with papers and a laptop',
+      alt: 'Two colleagues talking across a desk with laptops in a bright office',
     },
     {
       title: 'Planning & Collaboration',
@@ -142,12 +145,18 @@ const TEAM_MOMENTS_COPY_BY_LANG: Record<Language, TeamMomentCopy[]> = {
       caption: 'Tracking what works so your visibility and enquiries keep growing.',
       alt: 'Two people reviewing printed charts beside a laptop',
     },
+    {
+      title: 'Personal Communication',
+      caption:
+        'Good collaboration starts with an open conversation. We listen, understand your goals and discuss the next steps directly with you.',
+      alt: 'Team member wearing a headset during a personal client conversation',
+    },
   ],
   de: [
     {
       title: 'Echte Gespräche',
       caption: 'Wir sprechen von Anfang an offen und verständlich mit Ihnen.',
-      alt: 'Drei Personen im Gespräch an einem Tisch mit Unterlagen und einem Laptop',
+      alt: 'Zwei Personen im Gespräch an einem Schreibtisch mit Laptops in einem hellen Büro',
     },
     {
       title: 'Gemeinsam planen',
@@ -173,6 +182,12 @@ const TEAM_MOMENTS_COPY_BY_LANG: Record<Language, TeamMomentCopy[]> = {
       title: 'Sichtbarkeit messen und verbessern',
       caption: 'Wir prüfen regelmäßig, wie gut Sie gefunden werden und welche Maßnahmen mehr passende Anfragen bringen.',
       alt: 'Zwei Personen werten Diagramme neben einem Laptop aus',
+    },
+    {
+      title: 'Persönlicher Austausch',
+      caption:
+        'Gute Zusammenarbeit beginnt mit einem offenen Gespräch. Wir hören Ihnen zu, verstehen Ihre Ziele und stimmen die nächsten Schritte direkt mit Ihnen ab – persönlich und unkompliziert.',
+      alt: 'Ansprechpartnerin mit Headset im persönlichen Gespräch',
     },
   ],
 };
@@ -329,7 +344,9 @@ export const PhilosophySection: React.FC = () => {
                               : 'opacity-0 z-0 pointer-events-none'
                         }`}
                       >
-                        <source type="image/webp" srcSet={media.webpSrcSet} sizes={CAROUSEL_SIZES} />
+                        {media.webpSrcSet && (
+                          <source type="image/webp" srcSet={media.webpSrcSet} sizes={CAROUSEL_SIZES} />
+                        )}
                         <img
                           ref={(el) => {
                             if (el && el.complete && el.naturalWidth > 0 && !loadedSlides[idx]) {
@@ -343,8 +360,9 @@ export const PhilosophySection: React.FC = () => {
                           loading={preloadSlides || isActive ? 'eager' : 'lazy'}
                           fetchPriority={isActive && preloadSlides ? 'high' : 'low'}
                           decoding="async"
+                          referrerPolicy="no-referrer"
                           onLoad={(e) => markSlideLoaded(idx, e.currentTarget)}
-                          className="w-full h-full object-cover object-center"
+                          className={`w-full h-full object-cover ${media.objectPositionClass ?? 'object-center'}`}
                         />
                       </picture>
                     );
@@ -364,7 +382,7 @@ export const PhilosophySection: React.FC = () => {
                   <h3 className="mt-4 text-xl sm:text-2xl font-bold text-white tracking-tight text-balance">
                     {activeMoment.title}
                   </h3>
-                  <p className="mt-1 text-sm text-neutral-400 max-w-md text-balance">
+                  <p className="mt-1 text-sm text-neutral-400 max-w-lg text-balance">
                     {activeMoment.caption}
                   </p>
                 </motion.div>
