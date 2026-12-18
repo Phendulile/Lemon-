@@ -18,23 +18,8 @@ import {
 } from 'lucide-react';
 import { useLanguage, type Language } from '../i18n/LanguageContext.tsx';
 import veloPreview from '../assets/images/work_vanguard_web_1794559737325.jpg';
-import veloPreviewWebp480 from '../assets/images/work_vanguard_web_1794559737325-480w.webp';
-import veloPreviewWebp640 from '../assets/images/work_vanguard_web_1794559737325-640w.webp';
-import veloPreviewWebp from '../assets/images/work_vanguard_web_1794559737325.webp';
 import axonixPreview from '../assets/images/work_aethel_geo_1794559737895.jpg';
-import axonixPreviewWebp480 from '../assets/images/work_aethel_geo_1794559737895-480w.webp';
-import axonixPreviewWebp640 from '../assets/images/work_aethel_geo_1794559737895-640w.webp';
-import axonixPreviewWebp from '../assets/images/work_aethel_geo_1794559737895.webp';
 import obsidianPreview from '../assets/images/work_krona_arch_1794559737910.jpg';
-import obsidianPreviewWebp480 from '../assets/images/work_krona_arch_1794559737910-480w.webp';
-import obsidianPreviewWebp640 from '../assets/images/work_krona_arch_1794559737910-640w.webp';
-import obsidianPreviewWebp from '../assets/images/work_krona_arch_1794559737910.webp';
-
-const WORK_WEBP_SRCSETS: Record<string, string> = {
-  obsidian: `${obsidianPreviewWebp480} 480w, ${obsidianPreviewWebp640} 640w, ${obsidianPreviewWebp} 800w`,
-  velo: `${veloPreviewWebp480} 480w, ${veloPreviewWebp640} 640w, ${veloPreviewWebp} 800w`,
-  axonix: `${axonixPreviewWebp480} 480w, ${axonixPreviewWebp640} 640w, ${axonixPreviewWebp} 800w`,
-};
 
 interface WorkSectionProps {
   onInquireProject: (serviceOption: string) => void;
@@ -567,29 +552,22 @@ export const WorkSection: React.FC<WorkSectionProps> = ({ onInquireProject }) =>
                       >
                         {/* Project Thumbnail Frame */}
                         <div className="relative aspect-[4/3] w-full bg-neutral-900 overflow-hidden border-b border-white/10">
-                          <picture className="block w-full h-full">
-                            <source
-                              type="image/webp"
-                              srcSet={WORK_WEBP_SRCSETS[project.id]}
-                              sizes="(max-width: 639px) 190px, 260px"
-                            />
-                            <img
-                              src={project.image}
-                              alt={
-                                lang === 'de'
-                                  ? `Projektvorschau: ${project.client} – ${project.projectName}`
-                                  : `${project.client} — ${project.projectName}`
-                              }
-                              width={1200}
-                              height={896}
-                              loading="lazy"
-                              decoding="async"
-                              referrerPolicy="no-referrer"
-                              className={`w-full h-full object-cover transition-transform duration-500 ${
-                                isHovered ? 'scale-[1.06]' : 'scale-100'
-                              }`}
-                            />
-                          </picture>
+                          <img
+                            src={project.image}
+                            alt={
+                              lang === 'de'
+                                ? `Projektvorschau: ${project.client} – ${project.projectName}`
+                                : `${project.client} — ${project.projectName}`
+                            }
+                            width={1200}
+                            height={896}
+                            loading="lazy"
+                            decoding="async"
+                            referrerPolicy="no-referrer"
+                            className={`w-full h-full object-cover transition-transform duration-500 ${
+                              isHovered ? 'scale-[1.06]' : 'scale-100'
+                            }`}
+                          />
                           <div
                             aria-hidden="true"
                             className={`pointer-events-none absolute inset-0 transition-opacity duration-300 ${
@@ -756,27 +734,20 @@ export const WorkSection: React.FC<WorkSectionProps> = ({ onInquireProject }) =>
                               : `View larger preview of ${activeProject.client}`
                           }
                         >
-                          <picture className="block w-full h-full">
-                            <source
-                              type="image/webp"
-                              srcSet={WORK_WEBP_SRCSETS[activeProject.id]}
-                              sizes="(max-width: 1023px) 92vw, 520px"
-                            />
-                            <img
-                              src={activeProject.image}
-                              alt={
-                                lang === 'de'
-                                  ? `Projektansicht: ${activeProject.client} – ${activeProject.projectName}`
-                                  : `${activeProject.client} — ${activeProject.projectName}`
-                              }
-                              width={1200}
-                              height={896}
-                              loading="eager"
-                              decoding="async"
-                              referrerPolicy="no-referrer"
-                              className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                            />
-                          </picture>
+                          <img
+                            src={activeProject.image}
+                            alt={
+                              lang === 'de'
+                                ? `Projektansicht: ${activeProject.client} – ${activeProject.projectName}`
+                                : `${activeProject.client} — ${activeProject.projectName}`
+                            }
+                            width={1200}
+                            height={896}
+                            loading="eager"
+                            decoding="async"
+                            referrerPolicy="no-referrer"
+                            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                          />
                         </button>
 
                         <div className="text-xs font-mono text-[#D4F631]">

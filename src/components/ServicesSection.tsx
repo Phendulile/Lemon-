@@ -16,8 +16,6 @@ import {
 } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext.tsx';
 import studioPreviewImg from '../assets/images/coastal_timber_studio_1794989977015.jpg';
-import studioPreviewWebp from '../assets/images/coastal_timber_studio_1794989977015.webp';
-import studioPreviewWebpSmall from '../assets/images/coastal_timber_studio_1794989977015-480w.webp';
 
 export type ServiceId = 'build' | 'grow';
 
@@ -233,27 +231,20 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
 
                   <div className="p-5 sm:p-6 space-y-4">
                     <div className="aspect-[16/10] rounded-lg overflow-hidden bg-neutral-900 border border-white/10">
-                      <picture>
-                        <source
-                          type="image/webp"
-                          srcSet={`${studioPreviewWebpSmall} 480w, ${studioPreviewWebp} 800w`}
-                          sizes="(max-width: 1024px) 92vw, 560px"
-                        />
-                        <img
-                          src={studioPreviewImg}
-                          alt={
-                            lang === 'de'
-                              ? 'Website-Entwurf für ein Architekturbüro mit einem Holzhaus am Wasser'
-                              : 'Architectural house by water designed for responsive web presentation'
-                          }
-                          width={800}
-                          height={597}
-                          loading="lazy"
-                          decoding="async"
-                          referrerPolicy="no-referrer"
-                          className="w-full h-full object-cover"
-                        />
-                      </picture>
+                      <img
+                        src={studioPreviewImg}
+                        alt={
+                          lang === 'de'
+                            ? 'Website-Entwurf für ein Architekturbüro mit einem Holzhaus am Wasser'
+                            : 'Architectural house by water designed for responsive web presentation'
+                        }
+                        width={1200}
+                        height={896}
+                        loading="lazy"
+                        decoding="async"
+                        referrerPolicy="no-referrer"
+                        className="w-full h-full object-cover"
+                      />
                     </div>
 
                     <div className="space-y-1.5">

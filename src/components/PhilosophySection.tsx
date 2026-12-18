@@ -7,19 +7,24 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useLanguage, type Language } from '../i18n/LanguageContext.tsx';
-import about2Webp640 from '../assets/images/about_2_planning-640w.webp';
+import about1HdJpg from '../assets/images/about_conversations_hd_1797611097659.jpg';
+import about1HdWebp from '../assets/images/about_conversations_hd-1264w.webp';
 import about2Webp1080 from '../assets/images/about_2_planning-1080w.webp';
 import about2Webp1440 from '../assets/images/about_2_planning-1440w.webp';
-import about3Webp640 from '../assets/images/about_3_understanding-640w.webp';
+import about2Webp1920 from '../assets/images/about_2_planning-1920w.webp';
 import about3Webp1080 from '../assets/images/about_3_understanding-1080w.webp';
 import about3Webp1440 from '../assets/images/about_3_understanding-1440w.webp';
-import about4Webp640 from '../assets/images/about_4_teamwork-640w.webp';
+import about3Webp1920 from '../assets/images/about_3_understanding-1920w.webp';
 import about4Webp1080 from '../assets/images/about_4_teamwork-1080w.webp';
 import about4Webp1440 from '../assets/images/about_4_teamwork-1440w.webp';
-import about5Webp500 from '../assets/images/about_5_building-500w.webp';
-import about6Webp640 from '../assets/images/about_6_growth-640w.webp';
+import about4Webp1920 from '../assets/images/about_4_teamwork-1920w.webp';
+import about5HdJpg from '../assets/images/about_building_hd_1797611097468.jpg';
+import about5HdWebp from '../assets/images/about_building_hd-1264w.webp';
 import about6Webp1080 from '../assets/images/about_6_growth-1080w.webp';
 import about6Webp1440 from '../assets/images/about_6_growth-1440w.webp';
+import about6Webp1920 from '../assets/images/about_6_growth-1920w.webp';
+import about7HdJpg from '../assets/images/about_communication_hd_1797611096790.jpg';
+import about7HdWebp from '../assets/images/about_communication_hd-1264w.webp';
 
 const CLIENT_FAQS_BY_LANG: Record<Language, Array<{ question: string; answer: string }>> = {
   en: [
@@ -65,44 +70,46 @@ interface TeamMomentMedia {
 
 const TEAM_MOMENT_MEDIA: TeamMomentMedia[] = [
   {
-    image: '/assets/aistudio/image_bd062a5d.png',
-    width: 1125,
-    height: 750,
+    image: about1HdJpg,
+    webpSrcSet: `${about1HdWebp} 1264w`,
+    width: 1264,
+    height: 848,
   },
   {
     image: '/pexels-diva-plavalaguna-6937933 (2).jpg',
-    webpSrcSet: `${about2Webp640} 640w, ${about2Webp1080} 1080w, ${about2Webp1440} 1440w`,
+    webpSrcSet: `${about2Webp1080} 1080w, ${about2Webp1440} 1440w, ${about2Webp1920} 1920w`,
     width: 3507,
     height: 5260,
   },
   {
     image: '/pexels-shvets-production-7516357.jpg',
-    webpSrcSet: `${about3Webp640} 640w, ${about3Webp1080} 1080w, ${about3Webp1440} 1440w`,
+    webpSrcSet: `${about3Webp1080} 1080w, ${about3Webp1440} 1440w, ${about3Webp1920} 1920w`,
     width: 6000,
     height: 4000,
   },
   {
     image: '/pexels-silverkblack-39219944.jpg',
-    webpSrcSet: `${about4Webp640} 640w, ${about4Webp1080} 1080w, ${about4Webp1440} 1440w`,
+    webpSrcSet: `${about4Webp1080} 1080w, ${about4Webp1440} 1440w, ${about4Webp1920} 1920w`,
     width: 3840,
     height: 2160,
   },
   {
-    image: '/image (2).png',
-    webpSrcSet: `${about5Webp500} 500w`,
-    width: 500,
-    height: 333,
+    image: about5HdJpg,
+    webpSrcSet: `${about5HdWebp} 1264w`,
+    width: 1264,
+    height: 848,
   },
   {
     image: '/pexels-yankrukov-7693745 (3).jpg',
-    webpSrcSet: `${about6Webp640} 640w, ${about6Webp1080} 1080w, ${about6Webp1440} 1440w`,
+    webpSrcSet: `${about6Webp1080} 1080w, ${about6Webp1440} 1440w, ${about6Webp1920} 1920w`,
     width: 6000,
     height: 4000,
   },
   {
-    image: '/assets/aistudio/image_32b5307c.png',
-    width: 1125,
-    height: 750,
+    image: about7HdJpg,
+    webpSrcSet: `${about7HdWebp} 1264w`,
+    width: 1264,
+    height: 848,
     objectPositionClass: 'object-[50%_20%]',
   },
 ];
@@ -192,8 +199,7 @@ const TEAM_MOMENTS_COPY_BY_LANG: Record<Language, TeamMomentCopy[]> = {
   ],
 };
 
-const CAROUSEL_SIZES =
-  '(max-width: 639px) 340px, (max-width: 767px) 440px, (max-width: 1023px) 500px, 540px';
+const CAROUSEL_SIZES = '(max-width: 639px) 440px, (max-width: 1023px) 680px, 720px';
 
 export const PhilosophySection: React.FC = () => {
   const { lang } = useLanguage();
